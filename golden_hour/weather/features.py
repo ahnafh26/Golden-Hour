@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import logging
 import math
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
@@ -22,7 +22,7 @@ from .. import db
 from ..cameras import load_cameras
 from ..config import DATA_DIR
 from ..sun import destination, sunset_azimuth
-from . import gfs
+from . import gfs, smoke
 
 log = logging.getLogger("features")
 DISTANCES = np.array([0, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 700], dtype=float)
@@ -99,6 +99,19 @@ def trend_features(now: dict, earlier: dict | None) -> dict:
     return {f"d_{k}": (now[k] - earlier[k]) if earlier else np.nan for k in TREND_KEYS}
 
 
+SMOKE_KM = np.array([0, 50, 100, 200, 300, 400, 500], dtype=float)
+
+
+def smoke_features(lat: float, lon: float, local_date: date, lead_days: int) -> dict:
+    """Wildfire smoke toward the sun, from the latest HMS analysis available when the forecast is made."""
+    az = sunset_azimuth(lat, local_date)
+    pts = np.array([destination(lat, lon, az, k) for k in SMOKE_KM])
+    dens = smoke.density_at(local_date - timedelta(days=1 + lead_days), pts[:, 0], pts[:, 1])
+    if dens is None:
+        return {"smoke_0": np.nan, "smoke_near": np.nan, "smoke_far": np.nan}
+    return {"smoke_0": dens[0], "smoke_near": dens[:3].max(), "smoke_far": dens[3:].max()}
+
+
 def build(lead_days: int) -> pd.DataFrame:
     cams = {c.id: c for c in load_cameras()}
     nights = db.conn().execute(
@@ -121,6 +134,7 @@ def build(lead_days: int) -> pd.DataFrame:
         f = ray_features(grid, cam.lat, cam.lon, d)
         g3 = load_grid(d, lead_days, TREND_HOURS)
         f.update(trend_features(f, ray_features(g3, cam.lat, cam.lon, d) if g3 is not None else None))
+        f.update(smoke_features(cam.lat, cam.lon, d, lead_days))
         rows.append(dict(cam_id=cam.id, site=cam.site, local_date=r["local_date"], lead_days=lead_days, **f))
     log.info("lead %d: %d rows, %d nights without forecast yet", lead_days, len(rows), missing)
     df = pd.DataFrame(rows)

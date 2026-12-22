@@ -53,8 +53,13 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
   fixed (scorer commits every 200 rows; backfill survives DB errors) and restarted for the remaining ~2,200 nights.
   Retrained on 13,742 auto-labelled nights: test AUC (3,874 rows from 2025-11-07) lead0 RF 0.67 / GB 0.69 /
   ens 0.68; lead1 0.68 / 0.69 / 0.69; lead2 0.66 / 0.67 / 0.67; coin 0.51-0.52, rule 0.52-0.54.
+- 2026-12-22 (13:15): Laptop was in Modern Standby 06:16-13:13, freezing the Skaping backfill and delaying the
+  10:47 daily run (it started on wake). Added `golden_hour/keepawake.py` (SetThreadExecutionState) around the
+  backfill and the daily pipeline so Windows won't idle-sleep mid-job (a closed lid still sleeps). Restarted the
+  Skaping backfill (~1,950 nights left).
 
 ## Next steps
+- Keep the laptop plugged in with the lid open around sunset (live collector) and while backfills run.
 - Let the backfill finish (resumable: `python -m golden_hour.backfill`), then re-run score/label/features/train.
 - Hand-label ~300 nights in the UI; add Anthropic credentials and run Claude labels; compare agreement.
 - Better labels -> retrain; publish forecast page; Ontario twists (lake-effect, smoke/CAMS, model agreement).

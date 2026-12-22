@@ -123,4 +123,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from .keepawake import keep_awake
+    with keep_awake():  # the main thread waits on the workers, so it holds the no-sleep request
+        main()

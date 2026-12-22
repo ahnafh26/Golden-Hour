@@ -25,6 +25,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 from .. import db
+from .ensemble import Ensemble
 from ..config import DATA_DIR, REPO_DIR
 
 log = logging.getLogger("train")
@@ -34,6 +35,16 @@ REPORT = REPO_DIR / "reports" / "metrics.json"
 NON_FEATURES = {"cam_id", "site", "local_date", "lead_days"}
 GOOD_GRADE = 0.6
 AUTO_GOOD_PCT = 0.75
+
+
+def make_rf():
+    return RandomForestClassifier(n_estimators=300, min_samples_leaf=5, max_features=0.5, n_jobs=-1,
+                                  random_state=0, class_weight="balanced")
+
+
+def make_gb():
+    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
+                                          l2_regularization=1.0, random_state=0)
 
 
 def load_labels() -> pd.DataFrame:
@@ -78,10 +89,9 @@ def train_lead(lead: int, labels: pd.DataFrame) -> dict | None:
     train, test, cut = time_split(df)
     Xtr, ytr, Xte, yte = train[cols].values, train["good"].values, test[cols].values, test["good"].values
 
-    rf = RandomForestClassifier(n_estimators=200, min_samples_leaf=5, n_jobs=-1, random_state=0,
-                                class_weight="balanced").fit(Xtr, ytr)
-    hgb = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
-                                         l2_regularization=1.0, random_state=0).fit(Xtr, ytr)
+    rf = make_rf().fit(Xtr, ytr)
+    hgb = make_gb().fit(Xtr, ytr)
+    p_rf, p_gb = rf.predict_proba(Xte)[:, 1], hgb.predict_proba(Xte)[:, 1]
     res = {
         "lead_days": lead, "rows": len(df), "train_rows": len(train), "test_rows": len(test),
         "test_from": str(cut), "label_sources": df["labeler"].value_counts().to_dict(),
@@ -89,20 +99,21 @@ def train_lead(lead: int, labels: pd.DataFrame) -> dict | None:
         "test": {
             "coin_flip": evaluate(yte, np.random.default_rng(0).random(len(yte))),
             "rule_score": evaluate(yte, test["rule_score"].values),
-            "random_forest": evaluate(yte, rf.predict_proba(Xte)[:, 1]),
-            "grad_boost": evaluate(yte, hgb.predict_proba(Xte)[:, 1]),
+            "random_forest": evaluate(yte, p_rf),
+            "grad_boost": evaluate(yte, p_gb),
+            "ensemble": evaluate(yte, (p_rf + p_gb) / 2),
         },
         "top_features": sorted(zip(cols, rf.feature_importances_.round(4).tolist()), key=lambda t: -t[1])[:12],
     }
-    # Final model: refit RF on everything for prediction
-    final = RandomForestClassifier(n_estimators=200, min_samples_leaf=5, n_jobs=-1, random_state=0,
-                                   class_weight="balanced").fit(df[cols].values, df["good"].values)
+    # Final model: RF+GB average refit on everything for prediction
+    final = Ensemble([make_rf(), make_gb()]).fit(df[cols].values, df["good"].values)
     joblib.dump({"model": final, "features": cols, "lead_days": lead,
                  "trained": datetime.now().isoformat(timespec="seconds")}, MODEL_DIR / f"lead{lead}.joblib")
     t = res["test"]
-    log.info("lead %d: AUC coin %.2f | rule %.2f | RF %.2f | GB %.2f  (test %d rows from %s)", lead,
+    log.info("lead %d: AUC coin %.2f | rule %.2f | RF %.2f | GB %.2f | ens %.2f  (test %d rows from %s)", lead,
              t["coin_flip"].get("auc", float("nan")), t["rule_score"].get("auc", float("nan")),
-             t["random_forest"].get("auc", float("nan")), t["grad_boost"].get("auc", float("nan")), len(test), cut)
+             t["random_forest"].get("auc", float("nan")), t["grad_boost"].get("auc", float("nan")),
+             t["ensemble"].get("auc", float("nan")), len(test), cut)
     return res
 
 

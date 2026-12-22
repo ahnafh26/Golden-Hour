@@ -93,8 +93,9 @@ def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
 def build(lead_days: int) -> pd.DataFrame:
     cams = {c.id: c for c in load_cameras()}
     nights = db.conn().execute(
-        "SELECT DISTINCT cam_id, local_date FROM nights WHERE status='done' AND local_date >= ?",
-        (gfs.FIRST_DATE.isoformat(),)).fetchall()
+        "SELECT cam_id, local_date FROM nights WHERE status='done' AND local_date >= ? "
+        "UNION SELECT DISTINCT cam_id, local_date FROM frames WHERE origin='live' AND local_date >= ?",
+        (gfs.FIRST_DATE.isoformat(), gfs.FIRST_DATE.isoformat())).fetchall()
     rows, missing = [], 0
     for r in sorted(nights, key=lambda r: r["local_date"]):
         cam = cams.get(r["cam_id"])

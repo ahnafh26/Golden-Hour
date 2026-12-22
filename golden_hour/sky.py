@@ -14,7 +14,7 @@ import json
 import logging
 import math
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +23,7 @@ from PIL import Image
 from . import db
 from .cameras import Camera, load_cameras
 from .config import DATA_DIR, REPO_DIR
-from .sun import solar_elevation
+from .sun import solar_elevation, sunset_azimuth
 
 log = logging.getLogger("sky")
 CALIB_FILE = REPO_DIR / "calibration.json"
@@ -133,7 +133,8 @@ _CALIB = load_calibration()
 
 def score_all(workers: int = 8, rescore: bool = False):
     cams = {c.id: c for c in load_cameras()}
-    q = ("SELECT f.cam_id, f.utc, f.path, n.azimuth FROM frames f JOIN nights n USING (cam_id, local_date)"
+    q = ("SELECT f.cam_id, f.local_date, f.utc, f.path, n.azimuth FROM frames f "
+         "LEFT JOIN nights n USING (cam_id, local_date)"
          + ("" if rescore else " LEFT JOIN frame_quality q USING (cam_id, utc) WHERE q.utc IS NULL"))
     rows = db.conn().execute(q).fetchall()
     log.info("scoring %d frames", len(rows))
@@ -143,7 +144,10 @@ def score_all(workers: int = 8, rescore: bool = False):
         if cam is None:
             continue
         cd = {k: getattr(cam, k) for k in Camera.__dataclass_fields__}
-        jobs.append((cd, r["utc"], r["path"], r["azimuth"]))
+        az = r["azimuth"]
+        if az is None:  # live frames have no backfill night row
+            az = sunset_azimuth(cam.lat, date.fromisoformat(r["local_date"]))
+        jobs.append((cd, r["utc"], r["path"], az))
     con = db.conn()
     with ProcessPoolExecutor(workers) as ex:
         for i, (cam_id, utc, ok, why, m) in enumerate(ex.map(_score_one, jobs, chunksize=32)):

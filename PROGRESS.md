@@ -4,7 +4,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 
 - [x] 1. Repo skeleton, sun geometry, camera registry
 - [x] 2. Archive adapters + backfill downloader (start full download)
-- [ ] 3. Live evening collector + Windows scheduled task
+- [x] 3. Live evening collector + Windows scheduled task
 - [ ] 4. Frame quality gate + sky crop toward the sun
 - [ ] 5. GFS weather download + sun-ray features
 - [ ] 6. Labelling: hand-label UI + Claude auto-labeller
@@ -17,3 +17,6 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - 2026-12-22: Step 2 done. `python -m golden_hour.backfill` downloads -20..+30 min (Skaping, 10-min) or the 3 frames
   nearest sunset (GLERL/PhenoCam), indexed in `golden_hour.sqlite`. Resumable; stops below 15 GB free disk.
   Backfill limited to >= 2015 (no GFS pairing before). Full run started in background (log: `backfill.log`).
+- 2026-12-22: Step 3 done. `golden_hour.collect` saves live frames -30..+40 min around sunset for `live: true`
+  cameras; Windows task `GoldenHourCollect` runs it every 3 min (install: `scripts/install_task.ps1`).
+  Note: the PC must be awake around sunset for live collection.

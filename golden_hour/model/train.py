@@ -102,7 +102,9 @@ def train_lead(lead: int, labels: pd.DataFrame) -> dict | None:
     if len(df) < 200 or df["good"].nunique() < 2:
         log.warning("lead %d: only %d labelled rows - skipping", lead, len(df))
         return None
-    cols = [c for c in feats.columns if c not in NON_FEATURES]
+    # trend (d_*) features: no gain on auto labels (0.66 -> 0.66 new place, 0.63 -> 0.62 time split), revisit
+    # once there are real labels
+    cols = [c for c in feats.columns if c not in NON_FEATURES and not c.startswith("d_")]
     train, test, cut = time_split(df)
     Xtr, ytr, Xte, yte = train[cols].values, train["good"].values, test[cols].values, test["good"].values
 

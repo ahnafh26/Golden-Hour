@@ -9,3 +9,4 @@ cfgrib>=0.9.14
 eccodes>=2.37
 anthropic
 joblib
+pyshp

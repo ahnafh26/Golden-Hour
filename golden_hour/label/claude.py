@@ -3,6 +3,7 @@
 Needs Anthropic credentials (ANTHROPIC_API_KEY, or an `ant auth login` profile).
 
     python -m golden_hour.label.claude one blue_village 2025-12-26     # quick synchronous test
+    python -m golden_hour.label.claude rated --split practice           # label the hand-rated evenings (tuning)
     python -m golden_hour.label.claude submit --n 300                   # queue a batch of nights
     python -m golden_hour.label.claude collect                          # ingest finished batches
 
@@ -23,15 +24,18 @@ from .. import db
 from ..cameras import load_cameras
 from ..config import DATA_DIR
 from .frames_for_night import jpeg_bytes, night_frames, view_image
-from .schema import JSON_SCHEMA, RUBRIC, clamp_label
+from .human import LABELER as HUMAN
+from .schema import JSON_SCHEMA, RUBRIC, clamp_label, label_score
 
 log = logging.getLogger("claude_label")
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"   # cheap enough to label every evening; graded against the hand ratings
 BATCH_FILE = DATA_DIR / "claude_batches.json"
 REQUESTS_PER_BATCH = 150   # keeps each batch far below the 256 MB limit
+IMG_WIDTH = 800            # colour judgement doesn't need more; keeps image tokens down
+N_EXAMPLES = 2             # rated example evenings per tier shown before each evening
 
 
-def _params(cam, local_date: str, model: str) -> dict | None:
+def _frames_content(cam, local_date: str) -> list | None:
     az_row = db.conn().execute("SELECT azimuth FROM nights WHERE cam_id=? AND local_date=?",
                                (cam.id, local_date)).fetchone()
     az = az_row["azimuth"] if az_row else None
@@ -41,17 +45,62 @@ def _params(cam, local_date: str, model: str) -> dict | None:
     content = []
     for i, f in enumerate(frames):
         img = view_image(cam, f["path"], az)
+        if img.width > IMG_WIDTH:
+            img = img.resize((IMG_WIDTH, int(img.height * IMG_WIDTH / img.width)))
         content.append({"type": "text", "text": f"Frame {i}: {f['offset_min']:+.0f} min from sunset"})
         content.append({"type": "image", "source": {
             "type": "base64", "media_type": "image/jpeg",
             "data": base64.standard_b64encode(jpeg_bytes(img)).decode()}})
+    return content
+
+
+def example_nights() -> list[tuple[str, str, str]]:
+    """A few hand-rated practice evenings per tier (the same verdict every time they were rated), from
+    different cameras - shown to the model as worked examples of this person's taste."""
+    rows = db.conn().execute("SELECT cam_id, local_date, json FROM labels WHERE labeler=? AND usable=1 "
+                             "ORDER BY cam_id, local_date", (HUMAN,)).fetchall()
+    picked: dict = {"good": [], "okay": [], "bad": []}
+    for r in rows:
+        e = json.loads(r["json"])
+        tiers = set(e["tiers"])
+        if e["split"] != "practice" or len(tiers) != 1:
+            continue
+        t = tiers.pop()
+        if t in picked and len(picked[t]) < N_EXAMPLES and r["cam_id"] not in {c for c, _ in picked[t]}:
+            picked[t].append((r["cam_id"], r["local_date"]))
+    return [(c, d, t) for t, lst in picked.items() for c, d in lst]
+
+
+_examples_cache: list | None = None
+
+
+def _examples_content(cams: dict) -> list:
+    global _examples_cache
+    if _examples_cache is None:
+        content = [{"type": "text", "text": "Worked examples - evenings this person already rated:"}]
+        for c, d, t in example_nights():
+            fc = _frames_content(cams[c], d)
+            if fc:
+                content.append({"type": "text", "text": f"Example evening ({cams[c].name}):"})
+                content += fc
+                content.append({"type": "text", "text": f"Their verdict: {t}"})
+        content[-1]["cache_control"] = {"type": "ephemeral"}   # same prefix on every request
+        _examples_cache = content
+    return _examples_cache
+
+
+def _params(cam, local_date: str, model: str) -> dict | None:
+    content = _frames_content(cam, local_date)
+    if content is None:
+        return None
+    cams = {c.id: c for c in load_cameras()}
+    content = _examples_content(cams) + [{"type": "text", "text": "Now the evening to rate:"}] + content
     content.append({"type": "text", "text": (
-        f"Camera: {cam.name} (lat {cam.lat:.2f}, lon {cam.lon:.2f}). Evening of {local_date}. "
-        f"Sunset azimuth {az:.0f} deg. Rate this sunset.")})
+        f"Camera: {cam.name}. Evening of {local_date}. Rate this evening.")})
     return dict(
         model=model, max_tokens=8000, system=RUBRIC,
         messages=[{"role": "user", "content": content}],
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": JSON_SCHEMA}},
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": JSON_SCHEMA}},
     )
 
 
@@ -59,7 +108,7 @@ def _store(cam_id: str, local_date: str, model: str, label: dict):
     label = clamp_label(label)
     db.conn().execute(
         "INSERT OR REPLACE INTO labels (cam_id, local_date, labeler, usable, score, json) VALUES (?,?,?,?,?,?)",
-        (cam_id, local_date, f"claude:{model}", int(label["usable"]), label["grade"] / 10, json.dumps(label)))
+        (cam_id, local_date, f"claude:{model}", int(label["usable"]), label_score(label), json.dumps(label)))
     db.conn().commit()
 
 
@@ -102,6 +151,19 @@ def select_nights(n: int, labeler: str, seed: int = 0) -> list[tuple[str, str]]:
             if buckets[k] and len(out) < n:
                 out.append(buckets[k].pop())
     return out
+
+
+def label_rated(split: str, model: str, workers: int = 4):
+    """Label the hand-rated evenings of one split (not the worked examples) so grade.py can score the rubric."""
+    from concurrent.futures import ThreadPoolExecutor
+    examples = {(c, d) for c, d, _ in example_nights()}
+    nights = [(r["cam_id"], r["local_date"]) for r in db.conn().execute(
+        "SELECT cam_id, local_date, json FROM labels WHERE labeler=?", (HUMAN,)).fetchall()
+        if json.loads(r["json"])["split"] == split and (r["cam_id"], r["local_date"]) not in examples]
+    log.info("labelling %d %s evenings with %s", len(nights), split, model)
+    with ThreadPoolExecutor(workers) as ex:
+        done = sum(lab is not None for lab in ex.map(lambda n: label_one(*n, model=model), nights))
+    log.info("labelled %d/%d", done, len(nights))
 
 
 def _cid(cam_id: str, d: str) -> str:
@@ -160,11 +222,15 @@ def main():
     o = sub.add_parser("one"); o.add_argument("cam"); o.add_argument("date")
     s = sub.add_parser("submit"); s.add_argument("--n", type=int, default=300)
     sub.add_parser("collect")
+    rt = sub.add_parser("rated", help="label the hand-rated evenings, then run golden_hour.label.grade")
+    rt.add_argument("--split", default="practice", choices=["practice", "exam"])
     ap.add_argument("--model", default=MODEL)
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if a.cmd == "one":
         print(json.dumps(label_one(a.cam, a.date, a.model), indent=1))
+    elif a.cmd == "rated":
+        label_rated(a.split, a.model)
     elif a.cmd == "submit":
         submit(a.n, a.model)
     else:

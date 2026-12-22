@@ -24,12 +24,13 @@ def latest_forecast() -> dict:
 def tier(p: float | None) -> tuple[str, str]:
     if p is None:
         return "na", "-"
-    if p >= 0.6:
-        return "great", "Great"
+    # relative to a typical evening (~28% of evenings are "good"), the model rarely goes above ~50%
     if p >= 0.45:
-        return "good", "Decent"
-    if p >= 0.3:
-        return "meh", "Meh"
+        return "great", "Great"
+    if p >= 0.35:
+        return "good", "Good"
+    if p >= 0.24:
+        return "meh", "Average"
     return "poor", "Poor"
 
 
@@ -54,7 +55,7 @@ h2{font-size:1.2rem;margin:32px 0 10px}
 margin-bottom:8px}.best b{font-size:1.4rem;display:block}.best span{opacity:.9}
 .row{display:grid;grid-template-columns:1fr auto 92px;gap:12px;align-items:center;background:var(--card);
 border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0}
-.name{font-weight:600}.meta{color:var(--muted);font-size:.85rem}
+.row>div{min-width:0}.name{font-weight:600;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:.85rem}
 .pct{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
 .pill{border-radius:999px;padding:3px 0;text-align:center;font-size:.85rem;font-weight:600;color:#fff}
 .great{background:var(--great)}.good{background:var(--good)}.meh{background:var(--meh)}.poor{background:var(--poor)}
@@ -71,7 +72,8 @@ def render(fc: dict) -> str:
            '<meta name=description content="How good will tonight\'s sunset be? Forecasts for 24 Ontario spots.">',
            f"<style>{CSS}</style><main>",
            "<h1>Golden Hour</h1>",
-           "<p class=sub>How good will the sunset be? Forecast for Ontario, updated every morning.</p>"]
+           "<p class=sub>How good will the sunset be? Forecast for Ontario, updated every morning. "
+           "A typical evening has about a 28% chance of a good sunset.</p>"]
     for i, n in enumerate(fc["nights"]):
         spots = n["spots"]
         out.append(f"<h2>{html.escape(day_name(n['date'], i))}</h2>")

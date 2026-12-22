@@ -3,7 +3,7 @@
 Three groups, as in the original idea:
   Gate   - can this evening be judged at all?
   Scene  - what the sky looked like
-  Scales - how good it was (0-4 each, plus an overall 0-10 grade)
+  Scales - how good it was (0-4 each), and the verdict: good / okay / bad / cant
 """
 
 UNUSABLE_REASONS = ["none", "too_dark", "fog_or_lens", "greyscale", "obstructed", "wrong_direction",
@@ -16,6 +16,8 @@ LIGHTING = ["direct_sun", "underlit_clouds", "afterglow", "none"]
 PALETTE = ["grey", "muted", "pastel", "vivid", "fiery"]
 DOMINANT_HUE = ["none", "gold", "orange", "red", "pink", "purple", "mixed"]
 SCALES = ["extent", "intensity", "clarity"]  # 0-4
+TIERS = ["good", "okay", "bad", "cant"]      # the verdict, same scale as the hand ratings
+TIER_SCORE = {"good": 0.8, "okay": 0.5, "bad": 0.1}  # matches label/human.py; good = score >= 0.6
 
 JSON_SCHEMA = {
     "type": "object",
@@ -32,40 +34,51 @@ JSON_SCHEMA = {
         "extent": {"type": "integer"},
         "intensity": {"type": "integer"},
         "clarity": {"type": "integer"},
-        "grade": {"type": "integer"},
+        "tier": {"type": "string", "enum": TIERS},
         "rationale": {"type": "string"},
     },
     "required": ["usable", "unusable_reason", "best_frame", "cloud_cover", "cloud_forms", "horizon_gap",
-                 "lighting", "palette", "dominant_hue", "extent", "intensity", "clarity", "grade", "rationale"],
+                 "lighting", "palette", "dominant_hue", "extent", "intensity", "clarity", "tier", "rationale"],
     "additionalProperties": False,
 }
 
-RUBRIC = """\
-You are rating how beautiful a sunset was, from webcam frames taken around sunset at one camera on one evening.
-Frames are in time order; each is labelled with minutes relative to computed sunset (negative = before).
+RUBRIC = """You rate sunsets for a sunset forecast. You see one evening from one webcam: a strip of frames from about
+10 minutes before to about 20 minutes after sunset, in time order, each labelled with minutes from sunset.
+Judge the evening by its BEST moment: if any frame shows a sky worth seeing, the evening counts, even if
+the colour came and went quickly.
 
-Gate
-- usable=false if you cannot judge the western sky: too dark, fog/rain/snow on the lens, greyscale night-mode
-  image, the sky toward the sun is obstructed, the camera clearly faces away from the sunset, or no frame is
-  near sunset. Then set unusable_reason, grade=0 and scales=0, and fill scene fields with your best guess.
+First look carefully, then decide. Fill the scene fields from what you see in the sky toward the sunset
+(cloud_cover, cloud_forms, horizon_gap, lighting, palette, dominant_hue, the 0-4 scales at the best frame,
+best_frame = 0-based index), then give the verdict in `tier`.
 
-Scene (judge the sky toward the sunset)
-- cloud_cover, cloud_forms (all that apply; "none" if clear), horizon_gap (is there a clear band near the horizon
-  letting sunlight under the clouds?), lighting (direct_sun = sun disk visible; underlit_clouds = clouds lit
-  from below in colour; afterglow = colour after the sun has set; none = no coloured light), palette, dominant_hue.
+tier - the person this is for rates like this:
+- good: "I'd stop and take a photo." The sky has clear warm colour (orange, pink, red, gold, or soft
+  pink/lavender) that is strong or covers a good part of the sky; OR the sun itself is the show - a golden
+  sun lighting up the water or breaking through clouds with rays. Pretty or dramatic counts; it does not
+  have to be fiery. A bright glow behind a skyline with real colour in it counts.
+- okay: "Nice, nothing special." Some colour but limited - a thin pink/orange line along the horizon, a
+  faint pastel tint, or a bright blue-hour sky without real warm colour.
+- bad: "Wouldn't look twice." Grey, overcast or flat; a dark blue dusk with no warm colour; or only a
+  small dim strip of colour under heavy dark cloud with most of the scene dark.
+- cant: you cannot judge the sky toward the sunset at all - too dark in every frame, fog/rain/dirt covering
+  the lens, the camera facing away, or only artificial lights (ski-slope lights, snow guns, street lamps)
+  making the picture look colourful. Set usable=false and pick unusable_reason.
 
-Scales, judged at the best moment (best_frame = 0-based index of that frame)
-- extent 0-4: how much of the sky is coloured (0 none, 2 a band near the horizon, 4 most of the visible sky)
-- intensity 0-4: how saturated/vivid the colour is (0 grey, 2 soft pastel, 4 fiery)
-- clarity 0-4: how clean the view is (haze, smog, glare, lens dirt lower it)
-- grade 0-10: overall, how worth going outside for. 0-2 dull/grey, 3-4 some colour, 5-6 nice, 7-8 great, 9-10
-  spectacular. A clear sky with only a yellow glow is usually 2-4. Underlit clouds in pink/red/orange are 6+.
-
-Keep rationale to one short sentence. Judge the sky only; ignore the foreground, lights, and image overlays."""
+Be strict about good: about one evening in five is good. Partly blocked views are fine - rate the sky you
+can see. Ignore the foreground, lights on the ground and text overlays. Keep rationale to one short
+sentence naming what decided it."""
 
 
 def clamp_label(d: dict) -> dict:
     for k in SCALES:
         d[k] = max(0, min(4, int(d.get(k, 0))))
-    d["grade"] = max(0, min(10, int(d.get("grade", 0))))
+    if d.get("tier") not in TIERS:
+        d["tier"] = "bad"
+    if d["tier"] == "cant":
+        d["usable"] = False
     return d
+
+
+def label_score(d: dict) -> float | None:
+    """The 0-1 score stored in the labels table (None when the evening can't be judged)."""
+    return TIER_SCORE.get(d["tier"]) if d.get("usable", True) else None

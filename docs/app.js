@@ -1,0 +1,401 @@
+"use strict";
+
+const TZ = "America/Toronto";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let DATA = null;
+let place = null;   // {name, sub, lat, lon}
+let nightIdx = 0;
+let nights = [];    // nights still ahead of us
+
+/* ---------------- sun maths (same approximations as golden_hour/sun.py) ---------------- */
+function solarTerms(y, m, d, hourUtc) {
+  const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5);
+  const g = (2 * Math.PI / 365) * (n - 1 + (hourUtc - 12) / 24);
+  const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  return { eqt, dec };
+}
+function sunTimes(lat, lon, iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const out = {};
+  for (const [key, h, sign] of [["rise", 12, -1], ["set", 23, 1]]) {
+    const { eqt, dec } = solarTerms(y, m, d, h);
+    const la = lat * Math.PI / 180;
+    const cosHa = Math.cos(90.833 * Math.PI / 180) / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec);
+    const ha = Math.acos(Math.max(-1, Math.min(1, cosHa))) * 180 / Math.PI;
+    let min = 720 - 4 * lon - eqt + sign * 4 * ha;
+    out[key] = new Date(Date.UTC(y, m - 1, d) + min * 6e4);
+    if (key === "set") {
+      const cosAz = Math.sin(dec) / Math.cos(la);
+      out.az = 360 - Math.acos(Math.max(-1, Math.min(1, cosAz))) * 180 / Math.PI;
+    }
+  }
+  return out;
+}
+
+/* ---------------- time helpers ---------------- */
+const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+const fmtDay = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+const fmtWeekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" });
+const fmtLong = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+const todayIso = () => fmtDay.format(new Date());
+const hm = (dt) => fmtTime.format(dt).replace(" AM", " am").replace(" PM", " pm");
+function localHours(dt) {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(dt);
+  const get = (t) => Number(p.find((x) => x.type === t).value);
+  return get("hour") + get("minute") / 60;
+}
+function addDays(iso, k) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10);
+}
+function dayLabel(iso) {
+  const t = todayIso();
+  if (iso === t) return "Tonight";
+  if (iso === addDays(t, 1)) return "Tomorrow";
+  return fmtWeekday.format(new Date(iso + "T12:00:00Z"));
+}
+
+/* ---------------- forecast lookup ---------------- */
+function inGrid(g, lat, lon) {
+  return lat >= g.lat0 && lat <= g.lat0 + g.step * (g.nlat - 1) && lon >= g.lon0 && lon <= g.lon0 + g.step * (g.nlon - 1);
+}
+function lookup(night, lat, lon) {
+  const g = night.grid;
+  if (!g || !inGrid(g, lat, lon)) return null;
+  const fi = (lat - g.lat0) / g.step, fj = (lon - g.lon0) / g.step;
+  const i0 = Math.min(Math.floor(fi), g.nlat - 2), j0 = Math.min(Math.floor(fj), g.nlon - 2);
+  const di = fi - i0, dj = fj - j0;
+  const at = (arr, i, j) => arr[i * g.nlon + j];
+  const p = (1 - di) * (1 - dj) * at(g.p, i0, j0) + (1 - di) * dj * at(g.p, i0, j0 + 1) + di * (1 - dj) * at(g.p, i0 + 1, j0) + di * dj * at(g.p, i0 + 1, j0 + 1);
+  const ni = Math.round(fi), nj = Math.round(fj);
+  return { p: p / 100, highMid: at(g.high_mid, ni, nj), lowSun: at(g.low_sun, ni, nj), lowOver: at(g.low_over, ni, nj), smoke: at(g.smoke, ni, nj) };
+}
+function km(a, b, c, d) {
+  const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+}
+
+/* ---------------- reading the numbers ---------------- */
+function tierOf(p) {
+  if (p >= 0.45) return ["great", "Great"];
+  if (p >= 0.35) return ["good", "Good"];
+  if (p >= 0.24) return ["average", "Average"];
+  return ["poor", "Poor"];
+}
+function factors(f) {
+  const hmv = f.highMid, ls = f.lowSun, lo = f.lowOver, sm = f.smoke;
+  const canvas = hmv >= 35 && hmv <= 85 ? ["good", "Plenty of high and mid cloud to catch the colour.", "plenty of high cloud to light up"]
+    : hmv > 85 ? ["ok", "A thick deck up high. It can glow, or just stay grey.", null]
+    : hmv >= 15 ? ["ok", "A little high cloud. Some colour, not a full sky.", null]
+    : ["bad", "Hardly any cloud up high, so there's little to light up.", "not much cloud up high to light up"];
+  const path = ls < 25 ? ["good", "The horizon toward the sun looks clear, so light can get through.", "a clear horizon toward the sun"]
+    : ls < 60 ? ["ok", "Some low cloud toward the sun may block part of the light.", null]
+    : ["bad", "Low cloud toward the sunset will likely block the light.", "low cloud blocking the sun"];
+  const over = lo < 30 ? ["good", "No low overcast overhead.", null]
+    : lo < 70 ? ["ok", "Patchy low cloud overhead.", null]
+    : ["bad", "Low overcast overhead tends to keep it grey.", "low overcast overhead"];
+  const smoke = sm < 0 ? ["na", "No smoke analysis for this day.", null, "n/a"]
+    : sm === 0 ? ["good", "No wildfire smoke toward the sun.", null, "None"]
+    : sm === 1 ? ["good", "Light smoke can deepen the reds.", "a little smoke to deepen the reds", "Light"]
+    : sm === 2 ? ["ok", "Medium smoke can mute the colours.", null, "Medium"]
+    : ["bad", "Heavy smoke usually washes sunsets out.", "heavy smoke washing it out", "Heavy"];
+  return { canvas, path, over, smoke };
+}
+function verdict(p, fx) {
+  const lead = { great: "Strong odds", good: "Better than usual", average: "About a normal evening", poor: "Probably a dull one" }[tierOf(p)[0]];
+  const pos = [], neg = [];
+  for (const k of ["canvas", "path", "smoke", "over"]) {
+    const [st, , phrase] = fx[k];
+    if (!phrase) continue;
+    (st === "good" ? pos : neg).push(phrase);
+  }
+  if (!pos.length && !neg.length) return lead + ".";
+  const parts = [pos.slice(0, 2).join(" and "), neg.slice(0, 2).join(" and ")].filter(Boolean);
+  return `${lead}: ${parts.join(", but ")}.`;
+}
+const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+const COMPASS_WORD = { W: "west", WSW: "west-southwest", SW: "southwest", WNW: "west-northwest", NW: "northwest", SSW: "south-southwest" };
+
+/* ---------------- rendering ---------------- */
+function countUp(el, to) {
+  const from = Number(el.dataset.v || 0);
+  el.dataset.v = to;
+  if (reduced) { el.innerHTML = `${to}<small>%</small>`; return; }
+  const t0 = performance.now(), dur = 1100;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    el.innerHTML = `${Math.round(from + (to - from) * e)}<small>%</small>`;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function tintSky(p) {
+  // cooler sky for a dull evening, warmer for a promising one
+  const w = Math.max(0, Math.min(1, (p - 0.15) / 0.35));
+  const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * w));
+  const css = (c) => `rgb(${c.join(",")})`;
+  const r = document.documentElement.style;
+  r.setProperty("--orb1", css(mix([70, 90, 160], [255, 138, 61])));
+  r.setProperty("--orb2", css(mix([90, 70, 150], [217, 70, 143])));
+  r.setProperty("--orb3", css(mix([40, 50, 110], [107, 75, 216])));
+}
+
+let arcAnim = null;
+function drawArc(st, iso) {
+  const plot = $("plot"), svg = $("arcSvg"), sun = $("sun");
+  const W = plot.clientWidth, H = plot.clientHeight;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const rise = localHours(st.rise), set = localHours(st.set);
+  const noon = (rise + set) / 2, h0 = Math.cos(Math.PI * (set - rise) / 24);
+  const A = 46, mid = 82;
+  const X = (t) => (t / 24) * W, Y = (t) => mid - A * Math.cos((2 * Math.PI * (t - noon)) / 24);
+  const hy = mid - A * h0;
+  let d = "";
+  for (let k = 0; k <= 120; k++) { const t = (k / 120) * 24; d += `${k ? "L" : "M"}${X(t).toFixed(1)},${Y(t).toFixed(1)}`; }
+  $("curve").setAttribute("d", d);
+  $("dayfill").setAttribute("d", `M0,0H${W}V${hy}H0Z`);
+  const hz = $("horizon");
+  hz.setAttribute("x1", 0); hz.setAttribute("x2", W); hz.setAttribute("y1", hy); hz.setAttribute("y2", hy);
+
+  const isToday = iso === todayIso();
+  const target = isToday ? localHours(new Date()) : set;
+  const start = isToday ? Math.max(0, target - 3) : rise;
+  cancelAnimationFrame(arcAnim);
+  const place = (t) => {
+    sun.style.left = X(t) + "px"; sun.style.top = Y(t) + "px";
+    sun.classList.toggle("night", Y(t) > hy + 1);
+  };
+  if (reduced) return place(target);
+  const t0 = performance.now(), dur = 1600;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    place(start + (target - start) * e);
+    if (k < 1) arcAnim = requestAnimationFrame(step);
+  };
+  arcAnim = requestAnimationFrame(step);
+}
+
+const ICONS = {
+  canvas: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H8a5 5 0 1 1 .9-9.9A6 6 0 0 1 20 11.5a3.8 3.8 0 0 1-2.5 7.5Z"/></svg>',
+  path: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v3M4.9 9.9l2 2M19.1 9.9l-2 2"/></svg>',
+  over: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M2 13h20M5 17h14"/></svg>',
+  smoke: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .5 1.5 1.5 2 2.5 2 0-2-1-4 0-6.5Z"/><path d="M8 21h8"/></svg>',
+};
+
+function renderTiles(f, fx, first) {
+  const tiles = [
+    ["canvas", "High cloud", `${f.highMid}%`, f.highMid],
+    ["path", "Clear toward sun", `${100 - f.lowSun}%`, 100 - f.lowSun],
+    ["over", "Low cloud overhead", `${f.lowOver}%`, f.lowOver],
+    ["smoke", "Wildfire smoke", fx.smoke[3], f.smoke < 0 ? 0 : (f.smoke / 3) * 100],
+  ];
+  const box = $("tiles");
+  if (first || !box.children.length) {
+    box.innerHTML = tiles.map(([k, lab]) => `<div class="tile glass reveal" data-k="${k}"><div class="top"><div class="ico">${ICONS[k]}</div><span class="dot"></span></div>
+      <div class="lab">${lab}</div><div class="big"></div><div class="meter"><i></i></div><p></p></div>`).join("");
+  }
+  for (const [k, , val, pct] of tiles) {
+    const el = box.querySelector(`[data-k="${k}"]`);
+    el.querySelector(".big").textContent = val;
+    el.querySelector(".dot").className = "dot " + fx[k][0];
+    el.classList.remove("good", "ok", "bad", "na");
+    el.classList.add(fx[k][0]);
+    el.querySelector("p").textContent = fx[k][1];
+    requestAnimationFrame(() => { el.querySelector(".meter i").style.width = Math.max(2, pct) + "%"; });
+  }
+}
+
+function renderSpots(night) {
+  const list = night.spots.map((s) => ({ ...s, dist: km(place.lat, place.lon, s.lat, s.lon) }));
+  let near = list.filter((s) => s.dist <= 250);
+  $("spotsTitle").textContent = near.length >= 3 ? "Best spots nearby" : "Best spots in Ontario";
+  if (near.length < 3) near = list;
+  near.sort((a, b) => b.p - a.p);
+  $("spots").innerHTML = near.slice(0, 5).map((s) => `<li data-lat="${s.lat}" data-lon="${s.lon}" data-name="${esc(s.name)}">
+    <div class="nm">${esc(s.name)}<small>${Math.round(s.dist)} km away · sunset ${esc(s.sunset)}</small></div>
+    <div><div class="pc">${Math.round(s.p * 100)}%</div><div class="bar2"><i style="width:${Math.min(100, s.p * 180)}%"></i></div></div></li>`).join("");
+}
+
+function reveal() {
+  const els = [...document.querySelectorAll("#result .reveal")];
+  els.forEach((el) => el.classList.remove("in"));
+  void document.body.offsetWidth;
+  els.forEach((el, i) => setTimeout(() => el.classList.add("in"), reduced ? 0 : 70 * i));
+}
+
+function renderDays() {
+  const seg = $("days");
+  seg.querySelectorAll("button").forEach((b) => b.remove());
+  nights.forEach((n, i) => {
+    const b = document.createElement("button");
+    b.textContent = dayLabel(n.date);
+    b.onclick = () => { nightIdx = i; render(false); };
+    seg.appendChild(b);
+  });
+}
+function movePill() {
+  const seg = $("days"), btns = seg.querySelectorAll("button"), pill = seg.querySelector(".pill");
+  btns.forEach((b, i) => b.classList.toggle("on", i === nightIdx));
+  const b = btns[nightIdx];
+  if (!b) return;
+  pill.style.width = b.offsetWidth + "px";
+  pill.style.transform = `translateX(${b.offsetLeft - 4}px)`;
+}
+
+function render(first) {
+  const night = nights[nightIdx];
+  const f = lookup(night, place.lat, place.lon);
+  if (!f) { showError("That spot is outside the forecast area (Ontario, out to Thunder Bay)."); return; }
+  showError("");
+  document.body.classList.add("has-result");
+  $("placeName").textContent = place.name;
+  $("placeSub").textContent = place.sub || "";
+
+  const st = sunTimes(place.lat, place.lon, night.date);
+  const fx = factors(f);
+  const pct = Math.round(f.p * 100);
+  const [cls, word] = tierOf(f.p);
+  const typical = DATA.typical;
+
+  countUp($("pct"), pct);
+  const C = 2 * Math.PI * 52;
+  const ring = $("ringVal");
+  ring.style.strokeDasharray = C;
+  ring.style.strokeDashoffset = C * (1 - Math.min(1, f.p));
+  $("ringTick").setAttribute("transform", `rotate(${typical * 360} 60 60)`);
+  $("tier").className = "tier " + cls;
+  $("tier").textContent = word;
+  $("verdict").textContent = verdict(f.p, fx);
+  const ratio = f.p / typical;
+  $("vs").textContent = ratio >= 1.1 ? `${ratio.toFixed(1)}× the odds of a typical evening (${Math.round(typical * 100)}%).`
+    : ratio <= 0.9 ? `Below a typical evening's ${Math.round(typical * 100)}%.` : `Right around a typical evening (${Math.round(typical * 100)}%).`;
+
+  $("rise").textContent = hm(st.rise);
+  $("set").textContent = hm(st.set);
+  renderTiles(f, fx, first);
+
+  const from = new Date(st.set - 20 * 6e4), to = new Date(+st.set + 25 * 6e4);
+  $("window").innerHTML = `Best light <b>${esc(hm(from))} – ${esc(hm(to))}</b>`;
+  const dir = COMPASS[Math.round(st.az / 22.5) % 16];
+  $("facing").textContent = `Face ${COMPASS_WORD[dir] || dir} (${Math.round(st.az)}°). The colour often peaks 10–20 min after sunset, so don't leave early.`;
+  $("needle").style.transform = `rotate(${st.az + 180}deg)`;
+
+  renderSpots(night);
+  const gen = new Date(DATA.generated);
+  $("updated").textContent = `${fmtLong.format(new Date(night.date + "T12:00:00Z"))} · forecast from the ${DATA.gfs_run} GFS run, updated ${hm(gen)}`;
+  tintSky(f.p);
+
+  if (first) { renderDays(); reveal(); }
+  requestAnimationFrame(() => { movePill(); drawArc(st, night.date); });
+}
+
+function select(p) {
+  place = p;
+  // tonight is over once the afterglow is done: start on the next evening
+  nightIdx = 0;
+  try { history.replaceState(null, "", `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}`); } catch (e) { /* file:// */ }
+  closeSuggest();
+  $("q").value = "";
+  $("q").blur();
+  render(true);
+  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+}
+
+function showError(msg) { $("err").textContent = msg; }
+
+/* ---------------- search ---------------- */
+let items = [], active = -1, timer = null, seq = 0;
+const sug = $("suggest");
+function closeSuggest() { sug.classList.remove("open"); active = -1; }
+function paint() {
+  sug.innerHTML = items.map((it, i) => `<li role="option" class="${it.off ? "off" : ""}${i === active ? " active" : ""}" data-i="${i}">
+    <span>${esc(it.name)}</span><small>${esc(it.off ? "outside forecast area" : it.sub)}</small></li>`).join("");
+  sug.classList.toggle("open", items.length > 0);
+}
+async function search(q) {
+  const my = ++seq;
+  const g = nights[0] && nights[0].grid;
+  const local = (nights[0] ? nights[0].spots : []).filter((s) => s.name.toLowerCase().includes(q.toLowerCase()))
+    .slice(0, 3).map((s) => ({ name: s.name, sub: "sunset spot", lat: s.lat, lon: s.lon }));
+  let remote = [];
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en&format=json`);
+    const j = await r.json();
+    remote = (j.results || []).map((x) => ({
+      name: x.name, sub: [x.admin1, x.country_code === "CA" ? "" : x.country].filter(Boolean).join(", "),
+      lat: x.latitude, lon: x.longitude, off: g ? !inGrid(g, x.latitude, x.longitude) : false,
+    }));
+    remote.sort((a, b) => a.off - b.off);
+  } catch (e) { /* offline: local matches only */ }
+  if (my !== seq) return;
+  items = [...local, ...remote].slice(0, 8);
+  active = items.findIndex((x) => !x.off);
+  paint();
+}
+$("q").addEventListener("input", (e) => {
+  const q = e.target.value.trim();
+  clearTimeout(timer);
+  if (q.length < 2) { items = []; paint(); return; }
+  timer = setTimeout(() => search(q), 220);
+});
+$("q").addEventListener("keydown", (e) => {
+  if (!items.length) return;
+  const move = (d) => { let i = active; do { i = (i + d + items.length) % items.length; } while (items[i].off && i !== active); active = i; paint(); };
+  if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+  else if (e.key === "Enter" && active >= 0 && !items[active].off) { e.preventDefault(); select(items[active]); }
+  else if (e.key === "Escape") closeSuggest();
+});
+sug.addEventListener("mousedown", (e) => {
+  const li = e.target.closest("li");
+  if (!li) return;
+  e.preventDefault();
+  const it = items[Number(li.dataset.i)];
+  if (!it.off) select(it);
+});
+$("q").addEventListener("blur", () => setTimeout(closeSuggest, 120));
+$("q").addEventListener("focus", () => { if (items.length) paint(); });
+
+$("spots").addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li) select({ name: li.dataset.name, sub: "sunset spot", lat: Number(li.dataset.lat), lon: Number(li.dataset.lon) });
+});
+
+$("locate").addEventListener("click", () => {
+  if (!navigator.geolocation) return showError("Your browser can't share location. Try searching instead.");
+  const btn = $("locate");
+  btn.classList.add("busy");
+  navigator.geolocation.getCurrentPosition((pos) => {
+    btn.classList.remove("busy");
+    const { latitude: lat, longitude: lon } = pos.coords;
+    const spot = nights[0] && nights[0].spots.map((s) => ({ s, d: km(lat, lon, s.lat, s.lon) })).sort((a, b) => a.d - b.d)[0];
+    select({ name: "Your location", sub: spot && spot.d < 40 ? `near ${spot.s.name}` : "", lat, lon });
+  }, () => { btn.classList.remove("busy"); showError("Couldn't get your location. Try searching instead."); }, { timeout: 10000, maximumAge: 6e5 });
+});
+
+addEventListener("resize", () => { if (place) { movePill(); drawArc(sunTimes(place.lat, place.lon, nights[nightIdx].date), nights[nightIdx].date); } });
+
+/* ---------------- boot ---------------- */
+(async function boot() {
+  try {
+    DATA = await (await fetch("data.json", { cache: "no-cache" })).json();
+  } catch (e) {
+    showError("Couldn't load the forecast. Try again in a minute.");
+    return;
+  }
+  const t = todayIso(), now = Date.now();
+  nights = DATA.nights.filter((n) => {
+    if (n.date < t || !n.grid) return false;
+    if (n.date > t) return true;
+    // drop tonight once the afterglow is over (sunset + 30 min, Toronto as reference)
+    return now < +sunTimes(43.7, -79.4, n.date).set + 30 * 6e4;
+  });
+  if (!nights.length) { showError("The forecast is out of date. It refreshes every morning."); return; }
+  const m = decodeURIComponent(location.hash.slice(1)).match(/^(-?[\d.]+),(-?[\d.]+),(.+)$/);
+  if (m) select({ name: m[3], sub: "", lat: Number(m[1]), lon: Number(m[2]) });
+})();

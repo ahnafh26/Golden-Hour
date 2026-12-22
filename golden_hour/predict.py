@@ -22,7 +22,7 @@ from .cameras import load_cameras
 from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
-from .weather.features import ray_features
+from .weather.features import TREND_HOURS, ray_features, trend_features
 
 log = logging.getLogger("predict")
 LOCAL = ZoneInfo("America/Toronto")
@@ -91,11 +91,21 @@ def forecast(days: int = 3) -> dict:
             continue
         z = np.load(p)
         grid = {kk: z[kk].astype(np.float32) for kk in z.files}
+        p3 = gfs.fetch(run_date, run_hour, fh + TREND_HOURS) if fh + TREND_HOURS >= 0 else None
+        grid3 = None
+        if p3 is not None:
+            z3 = np.load(p3)
+            grid3 = {kk: z3[kk].astype(np.float32) for kk in z3.files}
+
+        def feats(lat, lon):
+            f = ray_features(grid, lat, lon, d)
+            f.update(trend_features(f, ray_features(grid3, lat, lon, d) if grid3 is not None else None))
+            return f
         lead = int(np.clip(round((fh - 10) / 24), 0, 2))
         bundle = load_model(lead)
         spots = []
         for name, lat, lon in SPOTS:
-            f = ray_features(grid, lat, lon, d)
+            f = feats(lat, lon)
             prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1]) \
                 if bundle else None
             ss = sunset_utc(lat, lon, d).astimezone(LOCAL)
@@ -108,7 +118,7 @@ def forecast(days: int = 3) -> dict:
         for cam in load_cameras():
             if bundle is None or not (cam.live or cam.archive):
                 continue
-            f = ray_features(grid, cam.lat, cam.lon, d)
+            f = feats(cam.lat, cam.lon)
             prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1])
             cams.append(dict(cam_id=cam.id, p_good=round(prob, 3), rule_score=round(f["rule_score"], 3)))
         out["nights"].append({"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots, "cams": cams})

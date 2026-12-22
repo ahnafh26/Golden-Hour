@@ -1,4 +1,4 @@
-"""Grade a labeller against the hand ratings (human:me).
+"""Grade a labeller against the hand ratings (human:sheet).
 
 Plain agreement is misleading because most evenings aren't good (saying "not good" every time already
 scores ~80%), so the headline numbers are:

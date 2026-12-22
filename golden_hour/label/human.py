@@ -1,4 +1,4 @@
-"""Load the hand ratings from the calibration sheets into the labels table as 'human:me'.
+"""Load the hand ratings from the calibration sheets into the labels table as 'human:sheet'.
 
 Training prefers human labels over Claude and auto ones, and the labeller grader compares against them.
 Tiers map onto the same 0-1 score the Claude grades use (good = score >= 0.6 in training):
@@ -18,7 +18,7 @@ from collections import defaultdict
 from .. import db
 from ..config import DATA_DIR
 
-LABELER = "human:me"
+LABELER = "human:sheet"   # human:me is the older one-at-a-time label UI
 SCORE = {"good": 0.8, "okay": 0.5, "bad": 0.1}
 
 

@@ -151,8 +151,9 @@ def score_all(workers: int = 8, rescore: bool = False):
             con.execute("INSERT OR REPLACE INTO frame_quality VALUES (?,?,?,?,?,?,?,?,?)",
                         (cam_id, utc, ok, why, m.get("brightness"), m.get("saturation"),
                          m.get("colorfulness"), m.get("warm_frac"), json.dumps(m)))
-            if i % 2000 == 0:
+            if i % 200 == 0:  # short write transactions so the backfill never waits on the lock
                 con.commit()
+            if i % 2000 == 0:
                 log.info("  %d/%d", i, len(jobs))
     con.commit()
 

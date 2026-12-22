@@ -44,6 +44,29 @@ SPOTS = [  # (name, lat, lon) - places with an open view to the west/southwest/n
 ]
 
 
+# every 0.25 deg over southern + northwestern Ontario, so the site can answer "what about where I am".
+# stops at -91 so the 700 km sun ray still lands inside the GFS crop.
+GRID = dict(lat0=41.5, lon0=-91.0, step=0.25, nlat=37, nlon=69)
+
+
+def grid_forecast(grid, bundle, d: date, lead_days: int) -> dict:
+    """Chance of a good sunset + the main reasons, for every grid point. Values are ints to keep the json small."""
+    g = GRID
+    lats = g["lat0"] + g["step"] * np.arange(g["nlat"])
+    lons = g["lon0"] + g["step"] * np.arange(g["nlon"])
+    rows = []
+    for lat in lats:
+        for lon in lons:
+            f = ray_features(grid, float(lat), float(lon), d)
+            f.update(smoke_features(float(lat), float(lon), d, lead_days))
+            rows.append(f)
+    X = np.array([[f[c] for c in bundle["features"]] for f in rows], dtype=float)
+    p = bundle["model"].predict_proba(X)[:, 1]
+    col = lambda k: [int(round(f[k])) if np.isfinite(f[k]) else -1 for f in rows]  # noqa: E731
+    return dict(**g, p=[int(round(x * 100)) for x in p], high_mid=col("canvas_100"),
+                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"))
+
+
 def latest_cycle(now: datetime) -> tuple[date, int] | None:
     """Most recent GFS cycle whose files are published (~4-5 h after cycle time)."""
     t = now.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
@@ -122,7 +145,10 @@ def forecast(days: int = 3) -> dict:
             f = feats(cam.lat, cam.lon)
             prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1])
             cams.append(dict(cam_id=cam.id, p_good=round(prob, 3), rule_score=round(f["rule_score"], 3)))
-        out["nights"].append({"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots, "cams": cams})
+        night = {"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots, "cams": cams}
+        if bundle is not None:
+            night["grid"] = grid_forecast(grid, bundle, d, max(0, (d - today).days))
+        out["nights"].append(night)
     return out
 
 

@@ -48,6 +48,11 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
   hyperparameters barely matter (all ~0.64 AUC) - label noise is the limit. Final saved model is now an RF+GB
   average (`golden_hour/model/ensemble.py`). Test AUC (3,638 rows from 2025-11-30): lead0 RF 0.64 / GB 0.67 /
   ens 0.65; lead1 0.65 / 0.67 / 0.67; lead2 0.63 / 0.64 / 0.64; coin 0.52, rule 0.50-0.52.
+- 2026-12-22 (06:10): GLERL + PhenoCam backfill finished (GLERL 9,757 nights, PhenoCam 1,625; frames 17 GB).
+  The Skaping thread had died at 04:51 on "database is locked" while the rescore held a long write transaction -
+  fixed (scorer commits every 200 rows; backfill survives DB errors) and restarted for the remaining ~2,200 nights.
+  Retrained on 13,742 auto-labelled nights: test AUC (3,874 rows from 2025-11-07) lead0 RF 0.67 / GB 0.69 /
+  ens 0.68; lead1 0.68 / 0.69 / 0.69; lead2 0.66 / 0.67 / 0.67; coin 0.51-0.52, rule 0.52-0.54.
 
 ## Next steps
 - Let the backfill finish (resumable: `python -m golden_hour.backfill`), then re-run score/label/features/train.

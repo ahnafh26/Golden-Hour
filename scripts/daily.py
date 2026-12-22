@@ -23,6 +23,7 @@ STEPS = [
     ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "2"],
     *[["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", str(L), "--offset-hours", "-3"]
       for L in (0, 1, 2)],
+    ["-m", "golden_hour.weather.smoke", "--start", since],
     ["-m", "golden_hour.sky", "score"],
     ["-m", "golden_hour.label.auto"],
     ["-m", "golden_hour.label.claude", "collect"],

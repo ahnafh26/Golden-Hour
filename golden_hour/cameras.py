@@ -23,7 +23,7 @@ class Camera:
     archive: list | None = None
     live: bool = False
     status: str = "candidate"
-    crop: list | None = None
+    sky: list | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property

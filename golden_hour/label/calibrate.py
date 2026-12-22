@@ -21,13 +21,11 @@ from ..config import DATA_DIR
 from .frames_for_night import jpeg_bytes, view_image
 
 OUT = DATA_DIR / "calibration"
-TIERS = [  # (key, label, what it means)
-    ("nah", "nah", "wouldn't look twice"),
-    ("nice", "nice", "pleasant if I happened to see it"),
-    ("photo", "take a photo", "I'd stop and take a picture"),
-    ("outside", "look outside!", "I'd tell people to go look"),
-    ("insta", "post it", "good enough to post on Instagram"),
-    ("cant", "can't tell", "the camera doesn't show the sunset sky (dark, fogged, wrong way)"),
+TIERS = [  # (key, label, what it means) - kept to three on purpose: the model only learns good vs not
+    ("bad", "1 bad", "grey or dull, wouldn't look twice"),
+    ("okay", "2 okay", "some colour, nice but nothing special"),
+    ("good", "3 good", "I'd stop and take a photo"),
+    ("cant", "0 can't tell", "the camera doesn't show the sunset sky (dark, fogged, wrong way)"),
 ]
 
 
@@ -113,11 +111,11 @@ header b{color:#ebe6df}.done{font-variant-numeric:tabular-nums;color:#ffb35c}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:10;cursor:zoom-out}
 #zoom img{max-width:94vw;max-height:94vh}
 </style>
-<header><div><h1>rate these sunsets</h1><ul>{{LEGEND}}</ul></div>
+<header><div><h1>rate these sunsets <span style="font-weight:400;color:#77716a;font-size:13px">keys: 1 bad &middot; 2 okay &middot; 3 good &middot; 0 can't tell</span></h1><ul>{{LEGEND}}</ul></div>
 <div><span class=done id=done>0 / {{N}} rated</span> &nbsp; <button class=save id=save>download ratings</button></div></header>
 <div class=grid>{{CARDS}}</div><div id=zoom><img alt=""></div>
 <script>
-const META={{META}};const KEY="gh-ratings-v1";
+const META={{META}};const KEY="gh-ratings-v2";
 let R={};try{R=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}
 document.getElementById("done").textContent=Object.values(R).filter(r=>r.tier).length+" / {{N}} rated"};
@@ -129,6 +127,16 @@ if(r.tier)c.classList.add("rated");const n=c.querySelector(".note");n.value=r.no
 n.oninput=()=>{R[i]={...(R[i]||{}),note:n.value};persist()};
 c.querySelector("img").onclick=e=>{const z=document.getElementById("zoom");z.querySelector("img").src=e.target.src;z.style.display="flex"}});
 document.getElementById("zoom").onclick=e=>e.currentTarget.style.display="none";
+const cards=[...document.querySelectorAll(".card")];let cur=0;
+const focus=k=>{cur=Math.max(0,Math.min(cards.length-1,k));cards.forEach((c,j)=>c.style.outline=j===cur?"2px solid #ffb35c":"");
+cards[cur].scrollIntoView({behavior:"smooth",block:"center"})};
+const MAP={"1":"bad","2":"okay","3":"good","0":"cant"};
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const t=MAP[e.key];
+if(t){cards[cur].querySelector(`[data-t="${t}"]`).click();focus(cur+1)}
+else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();focus(cur+1)}
+else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();focus(cur-1)}});
+cards.forEach((c,j)=>c.addEventListener("click",()=>{cur=j;cards.forEach((x,k)=>x.style.outline=k===j?"2px solid #ffb35c":"")}));
+setTimeout(()=>focus(0),300);
 document.getElementById("save").onclick=()=>{const out=META.map(m=>({...m,...(R[m.i]||{})}));
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
 a.download="ratings.json";a.click()};persist();

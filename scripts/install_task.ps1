@@ -12,3 +12,13 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
 Register-ScheduledTask -TaskName "GoldenHourCollect" -Action $action -Trigger $trigger -Settings $settings `
     -Description "Golden Hour: save webcam frames around sunset" -Force | Out-Null
 Write-Host "Installed GoldenHourCollect (every 3 min)."
+
+# Daily pipeline: new archive frames, forecasts, labels, retrain, predict (10:47 local)
+$daily = Join-Path $PSScriptRoot "daily.py"
+$action2 = New-ScheduledTaskAction -Execute $Python -Argument "`"$daily`""
+$trigger2 = New-ScheduledTaskTrigger -Daily -At "10:47"
+$settings2 = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit (New-TimeSpan -Hours 4) -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName "GoldenHourDaily" -Action $action2 -Trigger $trigger2 -Settings $settings2 `
+    -Description "Golden Hour: daily data refresh, retrain and forecast" -Force | Out-Null
+Write-Host "Installed GoldenHourDaily (10:47 every day)."

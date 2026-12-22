@@ -11,12 +11,17 @@
 - new place (leave one camera out): ~0.65-0.66 - this is the number that matters for the forecast spots
 - dropped lat/sunset_az: they were basically a camera id and inflated the time split (0.70) without helping new places
 
+## findings
+- heavy wildfire smoke near the sun ray halves the chance of a good sunset (13% vs 26% with none, n=235)
+- smoke features add ~0.01-0.02 AUC on held-out summers (2023 0.634->0.646, 2025 0.641->0.661), nothing in winter
+- cloud trend over the 3h before sunset: no gain yet on auto labels
+- toledo cams were different cameras before jul 2022 (ship bow / instrument arm) - excluded
+
 ## todo
 - hand label ~300 nights (`python -m golden_hour.label.ui`) - biggest lever
 - claude labels once ANTHROPIC_API_KEY is set (`python -m golden_hour.label.claude submit --n 500`)
-- trend features (cloud 3h before sunset) - downloading, then retrain
 - verify against live cams for a few weeks (`python -m golden_hour.verify`)
-- ideas: wildfire smoke, lake effect cloud, second weather model to compare against
+- ideas: lake effect cloud, second weather model to compare against
 
 ## gotchas
 - skaping times are Europe/Paris, phenocam is EST (no DST)

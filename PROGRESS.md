@@ -8,7 +8,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - [x] 4. Frame quality gate + sky crop toward the sun
 - [x] 5. GFS weather download + sun-ray features
 - [x] 6. Labelling: hand-label UI + Claude auto-labeller
-- [ ] 7. Rule-based v0 score + model training/evaluation
+- [x] 7. Rule-based v0 score + model training/evaluation
 - [ ] 8. Daily Ontario prediction
 
 ## Log
@@ -36,3 +36,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
     Test with `python -m golden_hour.label.claude one <cam> <date>`, then `submit --n 300` / `collect`.
   - `ui` - local hand-labelling page at http://localhost:8765 (`python -m golden_hour.label.ui`). Label ~300 nights
     to measure how well Claude's grades agree with yours.
+- 2026-12-22: Step 7 done. `golden_hour.model.train`: label priority human > claude > auto; time-based split
+  (test = most recent 20% of dates); compares coin flip, `rule_score`, random forest (200 trees) and gradient
+  boosting; saves models to `~/golden-hour-data/models/lead{N}.joblib`, metrics to `reports/metrics.json`.
+  First run (partial backfill, auto labels only, lead 0): AUC coin 0.51, rule 0.54, RF 0.70, GB 0.69.

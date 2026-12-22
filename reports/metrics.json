@@ -1,0 +1,125 @@
+{
+ "generated": "2026-12-22T03:30:11",
+ "results": [
+  {
+   "lead_days": 0,
+   "rows": 1817,
+   "train_rows": 651,
+   "test_rows": 1166,
+   "test_from": "2026-07-02",
+   "label_sources": {
+    "auto:color-v1": 1817
+   },
+   "features": [
+    "L_0",
+    "L_near",
+    "L_mid",
+    "L_far",
+    "M_0",
+    "M_near",
+    "M_mid",
+    "M_far",
+    "H_0",
+    "H_near",
+    "H_mid",
+    "H_far",
+    "T_0",
+    "T_near",
+    "T_mid",
+    "T_far",
+    "canvas_0",
+    "canvas_100",
+    "canvas_max",
+    "low_overhead",
+    "low_horizon_max",
+    "low_horizon_mean",
+    "low_gap_min",
+    "gap_dist_km",
+    "clear_path_frac",
+    "RH2_0",
+    "PWAT_0",
+    "doy_sin",
+    "doy_cos",
+    "sunset_az",
+    "lat",
+    "rule_score"
+   ],
+   "test": {
+    "coin_flip": {
+     "n": 1166,
+     "pos_rate": 0.2444253859348199,
+     "auc": 0.5066969353007946,
+     "balanced_acc": 0.49382081765139296
+    },
+    "rule_score": {
+     "n": 1166,
+     "pos_rate": 0.2444253859348199,
+     "auc": 0.5434972220562757,
+     "balanced_acc": 0.5402592747475954
+    },
+    "random_forest": {
+     "n": 1166,
+     "pos_rate": 0.2444253859348199,
+     "auc": 0.7010394886193919,
+     "balanced_acc": 0.6168827289563295
+    },
+    "grad_boost": {
+     "n": 1166,
+     "pos_rate": 0.2444253859348199,
+     "auc": 0.6861501085289842,
+     "balanced_acc": 0.6122388832467093
+    }
+   },
+   "top_features": [
+    [
+     "PWAT_0",
+     0.0821
+    ],
+    [
+     "L_mid",
+     0.059
+    ],
+    [
+     "low_overhead",
+     0.059
+    ],
+    [
+     "sunset_az",
+     0.0573
+    ],
+    [
+     "L_near",
+     0.0543
+    ],
+    [
+     "doy_cos",
+     0.0538
+    ],
+    [
+     "L_0",
+     0.0472
+    ],
+    [
+     "low_horizon_mean",
+     0.0467
+    ],
+    [
+     "M_0",
+     0.0454
+    ],
+    [
+     "doy_sin",
+     0.0426
+    ],
+    [
+     "T_0",
+     0.041
+    ],
+    [
+     "low_horizon_max",
+     0.0372
+    ]
+   ]
+  }
+ ]
+}

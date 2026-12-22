@@ -15,6 +15,7 @@ from collections import defaultdict
 import numpy as np
 
 from .. import db
+from ..cameras import load_cameras
 
 log = logging.getLogger("auto")
 LABELER = "auto:color-v1"
@@ -37,9 +38,11 @@ def build():
         ci = colour_index(json.loads(r["metrics"]))
         k = (r["cam_id"], r["local_date"])
         peak[k] = ci if peak[k] is None else max(peak[k], ci)
+    valid_from = {c.id: str(getattr(c, "valid_from", "")) for c in load_cameras()}
     by_cam = defaultdict(list)
     for (cam, d), v in peak.items():
-        by_cam[cam].append((d, v))
+        if d >= valid_from.get(cam, ""):  # skip evenings from before a camera's view changed
+            by_cam[cam].append((d, v))
     con = db.conn()
     con.execute("DELETE FROM labels WHERE labeler=?", (LABELER,))
     n = 0

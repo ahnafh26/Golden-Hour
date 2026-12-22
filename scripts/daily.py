@@ -27,7 +27,22 @@ STEPS = [
     ["-m", "golden_hour.weather.features"],
     ["-m", "golden_hour.model.train"],
     ["-m", "golden_hour.predict"],
+    ["-m", "golden_hour.site"],
 ]
+
+
+def publish():
+    """Push the refreshed forecast page and metrics so GitHub Pages picks them up."""
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True)
+    git("add", "docs", "reports/metrics.json")
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        return
+    today = date.today()
+    git("commit", "-m", f"forecast for {today:%b} {today.day}".lower())
+    r = git("push")
+    logging.log(logging.INFO if r.returncode == 0 else logging.ERROR, "publish -> %s", r.stderr.strip()[-300:])
+
 
 logging.basicConfig(filename=DATA_DIR / "daily.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
@@ -37,3 +52,4 @@ with keep_awake():
         level = logging.INFO if r.returncode == 0 else logging.ERROR
         logging.log(level, "%s -> exit %d %s", " ".join(step), r.returncode,
                     (r.stderr or "")[-500:].replace("\n", " | "))
+    publish()

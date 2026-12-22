@@ -8,8 +8,8 @@
 #   facing      approximate view bearing (deg). 360 = all-round panorama
 #   archive     [start, end] of the historical archive (end null = still running)
 #   live        true = collect every evening going forward
-#   crop        sky region to grade, as image fractions [x0, y0, x1, y1]; null = whole frame
-#               (panoramas get a per-season crop from golden_hour/sky.py instead when pano: true)
+#   sky         sky region to grade, as image fractions [x0, y0, x1, y1]
+#               (panoramas: x range replaced by a window around the sunset azimuth, see sky.py)
 #   status      confirmed | marginal | candidate
 
 cameras:
@@ -18,6 +18,7 @@ cameras:
     name: Blue Mountain Silver Bullet Plaza 360
     site: blue_mountain
     source: skaping
+    sky: [0, 0.0, 1, 0.2]
     player: https://www.skaping.com/blue-mountain/village
     lat: 44.502602
     lon: -80.312681
@@ -31,6 +32,7 @@ cameras:
     name: Alpine Ski Club From The Steeps
     site: blue_mountain
     source: skaping
+    sky: [0, 0.0, 1, 0.42]
     player: https://www.skaping.com/alpine-ski-club/mountain-top
     lat: 44.524366
     lon: -80.359067
@@ -44,6 +46,7 @@ cameras:
     name: Mont Rigaud Summit
     site: rigaud
     source: skaping
+    sky: [0.15, 0.0, 0.85, 0.33]
     player: https://www.skaping.com/mont-rigaud/sommet-montagne
     lat: 45.464416
     lon: -74.331302
@@ -57,6 +60,7 @@ cameras:
     name: Mont Rigaud Base 360
     site: rigaud
     source: skaping
+    sky: [0, 0.0, 1, 0.3]
     player: https://www.skaping.com/mont-rigaud/base-montagne
     lat: 45.468148
     lon: -74.338893
@@ -70,6 +74,7 @@ cameras:
     name: Ski Saint-Bruno Summit
     site: st_bruno
     source: skaping
+    sky: [0, 0.0, 1, 0.35]
     player: https://www.skaping.com/ski-saint-bruno/sommet
     lat: 45.554726
     lon: -73.329781
@@ -83,6 +88,7 @@ cameras:
     name: Tremblant Versant Sud
     site: tremblant
     source: skaping
+    sky: [0, 0.0, 1, 0.25]
     player: https://www.skaping.com/tremblant/versant-sud
     lat: 46.215809
     lon: -74.581204
@@ -96,6 +102,7 @@ cameras:
     name: Port of Montreal Observation Tower
     site: montreal
     source: skaping
+    sky: [0, 0.0, 1, 0.35]
     player: https://www.skaping.com/montreal/grand-quay/observation-tower
     lat: 45.502786
     lon: -73.548858
@@ -110,6 +117,7 @@ cameras:
     name: Spectacle Reef Light - West
     site: spectacle_reef
     source: glerl
+    sky: [0, 0.05, 1, 0.29]
     code: srl
     view: 2
     lat: 45.773104
@@ -126,6 +134,7 @@ cameras:
     name: White Shoal Light - WSW
     site: white_shoal
     source: glerl
+    sky: [0, 0.05, 1, 0.35]
     code: wsl
     view: 2
     lat: 45.841810
@@ -141,6 +150,7 @@ cameras:
     name: Stannard Rock Light - NNW
     site: stannard
     source: glerl
+    sky: [0, 0.05, 1, 0.3]
     code: std
     view: 11
     lat: 47.183457
@@ -156,6 +166,7 @@ cameras:
     name: Toledo Light No. 2 - NorthWest
     site: toledo
     source: glerl
+    sky: [0, 0.05, 1, 0.31]
     code: cmt
     view: 4
     lat: 41.825501
@@ -172,6 +183,7 @@ cameras:
     name: Toledo Light No. 2 - Channel (toward Toledo, ~SW)
     site: toledo
     source: glerl
+    sky: [0, 0.03, 1, 0.1]
     code: cmt
     view: 3
     lat: 41.825501
@@ -189,6 +201,7 @@ cameras:
     name: AAFC Ottawa F14 West flux tower
     site: ottawa_farm
     source: phenocam
+    sky: [0.08, 0.0, 1, 0.27]
     phenosite: aafcottawacfiaf14w
     lat: 45.2921
     lon: -75.7664
@@ -203,6 +216,7 @@ cameras:
     name: Wasaga Beach Area 1 Sunset Cam
     site: wasaga
     source: direct_jpg
+    sky: [0, 0.0, 1, 0.5]
     live_url: https://ipcamlive.com/player/snapshot.php?alias=5d094d7b7271e
     lat: 44.52
     lon: -80.02
@@ -216,6 +230,7 @@ cameras:
     name: Keweenaw Mountain Lodge all-sky
     site: keweenaw
     source: direct_jpg
+    sky: [0, 0.0, 1, 1]
     live_url: https://keweenawmountainlodge.com/kmlsky/image.jpg
     lat: 47.458
     lon: -87.913
@@ -229,6 +244,7 @@ cameras:
     name: Ontario 511 Hwy 402 at Front St (toward Blue Water Bridge)
     site: sarnia
     source: direct_jpg
+    sky: [0, 0.0, 1, 0.35]
     live_url: https://511on.ca/map/Cctv/2996
     lat: 42.988074
     lon: -82.404456

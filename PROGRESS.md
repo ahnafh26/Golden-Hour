@@ -5,7 +5,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - [x] 1. Repo skeleton, sun geometry, camera registry
 - [x] 2. Archive adapters + backfill downloader (start full download)
 - [x] 3. Live evening collector + Windows scheduled task
-- [ ] 4. Frame quality gate + sky crop toward the sun
+- [x] 4. Frame quality gate + sky crop toward the sun
 - [ ] 5. GFS weather download + sun-ray features
 - [ ] 6. Labelling: hand-label UI + Claude auto-labeller
 - [ ] 7. Rule-based v0 score + model training/evaluation
@@ -20,3 +20,8 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - 2026-12-22: Step 3 done. `golden_hour.collect` saves live frames -30..+40 min around sunset for `live: true`
   cameras; Windows task `GoldenHourCollect` runs it every 3 min (install: `scripts/install_task.ps1`).
   Note: the PC must be awake around sunset for live collection.
+- 2026-12-22: Step 4 done. `golden_hour.sky`: per-camera sky regions (cameras.yaml `sky`), quality gate (greyscale
+  night mode, dark, blown out, fog), colour metrics (warm-hue fraction, colourfulness), and automatic 360-pano
+  azimuth calibration from the brightest sky column at sunset -> `calibration.json`.
+  TODO: run `python -m golden_hour.sky calibrate` once Skaping backfill has ~100+ nights per camera, then
+  `python -m golden_hour.sky score --rescore` and eyeball `sky preview <cam>` sheets.

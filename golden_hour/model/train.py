@@ -32,7 +32,9 @@ log = logging.getLogger("train")
 MODEL_DIR = DATA_DIR / "models"
 MODEL_DIR.mkdir(exist_ok=True)
 REPORT = REPO_DIR / "reports" / "metrics.json"
-NON_FEATURES = {"cam_id", "site", "local_date", "lead_days"}
+# lat / sunset_az mostly identify the camera (only 16 of them), which looks great on a time split
+# but doesn't carry over to new places - leave-one-camera-out AUC goes 0.62 -> 0.66 without them
+NON_FEATURES = {"cam_id", "site", "local_date", "lead_days", "lat", "sunset_az"}
 GOOD_GRADE = 0.6
 AUTO_GOOD_PCT = 0.75
 

@@ -121,17 +121,34 @@ const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "
 const COMPASS_WORD = { W: "west", WSW: "west-southwest", SW: "southwest", WNW: "west-northwest", NW: "northwest", SSW: "south-southwest" };
 
 /* ---------------- rendering ---------------- */
-function countUp(el, to) {
-  const from = Number(el.dataset.v || 0);
-  el.dataset.v = to;
-  if (reduced) { el.innerHTML = `${to}<small>%</small>`; return; }
-  const t0 = performance.now(), dur = 1100;
-  const step = (t) => {
-    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-    el.innerHTML = `${Math.round(from + (to - from) * e)}<small>%</small>`;
-    if (k < 1) requestAnimationFrame(step);
+/* a real damped spring (same model as SwiftUI): retargetable, carries velocity across interruptions */
+function spring({ from = 0, to = 1, velocity = 0, stiffness = 157.9, damping = 25.13, mass = 1, onUpdate, onComplete }) {
+  let x = from, v = velocity, last = performance.now(), raf, stopped = false;
+  const range = Math.abs(to - from) || 1;
+  const step = (now) => {
+    if (stopped) return;
+    let dt = Math.min((now - last) / 1000, 0.064);
+    last = now;
+    while (dt > 0) { const h = Math.min(1 / 240, dt); const a = (-stiffness * (x - to) - damping * v) / mass; v += a * h; x += v * h; dt -= h; }
+    if (Math.abs(v) / range < 0.06 && Math.abs(to - x) / range < 0.001) { onUpdate(to); if (onComplete) onComplete(); return; }
+    onUpdate(x);
+    raf = requestAnimationFrame(step);
   };
-  requestAnimationFrame(step);
+  raf = requestAnimationFrame(step);
+  return { stop() { stopped = true; cancelAnimationFrame(raf); return { value: x, velocity: v }; } };
+}
+// SwiftUI-style (duration, bounce) -> physics
+const swiftui = (duration = 0.5, bounce = 0) => {
+  const z = bounce >= 0 ? 1 - bounce : 1 / (1 + bounce);
+  return { stiffness: (2 * Math.PI / duration) ** 2, damping: (4 * Math.PI * z) / duration };
+};
+
+function countUp(el, to) {
+  const prev = el._spring ? el._spring.stop() : { value: Number(el.dataset.v || 0), velocity: 0 };
+  el.dataset.v = to;
+  const paint = (v) => { el.innerHTML = `${Math.round(v)}<small>%</small>`; };
+  if (reduced) { paint(to); return; }
+  el._spring = spring({ from: prev.value, to, velocity: prev.velocity, ...swiftui(0.7, 0), onUpdate: paint });
 }
 
 function tintSky(p) {
@@ -151,8 +168,8 @@ const SKY = { // [dull evening, great evening]
   "--glow": [[200, 190, 180], [255, 170, 80]],
 };
 
-let arcAnim = null;
-function drawArc(st, iso) {
+let arcAnim = null, sunT = null;
+function drawArc(st, iso, animate = true, fresh = false) {
   const plot = $("plot"), svg = $("arcSvg"), sun = $("sun");
   const W = plot.clientWidth, H = plot.clientHeight;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -170,20 +187,15 @@ function drawArc(st, iso) {
 
   const isToday = iso === todayIso();
   const target = isToday ? localHours(new Date()) : set;
-  const start = isToday ? Math.max(0, target - 3) : rise;
-  cancelAnimationFrame(arcAnim);
   const place = (t) => {
+    sunT = t;
     sun.style.left = X(t) + "px"; sun.style.top = Y(t) + "px";
     sun.classList.toggle("night", Y(t) > hy + 1);
   };
-  if (reduced) return place(target);
-  const t0 = performance.now(), dur = 1600;
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    place(start + (target - start) * e);
-    if (k < 1) arcAnim = requestAnimationFrame(step);
-  };
-  arcAnim = requestAnimationFrame(step);
+  if (arcAnim) { const s0 = arcAnim.stop(); arcAnim = null; if (animate) return void (arcAnim = spring({ from: s0.value, to: target, velocity: s0.velocity, ...swiftui(0.8, 0.12), onUpdate: place })); }
+  if (reduced || !animate) return place(target);
+  const start = sunT != null && !fresh ? sunT : (isToday ? Math.max(0, target - 3) : rise);
+  arcAnim = spring({ from: start, to: target, ...swiftui(0.9, 0.1), onUpdate: place });
 }
 
 const ICONS = {
@@ -202,7 +214,7 @@ function renderTiles(f, fx, first) {
   ];
   const box = $("tiles");
   if (first || !box.children.length) {
-    box.innerHTML = tiles.map(([k, lab]) => `<div class="tile glass reveal" data-k="${k}"><div class="top"><div class="ico">${ICONS[k]}</div><span class="dot"></span></div>
+    box.innerHTML = tiles.map(([k, lab]) => `<div class="tile glass" data-k="${k}"><div class="top"><div class="ico">${ICONS[k]}</div><span class="dot"></span></div>
       <div class="lab">${lab}</div><div class="big"></div><div class="meter"><i></i></div><p></p></div>`).join("");
   }
   for (const [k, , val, pct] of tiles) {
@@ -225,13 +237,6 @@ function renderSpots(night) {
   $("spots").innerHTML = near.slice(0, 5).map((s) => `<li data-lat="${s.lat}" data-lon="${s.lon}" data-name="${esc(s.name)}">
     <div class="nm">${esc(s.name)}<small>${Math.round(s.dist)} km away · sunset ${esc(s.sunset)}</small></div>
     <div><div class="pc">${Math.round(s.p * 100)}%</div><div class="bar2"><i style="width:${Math.min(100, s.p * 180)}%"></i></div></div></li>`).join("");
-}
-
-function reveal() {
-  const els = [...document.querySelectorAll("#result .reveal")];
-  els.forEach((el) => el.classList.remove("in"));
-  void document.body.offsetWidth;
-  els.forEach((el, i) => setTimeout(() => el.classList.add("in"), reduced ? 0 : 70 * i));
 }
 
 function renderDays() {
@@ -258,7 +263,6 @@ function render(first) {
   const f = lookup(night, place.lat, place.lon);
   if (!f) { showError("That spot is outside the forecast area (Ontario, out to Thunder Bay)."); return; }
   showError("");
-  document.body.classList.add("has-result");
   $("placeName").textContent = place.name;
   $("placeSub").textContent = place.sub || "";
 
@@ -296,30 +300,52 @@ function render(first) {
   $("updated").textContent = `${fmtLong.format(new Date(night.date + "T12:00:00Z"))} · forecast from the ${DATA.gfs_run} GFS run, updated ${hm(gen)}`;
   tintSky(f.p);
 
-  if (first) { renderDays(); reveal(); }
-  requestAnimationFrame(() => { movePill(); drawArc(st, night.date); });
+  if (first) renderDays();
+  requestAnimationFrame(() => { movePill(); drawArc(st, night.date, true, first); });
 }
 
-/* ---------------- navigation: every place is a history entry, so back works ---------------- */
-let depth = 0; // how many places we've pushed this visit
+/* ---------------- navigation: every place is a history entry, so back (button, browser, swipe) works ---------------- */
+// home <-> place is a UINavigationController push/pop: the place slides in from the right, home slides
+// 30% left and fades. place -> place (tapping a nearby spot) pushes the same way.
+let idx = 0; // position of the current entry in our own history stack
 const hashFor = (p) => `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}`;
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 function select(p, push = true) {
   try {
-    if (push) { history.pushState({ p }, "", hashFor(p)); depth++; }
-    else history.replaceState({ p }, "", hashFor(p));
+    if (push) { idx++; history.pushState({ p, i: idx }, "", hashFor(p)); }
+    else history.replaceState({ p, i: idx }, "", hashFor(p));
   } catch (e) { /* file:// */ }
-  show(p);
+  show(p, push ? "push" : "none");
 }
 
-function show(p) {
+function fromHash() {
+  const m = decodeURIComponent(location.hash.slice(1)).match(/^(-?[\d.]+),(-?[\d.]+),(.+)$/);
+  return m ? { name: m[3], sub: "", lat: Number(m[1]), lon: Number(m[2]) } : null;
+}
+
+function setScreen(detail) {
+  $("home").classList.toggle("on", !detail); $("home").classList.toggle("off", detail);
+  $("result").classList.toggle("on", detail); $("result").classList.toggle("off", !detail);
+  document.body.classList.toggle("has-result", detail);
+}
+
+function show(p, dir) {
+  closeSuggest();
+  if (!lookup(nights[0], p.lat, p.lon)) { showError("That spot is outside the forecast area (Ontario, out to Thunder Bay)."); return; }
+  const wasDetail = !!place;
   place = p;
   nightIdx = 0;
-  closeSuggest();
   $("q").value = "";
   $("q").blur();
+  window.scrollTo(0, 0);
   render(true);
-  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  if (!wasDetail) { setScreen(true); return; }
+  if (reduced || dir === "none") return;
+  // already on a place: slide the new one over the old, iOS style
+  const frames = dir === "push" ? [{ transform: "translateX(100%)" }, { transform: "none" }]
+    : [{ transform: "translateX(-30%)", opacity: 0 }, { transform: "none", opacity: 1 }];
+  $("result").animate(frames, { duration: 620, easing: css("--ease-smooth") || "ease-out" });
 }
 
 function showError(msg) { $("err").textContent = msg; }
@@ -397,28 +423,25 @@ $("locate").addEventListener("click", () => {
 function goHome() {
   if (!place) return;
   place = null;
-  const res = $("result");
-  res.classList.add("leaving");
   tintSky(null);
-  setTimeout(() => {
-    res.classList.remove("leaving");
-    document.body.classList.remove("has-result");
-    document.querySelectorAll("#result .reveal").forEach((el) => el.classList.remove("in"));
-    showError("");
-  }, reduced ? 0 : 260);
+  showError("");
+  window.scrollTo(0, 0);
+  setScreen(false);
 }
 $("back").addEventListener("click", () => {
-  if (depth > 0) { history.back(); return; }
-  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* file:// */ }
+  if (idx > 0) { history.back(); return; }
+  try { history.replaceState({ i: 0 }, "", location.pathname + location.search); } catch (e) { /* file:// */ }
   goHome();
 });
 addEventListener("popstate", (e) => {
-  depth = Math.max(0, depth - 1);
-  const p = e.state && e.state.p;
-  if (p) show(p); else goHome();
+  const st = e.state || {};
+  const i = st.i || 0, dir = i < idx ? "pop" : "push";
+  idx = i;
+  const p = st.p || fromHash(); // a hand-edited / pasted link has no state
+  if (p) show(p, st.p ? dir : "none"); else goHome();
 });
 
-addEventListener("resize", () => { if (place) { movePill(); drawArc(sunTimes(place.lat, place.lon, nights[nightIdx].date), nights[nightIdx].date); } });
+addEventListener("resize", () => { if (place) { movePill(); drawArc(sunTimes(place.lat, place.lon, nights[nightIdx].date), nights[nightIdx].date, false); } });
 
 /* ---------------- backdrop: stars + a conifer shoreline, drawn once per size ---------------- */
 function rng(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -468,6 +491,6 @@ addEventListener("resize", () => { clearTimeout(sceneTimer); sceneTimer = setTim
     return now < +sunTimes(43.7, -79.4, n.date).set + 30 * 6e4;
   });
   if (!nights.length) { showError("The forecast is out of date. It refreshes every morning."); return; }
-  const m = decodeURIComponent(location.hash.slice(1)).match(/^(-?[\d.]+),(-?[\d.]+),(.+)$/);
-  if (m) select({ name: m[3], sub: "", lat: Number(m[1]), lon: Number(m[2]) }, false);
+  const p = fromHash();
+  if (p) select(p, false);
 })();

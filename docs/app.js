@@ -135,15 +135,21 @@ function countUp(el, to) {
 }
 
 function tintSky(p) {
-  // cooler sky for a dull evening, warmer for a promising one
-  const w = Math.max(0, Math.min(1, (p - 0.15) / 0.35));
-  const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * w));
-  const css = (c) => `rgb(${c.join(",")})`;
+  // the backdrop sunset goes grey and flat for a dull evening, and fiery for a promising one
   const r = document.documentElement.style;
-  r.setProperty("--orb1", css(mix([70, 90, 160], [255, 138, 61])));
-  r.setProperty("--orb2", css(mix([90, 70, 150], [217, 70, 143])));
-  r.setProperty("--orb3", css(mix([40, 50, 110], [107, 75, 216])));
+  if (p == null) { for (const k of Object.keys(SKY)) r.removeProperty(k); return; }
+  const w = Math.max(0, Math.min(1, (p - 0.12) / 0.38));
+  const css = (a, b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * w)).join(",")})`;
+  for (const [k, [dull, vivid]] of Object.entries(SKY)) r.setProperty(k, css(dull, vivid));
 }
+const SKY = { // [dull evening, great evening]
+  "--s1": [[14, 16, 26], [20, 13, 46]],
+  "--s2": [[34, 38, 54], [70, 30, 105]],
+  "--s3": [[70, 74, 92], [200, 64, 112]],
+  "--s4": [[128, 118, 120], [255, 150, 70]],
+  "--lit": [[110, 110, 124], [255, 128, 96]],
+  "--glow": [[200, 190, 180], [255, 170, 80]],
+};
 
 let arcAnim = null;
 function drawArc(st, iso) {
@@ -294,11 +300,21 @@ function render(first) {
   requestAnimationFrame(() => { movePill(); drawArc(st, night.date); });
 }
 
-function select(p) {
+/* ---------------- navigation: every place is a history entry, so back works ---------------- */
+let depth = 0; // how many places we've pushed this visit
+const hashFor = (p) => `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}`;
+
+function select(p, push = true) {
+  try {
+    if (push) { history.pushState({ p }, "", hashFor(p)); depth++; }
+    else history.replaceState({ p }, "", hashFor(p));
+  } catch (e) { /* file:// */ }
+  show(p);
+}
+
+function show(p) {
   place = p;
-  // tonight is over once the afterglow is done: start on the next evening
   nightIdx = 0;
-  try { history.replaceState(null, "", `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}`); } catch (e) { /* file:// */ }
   closeSuggest();
   $("q").value = "";
   $("q").blur();
@@ -378,7 +394,63 @@ $("locate").addEventListener("click", () => {
   }, () => { btn.classList.remove("busy"); showError("Couldn't get your location. Try searching instead."); }, { timeout: 10000, maximumAge: 6e5 });
 });
 
+function goHome() {
+  if (!place) return;
+  place = null;
+  const res = $("result");
+  res.classList.add("leaving");
+  tintSky(null);
+  setTimeout(() => {
+    res.classList.remove("leaving");
+    document.body.classList.remove("has-result");
+    document.querySelectorAll("#result .reveal").forEach((el) => el.classList.remove("in"));
+    showError("");
+  }, reduced ? 0 : 260);
+}
+$("back").addEventListener("click", () => {
+  if (depth > 0) { history.back(); return; }
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* file:// */ }
+  goHome();
+});
+addEventListener("popstate", (e) => {
+  depth = Math.max(0, depth - 1);
+  const p = e.state && e.state.p;
+  if (p) show(p); else goHome();
+});
+
 addEventListener("resize", () => { if (place) { movePill(); drawArc(sunTimes(place.lat, place.lon, nights[nightIdx].date), nights[nightIdx].date); } });
+
+/* ---------------- backdrop: stars + a conifer shoreline, drawn once per size ---------------- */
+function rng(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function buildScene() {
+  const W = Math.max(320, innerWidth), H = 60, r = rng(7);
+  // treeline hugging both edges of the frame, open water in the middle where the sun sets
+  let d = `M0,${H}`;
+  const side = (x0, x1, rising) => {
+    for (let x = x0; x < x1;) {
+      const k = (x - x0) / (x1 - x0), edge = rising ? 1 - k : k;      // taller toward the frame edge
+      const h = (10 + 38 * edge) * (0.55 + 0.45 * r()), w = 5 + 7 * r();
+      d += `L${x.toFixed(1)},${(H - h * 0.35).toFixed(1)}L${(x + w / 2).toFixed(1)},${(H - h).toFixed(1)}L${(x + w).toFixed(1)},${(H - h * 0.35).toFixed(1)}`;
+      x += w * (0.55 + 0.4 * r());
+    }
+  };
+  side(0, W * 0.3, true);
+  d += `L${(W * 0.3).toFixed(1)},${H - 2}L${(W * 0.72).toFixed(1)},${H - 2}`;
+  side(W * 0.72, W, false);
+  d += `L${W},${H}Z`;
+  const shore = $("shore");
+  shore.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  shore.innerHTML = `<path d="${d}"/>`;
+  const s = [];
+  for (let i = 0; i < 90; i++) {
+    const y = Math.pow(r(), 1.8) * innerHeight * 0.45;
+    s.push(`${(r() * W).toFixed(0)}px ${y.toFixed(0)}px 0 ${r() < 0.15 ? 1 : 0}px rgba(255,255,255,${(0.25 + 0.6 * r() * (1 - y / (innerHeight * 0.45))).toFixed(2)})`);
+  }
+  $("stars").style.boxShadow = s.join(",");
+}
+buildScene();
+let sceneTimer;
+addEventListener("resize", () => { clearTimeout(sceneTimer); sceneTimer = setTimeout(buildScene, 150); });
 
 /* ---------------- boot ---------------- */
 (async function boot() {
@@ -397,5 +469,5 @@ addEventListener("resize", () => { if (place) { movePill(); drawArc(sunTimes(pla
   });
   if (!nights.length) { showError("The forecast is out of date. It refreshes every morning."); return; }
   const m = decodeURIComponent(location.hash.slice(1)).match(/^(-?[\d.]+),(-?[\d.]+),(.+)$/);
-  if (m) select({ name: m[3], sub: "", lat: Number(m[1]), lon: Number(m[2]) });
+  if (m) select({ name: m[3], sub: "", lat: Number(m[1]), lon: Number(m[2]) }, false);
 })();

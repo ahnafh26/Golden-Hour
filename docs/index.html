@@ -9,7 +9,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="grain"></div></div>
+<div class="sky" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="halo"></div>
+  <div class="disc"></div>
+  <div class="clouds"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i><i class="cl c5"></i></div>
+  <div class="water"><div class="glint"></div><div class="ripples"></div></div>
+  <svg class="shore" id="shore" preserveAspectRatio="none" viewBox="0 0 1000 60"></svg>
+  <div class="veil"></div>
+  <div class="grain"></div>
+</div>
 
 <main>
   <section class="hero">
@@ -32,7 +41,10 @@
   </section>
 
   <section id="result" aria-live="polite">
-    <div class="place reveal"><h2 id="placeName"></h2><span id="placeSub"></span></div>
+    <div class="place reveal">
+      <button class="back glass" id="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="pn"><h2 id="placeName"></h2><span id="placeSub"></span></div>
+    </div>
 
     <div class="seg glass reveal" id="days"><div class="pill"></div></div>
 

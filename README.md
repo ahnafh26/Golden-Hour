@@ -2,6 +2,8 @@
 
 Predict how good tonight's sunset will be across Ontario.
 
+**Forecast:** https://ahnafh26.github.io/Golden-Hour/
+
 ## How it works
 
 1. **Cameras → labels.** Public webcams that face the sunset (ski hills, Great Lakes lighthouses, a research

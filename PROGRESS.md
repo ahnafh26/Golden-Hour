@@ -7,8 +7,8 @@
 - live collector every 3 min around sunset, daily job at 10:47
 
 ## results (auto colour labels only)
-- time split (test from nov 2025): ~0.63 AUC, coin 0.51, cloud rule 0.51-0.53
-- new place (leave one camera out): ~0.65-0.66 - this is the number that matters for the forecast spots
+- time split (test from nov 2025): ~0.61 AUC, coin 0.51, cloud rule 0.50-0.52
+- new place (leave one camera out): ~0.64-0.65 - this is the number that matters for the forecast spots
 - dropped lat/sunset_az: they were basically a camera id and inflated the time split (0.70) without helping new places
 
 ## findings

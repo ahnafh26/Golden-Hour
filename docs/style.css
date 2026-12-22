@@ -337,3 +337,7 @@ footer a { color: var(--muted); }
   #home.off, #result.off { transform: none; opacity: 0; }
 }
 footer { max-width: 560px; margin: 36px auto 0; padding: 0 28px 48px; }
+
+/* sunlight cursor trail */
+#trail { position: fixed; inset: 0; pointer-events: none; z-index: 50; mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) { #trail { display: none; } }

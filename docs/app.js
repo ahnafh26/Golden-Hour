@@ -494,3 +494,60 @@ addEventListener("resize", () => { clearTimeout(sceneTimer); sceneTimer = setTim
   const p = fromHash();
   if (p) select(p, false);
 })();
+
+/* ---------------- sunlight cursor trail: warm sparks that drift and fade within ~half a second ---------------- */
+(function trail() {
+  const cv = $("trail"), ctx = cv.getContext("2d");
+  if (reduced || !matchMedia("(pointer: fine)").matches) { cv.remove(); return; }
+  let W = 0, H = 0, parts = [], mouse = null, glow = null, running = false;
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  size(); addEventListener("resize", size);
+  const GLYPHS = "·.:*+'";
+  addEventListener("pointermove", (e) => {
+    const p = { x: e.clientX, y: e.clientY };
+    if (mouse) {
+      const n = Math.min(14, Math.ceil(Math.hypot(p.x - mouse.x, p.y - mouse.y) / 7));
+      for (let i = 0; i < n; i++) {
+        const k = i / n;
+        parts.push({ x: mouse.x + (p.x - mouse.x) * k, y: mouse.y + (p.y - mouse.y) * k,
+          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 - 0.12, life: 1, decay: 0.018 + Math.random() * 0.014,
+          size: 10 + Math.random() * 14, glyph: Math.random() < 0.2 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : null });
+      }
+      if (parts.length > 500) parts.splice(0, parts.length - 500);
+    }
+    mouse = p;
+    if (!glow) glow = { ...p };
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  });
+  document.addEventListener("mouseleave", () => { mouse = null; });
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    for (const q of parts) {
+      q.x += q.vx; q.y += q.vy; q.life -= q.decay;
+      if (q.life <= 0) continue;
+      const a = q.life * q.life, rad = q.size * (0.35 + 0.65 * q.life);
+      const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, rad); // white-hot core -> gold -> rose ember
+      g.addColorStop(0, `rgba(255,236,190,${0.55 * a})`);
+      g.addColorStop(0.35, `rgba(255,170,80,${0.32 * a})`);
+      g.addColorStop(1, "rgba(255,90,110,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, Math.PI * 2); ctx.fill();
+      if (q.glyph) { ctx.fillStyle = `rgba(255,214,150,${0.9 * a})`; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace"; ctx.fillText(q.glyph, q.x + 4, q.y - 4); }
+    }
+    parts = parts.filter((q) => q.life > 0);
+    if (glow && mouse) { // a small sun that eases after the pointer
+      glow.x += (mouse.x - glow.x) * 0.22; glow.y += (mouse.y - glow.y) * 0.22;
+      const g = ctx.createRadialGradient(glow.x, glow.y, 0, glow.x, glow.y, 46);
+      g.addColorStop(0, "rgba(255,226,160,.35)"); g.addColorStop(0.3, "rgba(255,170,80,.14)"); g.addColorStop(1, "rgba(255,120,90,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(glow.x, glow.y, 46, 0, Math.PI * 2); ctx.fill();
+    }
+    // stop the loop once everything has faded and the glow has caught up, so an idle page costs nothing
+    const settled = !mouse || (Math.abs(mouse.x - glow.x) < 0.5 && Math.abs(mouse.y - glow.y) < 0.5);
+    if (parts.length || !settled) requestAnimationFrame(frame); else running = false;
+  }
+})();

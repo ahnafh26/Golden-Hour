@@ -26,6 +26,7 @@ STEPS = [
     ["-m", "golden_hour.label.claude", "collect"],
     ["-m", "golden_hour.weather.features"],
     ["-m", "golden_hour.model.train"],
+    ["-m", "golden_hour.verify"],
     ["-m", "golden_hour.predict"],
     ["-m", "golden_hour.site"],
 ]
@@ -35,7 +36,7 @@ def publish():
     """Push the refreshed forecast page and metrics so GitHub Pages picks them up."""
     def git(*a):
         return subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True)
-    git("add", "docs", "reports/metrics.json")
+    git("add", "docs", "reports")
     if git("diff", "--cached", "--quiet").returncode == 0:
         return
     today = date.today()

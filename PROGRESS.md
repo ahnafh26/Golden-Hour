@@ -22,6 +22,15 @@
 - cloud trend over the 3h before sunset: no gain yet on auto labels
 - toledo cams were different cameras before jul 2022 (ship bow / instrument arm) - excluded
 
+## labels
+- hand ratings: 165 evenings (30 single-frame + 150-card sheet with 15 repeats) -> human:sheet via label/human.py
+  - tiers good/okay/bad; ~1 in 5 good; my own repeat consistency 12/15 (80%) = realistic ceiling
+  - practice split (80) for tuning the rubric, exam split (85) graded once
+- auto colour labels vs my ratings (exam): catch 62%, hit 50%, AUC 0.77 - the bar haiku has to beat
+- haiku labeller ready (6 rated examples cached up front, low effort, 800px frames); needs ANTHROPIC_API_KEY
+  - `python -m golden_hour.label.claude rated --split practice` then `python -m golden_hour.label.grade --split practice`
+  - all evenings via batch ~$10
+
 ## todo
 - hand label ~300 nights (`python -m golden_hour.label.ui`) - biggest lever
 - claude labels once ANTHROPIC_API_KEY is set (`python -m golden_hour.label.claude submit --n 500`)

@@ -1,0 +1,44 @@
+{
+ "blue_village": {
+  "sign": 1,
+  "offset": 0.6868,
+  "concentration": 0.693,
+  "spread_deg": 49.1,
+  "n": 727
+ },
+ "alpine_top": {
+  "sign": 1,
+  "offset": 0.4401,
+  "concentration": 0.735,
+  "spread_deg": 45.0,
+  "n": 384
+ },
+ "rigaud_base": {
+  "sign": 1,
+  "offset": 0.1946,
+  "concentration": 0.778,
+  "spread_deg": 40.6,
+  "n": 670
+ },
+ "st_bruno": {
+  "sign": 1,
+  "offset": 0.7756,
+  "concentration": 0.806,
+  "spread_deg": 37.7,
+  "n": 350
+ },
+ "tremblant_sud": {
+  "sign": 1,
+  "offset": 0.1822,
+  "concentration": 0.889,
+  "spread_deg": 27.8,
+  "n": 584
+ },
+ "montreal_tower": {
+  "sign": 1,
+  "offset": 0.6041,
+  "concentration": 0.706,
+  "spread_deg": 47.8,
+  "n": 718
+ }
+}

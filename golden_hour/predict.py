@@ -18,6 +18,7 @@ import joblib
 import numpy as np
 
 from . import http
+from .cameras import load_cameras
 from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
@@ -103,7 +104,14 @@ def forecast(days: int = 3) -> dict:
                               high_mid_cloud=round(f["canvas_100"]), low_cloud_horizon=round(f["low_horizon_mean"]),
                               low_cloud_overhead=round(f["low_overhead"])))
         spots.sort(key=lambda s: -(s["p_good"] if s["p_good"] is not None else s["rule_score"]))
-        out["nights"].append({"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots})
+        cams = []  # the webcams themselves, so the forecast can be checked against what they saw
+        for cam in load_cameras():
+            if bundle is None or not (cam.live or cam.archive):
+                continue
+            f = ray_features(grid, cam.lat, cam.lon, d)
+            prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1])
+            cams.append(dict(cam_id=cam.id, p_good=round(prob, 3), rule_score=round(f["rule_score"], 3)))
+        out["nights"].append({"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots, "cams": cams})
     return out
 
 

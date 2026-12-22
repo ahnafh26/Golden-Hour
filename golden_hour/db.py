@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS frames (
 );
 CREATE TABLE IF NOT EXISTS frame_quality (
     cam_id TEXT, utc TEXT, usable INTEGER, reason TEXT,
-    brightness REAL, saturation REAL, colorfulness REAL, warm_frac REAL,
+    brightness REAL, saturation REAL, colorfulness REAL, warm_frac REAL, metrics TEXT,
     PRIMARY KEY (cam_id, utc)
 );
 CREATE TABLE IF NOT EXISTS labels (
@@ -40,6 +40,9 @@ def conn() -> sqlite3.Connection:
         c = sqlite3.connect(INDEX_DB, timeout=60)
         c.execute("PRAGMA journal_mode=WAL")
         c.executescript(SCHEMA)
+        cols = {r[1] for r in c.execute("PRAGMA table_info(frame_quality)")}
+        if "metrics" not in cols:
+            c.execute("ALTER TABLE frame_quality ADD COLUMN metrics TEXT")
         c.row_factory = sqlite3.Row
         _local.c = c
     return c

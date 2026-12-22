@@ -1,0 +1,239 @@
+# Camera registry. Verified by sampling sunset frames on 2026-12-22.
+#
+# Fields
+#   id          unique id (used in data paths)
+#   site        cameras sharing a site see the same sky; used to split train/test fairly
+#   source      adapter in golden_hour/sources: skaping | glerl | phenocam | direct_jpg
+#   lat, lon    camera location (deg, lon east-positive)
+#   facing      approximate view bearing (deg). 360 = all-round panorama
+#   archive     [start, end] of the historical archive (end null = still running)
+#   live        true = collect every evening going forward
+#   crop        sky region to grade, as image fractions [x0, y0, x1, y1]; null = whole frame
+#               (panoramas get a per-season crop from golden_hour/sky.py instead when pano: true)
+#   status      confirmed | marginal | candidate
+
+cameras:
+  # ---------------- Skaping (10-minute archives, Europe/Paris timestamps) ----------------
+  - id: blue_village
+    name: Blue Mountain Silver Bullet Plaza 360
+    site: blue_mountain
+    source: skaping
+    player: https://www.skaping.com/blue-mountain/village
+    lat: 44.502602
+    lon: -80.312681
+    facing: 360
+    pano: true
+    archive: [2024-10-22, null]
+    live: true
+    status: confirmed
+
+  - id: alpine_top
+    name: Alpine Ski Club From The Steeps
+    site: blue_mountain
+    source: skaping
+    player: https://www.skaping.com/alpine-ski-club/mountain-top
+    lat: 44.524366
+    lon: -80.359067
+    facing: 315
+    pano: true
+    archive: [2025-09-12, null]
+    live: true
+    status: confirmed
+
+  - id: rigaud_summit
+    name: Mont Rigaud Summit
+    site: rigaud
+    source: skaping
+    player: https://www.skaping.com/mont-rigaud/sommet-montagne
+    lat: 45.464416
+    lon: -74.331302
+    facing: 305
+    pano: false
+    archive: [2023-10-25, null]
+    live: true
+    status: confirmed
+
+  - id: rigaud_base
+    name: Mont Rigaud Base 360
+    site: rigaud
+    source: skaping
+    player: https://www.skaping.com/mont-rigaud/base-montagne
+    lat: 45.468148
+    lon: -74.338893
+    facing: 360
+    pano: true
+    archive: [2023-09-22, null]
+    live: true
+    status: confirmed
+
+  - id: st_bruno
+    name: Ski Saint-Bruno Summit
+    site: st_bruno
+    source: skaping
+    player: https://www.skaping.com/ski-saint-bruno/sommet
+    lat: 45.554726
+    lon: -73.329781
+    facing: 360
+    pano: true
+    archive: [2023-09-21, null]
+    live: true
+    status: confirmed
+
+  - id: tremblant_sud
+    name: Tremblant Versant Sud
+    site: tremblant
+    source: skaping
+    player: https://www.skaping.com/tremblant/versant-sud
+    lat: 46.215809
+    lon: -74.581204
+    facing: 360
+    pano: true
+    archive: [2024-07-03, null]
+    live: true
+    status: confirmed
+
+  - id: montreal_tower
+    name: Port of Montreal Observation Tower
+    site: montreal
+    source: skaping
+    player: https://www.skaping.com/montreal/grand-quay/observation-tower
+    lat: 45.502786
+    lon: -73.548858
+    facing: 360
+    pano: true
+    archive: [2023-02-24, null]
+    live: true
+    status: confirmed
+
+  # ---------------- NOAA GLERL lighthouse cams (hourly-ish archives, UTC) ----------------
+  - id: spectacle_reef_w
+    name: Spectacle Reef Light - West
+    site: spectacle_reef
+    source: glerl
+    code: srl
+    view: 2
+    lat: 45.773104
+    lon: -84.138083
+    facing: 270
+    pano: false
+    archive: [2023-08-04, null]
+    live: true
+    live_url: https://www.glerl.noaa.gov/metdata/cams/srl02.jpg
+    status: confirmed
+    notes: offline Jan-Aug 2026
+
+  - id: white_shoal_wsw
+    name: White Shoal Light - WSW
+    site: white_shoal
+    source: glerl
+    code: wsl
+    view: 2
+    lat: 45.841810
+    lon: -85.135700
+    facing: 250
+    pano: false
+    archive: [2020-09-20, null]
+    live: true
+    live_url: https://www.glerl.noaa.gov/metdata/cams/wsl02.jpg
+    status: confirmed
+
+  - id: stannard_nnw
+    name: Stannard Rock Light - NNW
+    site: stannard
+    source: glerl
+    code: std
+    view: 11
+    lat: 47.183457
+    lon: -87.225097
+    facing: 300
+    pano: false
+    archive: [2024-06-27, null]
+    live: false            # live still is stale; archive keeps updating
+    status: confirmed
+    notes: some evening frames are greyscale night mode
+
+  - id: toledo_nw
+    name: Toledo Light No. 2 - NorthWest
+    site: toledo
+    source: glerl
+    code: cmt
+    view: 4
+    lat: 41.825501
+    lon: -83.193558
+    facing: 315
+    pano: false
+    archive: [2004-11-10, null]
+    live: true
+    live_url: https://www.glerl.noaa.gov/metdata/cams/tol2-04.jpg
+    status: confirmed
+    notes: only 2025 verified; older cadence/quality unknown
+
+  - id: toledo_channel
+    name: Toledo Light No. 2 - Channel (toward Toledo, ~SW)
+    site: toledo
+    source: glerl
+    code: cmt
+    view: 3
+    lat: 41.825501
+    lon: -83.193558
+    facing: 235
+    pano: false
+    archive: [2004-11-10, null]
+    live: true
+    live_url: https://www.glerl.noaa.gov/metdata/cams/tol2-03.jpg
+    status: marginal
+    notes: city skyline on horizon; catches winter sunset side
+
+  # ---------------- PhenoCam (30-minute archive, timestamps local standard time) ----------------
+  - id: ottawa_f14w
+    name: AAFC Ottawa F14 West flux tower
+    site: ottawa_farm
+    source: phenocam
+    phenosite: aafcottawacfiaf14w
+    lat: 45.2921
+    lon: -75.7664
+    facing: 292
+    pano: false
+    archive: [2020-05-01, 2025-08-26]
+    live: false
+    status: confirmed
+
+  # ---------------- Live-only Ontario lake cams (no archive; collect from now on) ----------------
+  - id: wasaga_sunset
+    name: Wasaga Beach Area 1 Sunset Cam
+    site: wasaga
+    source: direct_jpg
+    live_url: https://ipcamlive.com/player/snapshot.php?alias=5d094d7b7271e
+    lat: 44.52
+    lon: -80.02
+    facing: 315
+    pano: false
+    archive: null
+    live: true
+    status: candidate
+
+  - id: keweenaw_allsky
+    name: Keweenaw Mountain Lodge all-sky
+    site: keweenaw
+    source: direct_jpg
+    live_url: https://keweenawmountainlodge.com/kmlsky/image.jpg
+    lat: 47.458
+    lon: -87.913
+    facing: 360
+    pano: false
+    archive: null
+    live: true
+    status: candidate
+
+  - id: sarnia_402_front
+    name: Ontario 511 Hwy 402 at Front St (toward Blue Water Bridge)
+    site: sarnia
+    source: direct_jpg
+    live_url: https://511on.ca/map/Cctv/2996
+    lat: 42.988074
+    lon: -82.404456
+    facing: 270
+    pano: false
+    archive: null
+    live: true
+    status: candidate

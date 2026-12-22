@@ -1,0 +1,126 @@
+"""Sun-ray cloud features.
+
+For a viewer at (lat, lon) on a date, sample the GFS forecast along the great
+circle toward the sunset azimuth out to 700 km and summarise it. The physics:
+a vivid sunset needs cloud *to light up* (mid/high cloud overhead and toward the
+sun) and a *clear path for sunlight* under it (little low cloud near the
+horizon, 100-500 km out), without a low overcast directly overhead.
+
+    python -m golden_hour.weather.features --lead-days 0     # -> features_lead0.csv
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import math
+from datetime import date
+
+import numpy as np
+import pandas as pd
+
+from .. import db
+from ..cameras import load_cameras
+from ..config import DATA_DIR
+from ..sun import destination, sunset_azimuth
+from . import gfs
+
+log = logging.getLogger("features")
+DISTANCES = np.array([0, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 700], dtype=float)
+LAYERS = ["LCDC", "MCDC", "HCDC", "TCDC"]
+_grid_cache: dict = {}
+
+
+def load_grid(local_date: date, lead_days: int):
+    key = (local_date, lead_days)
+    if key not in _grid_cache:
+        p = gfs.cache_path(*gfs.plan(local_date, lead_days))
+        if not p.exists():
+            return None
+        z = np.load(p)
+        _grid_cache[key] = {k: z[k].astype(np.float32) for k in z.files}
+        if len(_grid_cache) > 64:
+            _grid_cache.pop(next(iter(_grid_cache)))
+    return _grid_cache[key]
+
+
+def _interp(grid, name, lat, lon):
+    lats, lons, a = grid["lat"], grid["lon"], grid[name]
+    fi = (lats[0] - lat) / (lats[0] - lats[1])          # lat descending
+    fj = (lon - lons[0]) / (lons[1] - lons[0])
+    i0 = np.clip(np.floor(fi).astype(int), 0, len(lats) - 2)
+    j0 = np.clip(np.floor(fj).astype(int), 0, len(lons) - 2)
+    di, dj = np.clip(fi - i0, 0, 1), np.clip(fj - j0, 0, 1)
+    return ((1 - di) * (1 - dj) * a[i0, j0] + (1 - di) * dj * a[i0, j0 + 1]
+            + di * (1 - dj) * a[i0 + 1, j0] + di * dj * a[i0 + 1, j0 + 1])
+
+
+def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
+    az = sunset_azimuth(lat, local_date)
+    pts = np.array([destination(lat, lon, az, d) for d in DISTANCES])
+    s = {n: _interp(grid, n, pts[:, 0], pts[:, 1]) for n in LAYERS + ["RH2", "PWAT"]}
+    D = DISTANCES
+    band = lambda lo, hi: (D >= lo) & (D <= hi)  # noqa: E731
+    f = {}
+    for n, short in zip(LAYERS, "LMHT"):
+        v = s[n]
+        f[f"{short}_0"] = float(v[band(0, 25)].mean())
+        f[f"{short}_near"] = float(v[band(50, 150)].mean())
+        f[f"{short}_mid"] = float(v[band(200, 350)].mean())
+        f[f"{short}_far"] = float(v[band(400, 700)].mean())
+    mh = np.maximum(s["MCDC"], s["HCDC"])
+    L = s["LCDC"]
+    f["canvas_0"] = float(mh[band(0, 25)].mean())
+    f["canvas_100"] = float(mh[band(0, 100)].mean())
+    f["canvas_max"] = float(mh[band(0, 200)].max())
+    f["low_overhead"] = float(L[band(0, 50)].mean())
+    f["low_horizon_max"] = float(L[band(100, 500)].max())
+    f["low_horizon_mean"] = float(L[band(100, 500)].mean())
+    f["low_gap_min"] = float(L[band(150, 700)].min())
+    clear = np.where((D >= 100) & (L < 25))[0]
+    f["gap_dist_km"] = float(D[clear[0]]) if len(clear) else 1000.0
+    f["clear_path_frac"] = float((s["TCDC"][band(100, 700)] < 40).mean())
+    f["RH2_0"] = float(s["RH2"][0])
+    f["PWAT_0"] = float(s["PWAT"][0])
+    doy = local_date.timetuple().tm_yday
+    f["doy_sin"], f["doy_cos"] = math.sin(2 * math.pi * doy / 365.25), math.cos(2 * math.pi * doy / 365.25)
+    f["sunset_az"] = az
+    f["lat"] = lat
+    # hand-written v0 rule, 0..1: something to light up x light can reach it x not blocked overhead
+    f["rule_score"] = (f["canvas_100"] / 100) * (1 - f["low_horizon_mean"] / 100) * (1 - f["low_overhead"] / 100)
+    return f
+
+
+def build(lead_days: int) -> pd.DataFrame:
+    cams = {c.id: c for c in load_cameras()}
+    nights = db.conn().execute(
+        "SELECT DISTINCT cam_id, local_date FROM nights WHERE status='done' AND local_date >= ?",
+        (gfs.FIRST_DATE.isoformat(),)).fetchall()
+    rows, missing = [], 0
+    for r in sorted(nights, key=lambda r: r["local_date"]):
+        cam = cams.get(r["cam_id"])
+        if cam is None:
+            continue
+        d = date.fromisoformat(r["local_date"])
+        grid = load_grid(d, lead_days)
+        if grid is None:
+            missing += 1
+            continue
+        f = ray_features(grid, cam.lat, cam.lon, d)
+        rows.append(dict(cam_id=cam.id, site=cam.site, local_date=r["local_date"], lead_days=lead_days, **f))
+    log.info("lead %d: %d rows, %d nights without forecast yet", lead_days, len(rows), missing)
+    df = pd.DataFrame(rows)
+    df.to_csv(DATA_DIR / f"features_lead{lead_days}.csv", index=False)
+    return df
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lead-days", type=int, nargs="+", default=[0, 1, 2])
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    for L in a.lead_days:
+        build(L)
+
+
+if __name__ == "__main__":
+    main()

@@ -6,7 +6,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - [x] 2. Archive adapters + backfill downloader (start full download)
 - [x] 3. Live evening collector + Windows scheduled task
 - [x] 4. Frame quality gate + sky crop toward the sun
-- [ ] 5. GFS weather download + sun-ray features
+- [x] 5. GFS weather download + sun-ray features
 - [ ] 6. Labelling: hand-label UI + Claude auto-labeller
 - [ ] 7. Rule-based v0 score + model training/evaluation
 - [ ] 8. Daily Ontario prediction
@@ -25,3 +25,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
   azimuth calibration from the brightest sky column at sunset -> `calibration.json`.
   TODO: run `python -m golden_hour.sky calibrate` once Skaping backfill has ~100+ nights per camera, then
   `python -m golden_hour.sky score --rescore` and eyeball `sky preview <cam>` sheets.
+- 2026-12-22: Step 5 done. `golden_hour.weather.gfs` pulls GFS 0.25 LCDC/MCDC/HCDC/TCDC/RH2/PWAT via byte ranges
+  from AWS (2021-03-23+, GFS v16), cropped to the Great Lakes box (~50 KB/day). Leads: 0 = 12Z same day (~10 h),
+  1 = ~34 h, 2 = ~58 h. `golden_hour.weather.features` samples 13 points along the sunset azimuth to 700 km and
+  builds features + a hand-written `rule_score` -> `features_lead{0,1,2}.csv`.

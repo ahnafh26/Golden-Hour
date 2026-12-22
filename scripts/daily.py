@@ -1,0 +1,36 @@
+"""Daily pipeline: pull new archive frames + forecasts, re-score, relabel, retrain, predict.
+
+Run by the GoldenHourDaily scheduled task (scripts/install_task.ps1). Each step is
+independent: a failure is logged and the next step still runs.
+"""
+import logging
+import subprocess
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+from golden_hour.config import DATA_DIR  # noqa: E402
+
+PY = sys.executable.replace("pythonw.exe", "python.exe")
+since = (date.today() - timedelta(days=10)).isoformat()
+STEPS = [
+    ["-m", "golden_hour.backfill", "--since", since, "--retry-errors"],
+    ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "0"],
+    ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "1"],
+    ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "2"],
+    ["-m", "golden_hour.sky", "score"],
+    ["-m", "golden_hour.label.auto"],
+    ["-m", "golden_hour.label.claude", "collect"],
+    ["-m", "golden_hour.weather.features"],
+    ["-m", "golden_hour.model.train"],
+    ["-m", "golden_hour.predict"],
+]
+
+logging.basicConfig(filename=DATA_DIR / "daily.log", level=logging.INFO,
+                    format="%(asctime)s %(levelname)s %(message)s")
+for step in STEPS:
+    r = subprocess.run([PY, *step], cwd=REPO, capture_output=True, text=True)
+    level = logging.INFO if r.returncode == 0 else logging.ERROR
+    logging.log(level, "%s -> exit %d %s", " ".join(step), r.returncode, (r.stderr or "")[-500:].replace("\n", " | "))

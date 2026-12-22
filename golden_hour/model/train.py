@@ -77,6 +77,21 @@ def evaluate(y, p) -> dict:
     return out
 
 
+def new_place_auc(df: pd.DataFrame, cols: list) -> dict:
+    """Leave-one-camera-out: train on every other camera, score the held-out one.
+
+    Closest thing to forecasting a spot the model has never seen (which is what the forecast page does).
+    """
+    per_cam = {}
+    for cam in sorted(df["cam_id"].unique()):
+        held, rest = df[df["cam_id"] == cam], df[df["cam_id"] != cam]
+        if len(held) < 200 or held["good"].nunique() < 2:
+            continue
+        m = make_gb().fit(rest[cols].values, rest["good"].values)
+        per_cam[cam] = round(float(roc_auc_score(held["good"], m.predict_proba(held[cols].values)[:, 1])), 3)
+    return {"mean_auc": float(np.mean(list(per_cam.values()))) if per_cam else None, "per_camera": per_cam}
+
+
 def train_lead(lead: int, labels: pd.DataFrame) -> dict | None:
     fpath = DATA_DIR / f"features_lead{lead}.csv"
     if not fpath.exists():
@@ -105,6 +120,7 @@ def train_lead(lead: int, labels: pd.DataFrame) -> dict | None:
             "grad_boost": evaluate(yte, p_gb),
             "ensemble": evaluate(yte, (p_rf + p_gb) / 2),
         },
+        "new_place": new_place_auc(df, cols),
         "top_features": sorted(zip(cols, rf.feature_importances_.round(4).tolist()), key=lambda t: -t[1])[:12],
     }
     # Final model: RF+GB average refit on everything for prediction
@@ -112,10 +128,11 @@ def train_lead(lead: int, labels: pd.DataFrame) -> dict | None:
     joblib.dump({"model": final, "features": cols, "lead_days": lead,
                  "trained": datetime.now().isoformat(timespec="seconds")}, MODEL_DIR / f"lead{lead}.joblib")
     t = res["test"]
-    log.info("lead %d: AUC coin %.2f | rule %.2f | RF %.2f | GB %.2f | ens %.2f  (test %d rows from %s)", lead,
+    log.info("lead %d: AUC coin %.2f | rule %.2f | RF %.2f | GB %.2f | ens %.2f | new place %.2f  (test %d rows from %s)",
+             lead,
              t["coin_flip"].get("auc", float("nan")), t["rule_score"].get("auc", float("nan")),
              t["random_forest"].get("auc", float("nan")), t["grad_boost"].get("auc", float("nan")),
-             t["ensemble"].get("auc", float("nan")), len(test), cut)
+             t["ensemble"].get("auc", float("nan")), res["new_place"]["mean_auc"] or float("nan"), len(test), cut)
     return res
 
 

@@ -1,0 +1,151 @@
+"""Forecast sunset quality at Ontario spots for tonight and the next two evenings.
+
+Uses the newest GFS cycle available on AWS, the sun-ray features, and the model
+trained for the matching lead time (0 = same day, 1 = tomorrow, 2 = day after).
+
+    python -m golden_hour.predict              # prints a table, writes forecast/<date>.json + latest.html
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import logging
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import joblib
+import numpy as np
+
+from . import http
+from .config import DATA_DIR
+from .sun import sunset_utc
+from .weather import gfs
+from .weather.features import ray_features
+
+log = logging.getLogger("predict")
+LOCAL = ZoneInfo("America/Toronto")
+UTC = timezone.utc
+OUT_DIR = DATA_DIR / "forecast"
+OUT_DIR.mkdir(exist_ok=True)
+
+SPOTS = [  # (name, lat, lon) - places with an open view to the west/southwest/northwest
+    ("Toronto - Humber Bay Park", 43.622, -79.477), ("Burlington Pier", 43.321, -79.799),
+    ("Niagara-on-the-Lake", 43.258, -79.071), ("Port Stanley", 42.662, -81.214),
+    ("Windsor Riverfront", 42.320, -83.040), ("Sarnia - Point Edward", 43.000, -82.410),
+    ("Grand Bend", 43.313, -81.759), ("Goderich", 43.743, -81.720), ("Kincardine", 44.177, -81.638),
+    ("Sauble Beach", 44.633, -81.270), ("Tobermory", 45.255, -81.665), ("Wasaga Beach", 44.520, -80.015),
+    ("Blue Mountain / Collingwood", 44.502, -80.313), ("Barrie waterfront", 44.389, -79.690),
+    ("Parry Sound", 45.343, -80.035), ("Killbear Park", 45.356, -80.212), ("Algonquin (Hwy 60)", 45.553, -78.601),
+    ("London", 42.983, -81.250), ("Kingston waterfront", 44.229, -76.481), ("Ottawa - Britannia Beach", 45.364, -75.799),
+    ("Sudbury - Ramsey Lake", 46.477, -80.968), ("Sault Ste. Marie", 46.512, -84.335),
+    ("Thunder Bay - Marina Park", 48.434, -89.218), ("Manitoulin - Gore Bay", 45.915, -82.466),
+]
+
+
+def latest_cycle(now: datetime) -> tuple[date, int] | None:
+    """Most recent GFS cycle whose files are published (~4-5 h after cycle time)."""
+    t = now.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+    for back in range(0, 30):
+        c = t - timedelta(hours=back)
+        if c.hour % 6:
+            continue
+        url = gfs._url(c.date(), c.hour, 72)
+        r = http.request("HEAD", url + ".idx")
+        if r is not None and r.ok:
+            return c.date(), c.hour
+    return None
+
+
+def load_model(lead: int):
+    p = DATA_DIR / "models" / f"lead{lead}.joblib"
+    if not p.exists():
+        for alt in (0, 1, 2):  # fall back to any trained model
+            q = DATA_DIR / "models" / f"lead{alt}.joblib"
+            if q.exists():
+                return joblib.load(q)
+        return None
+    return joblib.load(p)
+
+
+def forecast(days: int = 3) -> dict:
+    now = datetime.now(UTC)
+    cyc = latest_cycle(now)
+    if cyc is None:
+        raise RuntimeError("no GFS cycle found")
+    run_date, run_hour = cyc
+    today = now.astimezone(LOCAL).date()
+    out = {"generated": now.isoformat(timespec="minutes"), "gfs_run": f"{run_date} {run_hour:02d}Z", "nights": []}
+    for k in range(days):
+        d = today + timedelta(days=k)
+        valid = gfs.target_valid_time(d)
+        if valid < now - timedelta(hours=1):
+            continue  # tonight's sunset already passed
+        fh = gfs.fhour_for(run_date, run_hour, valid)
+        if fh < 0 or fh > 120:
+            continue
+        p = gfs.fetch(run_date, run_hour, fh)
+        if p is None:
+            log.warning("could not fetch GFS %s %02dZ f%03d", run_date, run_hour, fh)
+            continue
+        z = np.load(p)
+        grid = {kk: z[kk].astype(np.float32) for kk in z.files}
+        lead = int(np.clip(round((fh - 10) / 24), 0, 2))
+        bundle = load_model(lead)
+        spots = []
+        for name, lat, lon in SPOTS:
+            f = ray_features(grid, lat, lon, d)
+            prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1]) \
+                if bundle else None
+            ss = sunset_utc(lat, lon, d).astimezone(LOCAL)
+            spots.append(dict(name=name, lat=lat, lon=lon, sunset_local=ss.strftime("%H:%M"),
+                              p_good=None if prob is None else round(prob, 3), rule_score=round(f["rule_score"], 3),
+                              high_mid_cloud=round(f["canvas_100"]), low_cloud_horizon=round(f["low_horizon_mean"]),
+                              low_cloud_overhead=round(f["low_overhead"])))
+        spots.sort(key=lambda s: -(s["p_good"] if s["p_good"] is not None else s["rule_score"]))
+        out["nights"].append({"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots})
+    return out
+
+
+def render_html(fc: dict) -> str:
+    def color(p):
+        if p is None:
+            return "#666"
+        return "#b33" if p >= 0.6 else "#d80" if p >= 0.45 else "#556"
+    parts = [f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+             f"<title>Golden Hour forecast</title><body style='font-family:system-ui;background:#111;color:#eee;margin:16px'>"
+             f"<h1>Golden Hour - Ontario sunset forecast</h1><p>GFS run {fc['gfs_run']} - generated {fc['generated']} UTC</p>"]
+    for n in fc["nights"]:
+        parts.append(f"<h2>{n['date']}</h2><table style='border-collapse:collapse'>"
+                     "<tr><th align=left>Spot</th><th>Sunset</th><th>Chance of a good sunset</th>"
+                     "<th>High/mid cloud</th><th>Low cloud toward sun</th><th>Low cloud overhead</th></tr>")
+        for s in n["spots"]:
+            p = s["p_good"]
+            parts.append(f"<tr><td>{html.escape(s['name'])}</td><td>{s['sunset_local']}</td>"
+                         f"<td style='background:{color(p)};text-align:center'>{'' if p is None else f'{p:.0%}'}</td>"
+                         f"<td align=center>{s['high_mid_cloud']}%</td><td align=center>{s['low_cloud_horizon']}%</td>"
+                         f"<td align=center>{s['low_cloud_overhead']}%</td></tr>")
+        parts.append("</table>")
+    return "".join(parts)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=3)
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    fc = forecast(a.days)
+    stamp = datetime.now(LOCAL).strftime("%Y-%m-%d_%H%M")
+    (OUT_DIR / f"{stamp}.json").write_text(json.dumps(fc, indent=1))
+    (OUT_DIR / "latest.html").write_text(render_html(fc), encoding="utf-8")
+    for n in fc["nights"]:
+        print(f"\n{n['date']}  (GFS {fc['gfs_run']} f{n['forecast_hour']:03d}, model lead {n['model_lead']})")
+        for s in n["spots"][:10]:
+            p = "  - " if s["p_good"] is None else f"{s['p_good']:4.0%}"
+            print(f"  {p}  {s['name']:<32} sunset {s['sunset_local']}  hi/mid {s['high_mid_cloud']:>3}%  "
+                  f"low->sun {s['low_cloud_horizon']:>3}%")
+    print(f"\nHTML: {OUT_DIR / 'latest.html'}")
+
+
+if __name__ == "__main__":
+    main()

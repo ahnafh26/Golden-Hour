@@ -6,7 +6,9 @@
 - forecast page: https://ahnafh26.github.io/Golden-Hour/ - search a town or use your location, shows chance + why
   (high cloud, clear path to the sun, low overcast, smoke), sun arc, where to look, best spots nearby
 - predict.py also scores a 0.25 deg grid (41.5-50.5N, 91-74W, ~2.5k points, ~30 s) -> docs/data.json via site.py
-- page is static (docs/index.html, app.js, style.css); town search uses open-meteo geocoding, location never leaves the browser
+- main page is docs/index.html (dark minimal, single file, ascii drawings in the margins, sunlight cursor trail)
+- older glass/ios version kept at docs/glass.html (+ app.js, style.css)
+- town search uses open-meteo geocoding, location never leaves the browser
 - live collector every 3 min around sunset, daily job at 10:47
 
 ## results (auto colour labels only)

@@ -43,9 +43,13 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - 2026-12-22: Step 8 done. `python -m golden_hour.predict` scores 24 Ontario sunset spots for tonight + 2 evenings from
   the newest GFS cycle -> `~/golden-hour-data/forecast/latest.html`. `scripts/daily.py` (task `GoldenHourDaily`,
   10:47 daily) refreshes archive frames, forecasts, scores, labels, features, retrains and predicts.
+- 2026-12-22 (05:00): Panorama calibration done (`calibration.json`, 6 Skaping panos, residual spread 28-49 deg,
+  inside the +/-45 deg crop). Re-scored all 40k frames, auto labels now 10,968 nights. Validation tuning showed
+  hyperparameters barely matter (all ~0.64 AUC) - label noise is the limit. Final saved model is now an RF+GB
+  average (`golden_hour/model/ensemble.py`). Test AUC (3,638 rows from 2025-11-30): lead0 RF 0.64 / GB 0.67 /
+  ens 0.65; lead1 0.65 / 0.67 / 0.67; lead2 0.63 / 0.64 / 0.64; coin 0.52, rule 0.50-0.52.
 
 ## Next steps
-- Calibrate 360 panoramas once Skaping backfill finishes (`python -m golden_hour.sky calibrate`, then
-  `sky score --rescore` and `label.auto`), check `sky preview <cam>` sheets.
+- Let the backfill finish (resumable: `python -m golden_hour.backfill`), then re-run score/label/features/train.
 - Hand-label ~300 nights in the UI; add Anthropic credentials and run Claude labels; compare agreement.
 - Better labels -> retrain; publish forecast page; Ontario twists (lake-effect, smoke/CAMS, model agreement).

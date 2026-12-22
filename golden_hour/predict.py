@@ -22,7 +22,7 @@ from .cameras import load_cameras
 from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
-from .weather.features import TREND_HOURS, ray_features, trend_features
+from .weather.features import TREND_HOURS, ray_features, smoke_features, trend_features
 
 log = logging.getLogger("predict")
 LOCAL = ZoneInfo("America/Toronto")
@@ -100,6 +100,7 @@ def forecast(days: int = 3) -> dict:
         def feats(lat, lon):
             f = ray_features(grid, lat, lon, d)
             f.update(trend_features(f, ray_features(grid3, lat, lon, d) if grid3 is not None else None))
+            f.update(smoke_features(lat, lon, d, max(0, (d - today).days)))
             return f
         lead = int(np.clip(round((fh - 10) / 24), 0, 2))
         bundle = load_model(lead)

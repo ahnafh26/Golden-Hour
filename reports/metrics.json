@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T13:59:22",
+ "generated": "2026-12-22T14:01:42",
  "results": [
   {
    "lead_days": 0,
@@ -40,8 +40,6 @@
     "PWAT_0",
     "doy_sin",
     "doy_cos",
-    "sunset_az",
-    "lat",
     "rule_score"
    ],
    "test": {
@@ -60,70 +58,88 @@
     "random_forest": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6948756747768173,
-     "balanced_acc": 0.6228395043684908
+     "auc": 0.6213161107522261,
+     "balanced_acc": 0.5853774349370782
     },
     "grad_boost": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6976779005781458,
-     "balanced_acc": 0.6190298023924149
+     "auc": 0.62766171665236,
+     "balanced_acc": 0.5815677329610024
     },
     "ensemble": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.7003352732608612,
-     "balanced_acc": 0.6234744546978367
+     "auc": 0.6265254641064689,
+     "balanced_acc": 0.589187136913154
+    }
+   },
+   "new_place": {
+    "mean_auc": 0.658076923076923,
+    "per_camera": {
+     "alpine_top": 0.717,
+     "blue_village": 0.441,
+     "montreal_tower": 0.436,
+     "ottawa_f14w": 0.688,
+     "rigaud_base": 0.505,
+     "rigaud_summit": 0.691,
+     "spectacle_reef_w": 0.795,
+     "st_bruno": 0.719,
+     "stannard_nnw": 0.809,
+     "toledo_channel": 0.71,
+     "toledo_nw": 0.664,
+     "tremblant_sud": 0.596,
+     "white_shoal_wsw": 0.784
     }
    },
    "top_features": [
     [
-     "lat",
-     0.1081
-    ],
-    [
      "PWAT_0",
-     0.0715
+     0.0779
     ],
     [
      "low_horizon_mean",
-     0.0634
-    ],
-    [
-     "sunset_az",
-     0.0497
-    ],
-    [
-     "RH2_0",
-     0.048
-    ],
-    [
-     "L_near",
-     0.0466
+     0.0706
     ],
     [
      "doy_cos",
-     0.0451
+     0.0645
+    ],
+    [
+     "RH2_0",
+     0.0633
+    ],
+    [
+     "L_near",
+     0.0526
     ],
     [
      "doy_sin",
-     0.0417
-    ],
-    [
-     "T_near",
-     0.0341
+     0.0494
     ],
     [
      "T_mid",
-     0.0336
-    ],
-    [
-     "L_mid",
-     0.0333
+     0.041
     ],
     [
      "low_horizon_max",
-     0.033
+     0.0388
+    ],
+    [
+     "L_mid",
+     0.0375
+    ],
+    [
+     "T_near",
+     0.0368
+    ],
+    [
+     "H_far",
+     0.0362
+    ],
+    [
+     "T_far",
+     0.0362
     ]
    ]
   },
@@ -166,8 +182,6 @@
     "PWAT_0",
     "doy_sin",
     "doy_cos",
-    "sunset_az",
-    "lat",
     "rule_score"
    ],
    "test": {
@@ -186,70 +200,88 @@
     "random_forest": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6867161570662501,
-     "balanced_acc": 0.6260142560152206
+     "auc": 0.6236974180743564,
+     "balanced_acc": 0.5841075342783862
     },
     "grad_boost": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6914456438672405,
-     "balanced_acc": 0.6133152494283012
+     "auc": 0.6230168357648196,
+     "balanced_acc": 0.5777580309849265
     },
     "ensemble": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6932624787226682,
-     "balanced_acc": 0.6196647527217609
+     "auc": 0.6258322152686229,
+     "balanced_acc": 0.5802978323023105
+    }
+   },
+   "new_place": {
+    "mean_auc": 0.6498461538461539,
+    "per_camera": {
+     "alpine_top": 0.708,
+     "blue_village": 0.445,
+     "montreal_tower": 0.421,
+     "ottawa_f14w": 0.691,
+     "rigaud_base": 0.482,
+     "rigaud_summit": 0.669,
+     "spectacle_reef_w": 0.784,
+     "st_bruno": 0.716,
+     "stannard_nnw": 0.824,
+     "toledo_channel": 0.695,
+     "toledo_nw": 0.641,
+     "tremblant_sud": 0.598,
+     "white_shoal_wsw": 0.774
     }
    },
    "top_features": [
     [
-     "lat",
-     0.1035
-    ],
-    [
      "PWAT_0",
-     0.0638
-    ],
-    [
-     "low_horizon_mean",
-     0.0573
-    ],
-    [
-     "RH2_0",
-     0.0508
-    ],
-    [
-     "sunset_az",
-     0.0493
-    ],
-    [
-     "low_horizon_max",
-     0.0492
+     0.0715
     ],
     [
      "doy_cos",
-     0.0472
+     0.0639
+    ],
+    [
+     "low_horizon_mean",
+     0.0634
+    ],
+    [
+     "RH2_0",
+     0.0616
+    ],
+    [
+     "low_horizon_max",
+     0.0559
     ],
     [
      "doy_sin",
-     0.0442
+     0.0536
     ],
     [
      "L_near",
-     0.0357
-    ],
-    [
-     "L_mid",
-     0.0332
-    ],
-    [
-     "T_mid",
-     0.0325
+     0.0427
     ],
     [
      "H_far",
-     0.0317
+     0.0407
+    ],
+    [
+     "M_far",
+     0.0388
+    ],
+    [
+     "T_mid",
+     0.0372
+    ],
+    [
+     "T_far",
+     0.0372
+    ],
+    [
+     "L_mid",
+     0.0368
     ]
    ]
   },
@@ -292,8 +324,6 @@
     "PWAT_0",
     "doy_sin",
     "doy_cos",
-    "sunset_az",
-    "lat",
     "rule_score"
    ],
    "test": {
@@ -312,70 +342,88 @@
     "random_forest": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6740574235436985,
-     "balanced_acc": 0.617759901733723
+     "auc": 0.613998917174221,
+     "balanced_acc": 0.5744057855504792
     },
     "grad_boost": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6757823448731901,
-     "balanced_acc": 0.6118678549818917
+     "auc": 0.6162313115930238,
+     "balanced_acc": 0.5733133786795047
     },
     "ensemble": {
      "n": 3910,
      "pos_rate": 0.27953964194373404,
-     "auc": 0.6791074709457448,
-     "balanced_acc": 0.6133152494283012
+     "auc": 0.6173246928123297,
+     "balanced_acc": 0.5752182296675425
+    }
+   },
+   "new_place": {
+    "mean_auc": 0.6461538461538462,
+    "per_camera": {
+     "alpine_top": 0.708,
+     "blue_village": 0.463,
+     "montreal_tower": 0.445,
+     "ottawa_f14w": 0.681,
+     "rigaud_base": 0.484,
+     "rigaud_summit": 0.657,
+     "spectacle_reef_w": 0.752,
+     "st_bruno": 0.703,
+     "stannard_nnw": 0.785,
+     "toledo_channel": 0.683,
+     "toledo_nw": 0.65,
+     "tremblant_sud": 0.638,
+     "white_shoal_wsw": 0.751
     }
    },
    "top_features": [
     [
-     "lat",
-     0.0939
-    ],
-    [
      "PWAT_0",
-     0.0633
-    ],
-    [
-     "sunset_az",
-     0.0524
-    ],
-    [
-     "low_horizon_mean",
-     0.0496
-    ],
-    [
-     "RH2_0",
-     0.048
-    ],
-    [
-     "T_near",
-     0.0477
+     0.0699
     ],
     [
      "doy_cos",
-     0.0475
+     0.0643
+    ],
+    [
+     "RH2_0",
+     0.061
+    ],
+    [
+     "low_horizon_mean",
+     0.059
     ],
     [
      "doy_sin",
-     0.0455
+     0.054
     ],
     [
-     "L_mid",
-     0.0394
+     "T_near",
+     0.0497
     ],
     [
      "low_horizon_max",
-     0.038
+     0.0451
     ],
     [
-     "L_far",
-     0.0309
+     "L_mid",
+     0.0444
+    ],
+    [
+     "T_far",
+     0.0379
     ],
     [
      "M_far",
-     0.0309
+     0.0375
+    ],
+    [
+     "H_far",
+     0.0374
+    ],
+    [
+     "L_far",
+     0.0357
     ]
    ]
   }

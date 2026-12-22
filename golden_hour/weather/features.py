@@ -30,10 +30,14 @@ LAYERS = ["LCDC", "MCDC", "HCDC", "TCDC"]
 _grid_cache: dict = {}
 
 
-def load_grid(local_date: date, lead_days: int):
-    key = (local_date, lead_days)
+TREND_HOURS = -3
+TREND_KEYS = ["L_near", "L_mid", "M_mid", "H_mid", "T_near", "low_horizon_mean", "low_overhead", "canvas_100"]
+
+
+def load_grid(local_date: date, lead_days: int, offset_hours: int = 0):
+    key = (local_date, lead_days, offset_hours)
     if key not in _grid_cache:
-        p = gfs.cache_path(*gfs.plan(local_date, lead_days))
+        p = gfs.cache_path(*gfs.plan(local_date, lead_days, offset_hours=offset_hours))
         if not p.exists():
             return None
         z = np.load(p)
@@ -90,6 +94,11 @@ def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
     return f
 
 
+def trend_features(now: dict, earlier: dict | None) -> dict:
+    """Change over the 3 h before sunset - is it clearing out or filling in?"""
+    return {f"d_{k}": (now[k] - earlier[k]) if earlier else np.nan for k in TREND_KEYS}
+
+
 def build(lead_days: int) -> pd.DataFrame:
     cams = {c.id: c for c in load_cameras()}
     nights = db.conn().execute(
@@ -107,6 +116,8 @@ def build(lead_days: int) -> pd.DataFrame:
             missing += 1
             continue
         f = ray_features(grid, cam.lat, cam.lon, d)
+        g3 = load_grid(d, lead_days, TREND_HOURS)
+        f.update(trend_features(f, ray_features(g3, cam.lat, cam.lon, d) if g3 is not None else None))
         rows.append(dict(cam_id=cam.id, site=cam.site, local_date=r["local_date"], lead_days=lead_days, **f))
     log.info("lead %d: %d rows, %d nights without forecast yet", lead_days, len(rows), missing)
     df = pd.DataFrame(rows)

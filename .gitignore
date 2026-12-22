@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.log
+# Data lives outside the repo (see golden_hour/config.py); never commit images or weather grids
+data/
+*.jpg
+*.png
+*.grib2
+*.idx
+!docs/img/*.jpg

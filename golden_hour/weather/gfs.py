@@ -135,9 +135,10 @@ def target_valid_time(local_date: date) -> datetime:
     return (t + timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
 
 
-def plan(local_date: date, lead_days: int, run_hour: int = 12):
+def plan(local_date: date, lead_days: int, run_hour: int = 12, offset_hours: int = 0):
+    """offset_hours < 0 gives the same run a few hours before sunset (for cloud trend features)."""
     run = local_date - timedelta(days=lead_days)
-    return run, run_hour, fhour_for(run, run_hour, target_valid_time(local_date))
+    return run, run_hour, fhour_for(run, run_hour, target_valid_time(local_date)) + offset_hours
 
 
 def main():
@@ -145,6 +146,7 @@ def main():
     ap.add_argument("--start", type=date.fromisoformat, default=FIRST_DATE)
     ap.add_argument("--end", type=date.fromisoformat, default=date.today() - timedelta(days=1))
     ap.add_argument("--lead-days", type=int, default=0, help="0 = 12Z run same day (~10 h ahead), 1 = ~34 h, 2 = ~58 h")
+    ap.add_argument("--offset-hours", type=int, default=0, help="e.g. -3 for 3 h before sunset")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -154,7 +156,7 @@ def main():
     while d >= max(a.start, FIRST_DATE):
         days.append(d)
         d -= timedelta(days=1)
-    jobs = [plan(d, a.lead_days) for d in days]
+    jobs = [plan(d, a.lead_days, offset_hours=a.offset_hours) for d in days]
     jobs = [j for j in jobs if not cache_path(*j).exists()]
     log.info("lead %d: %d forecast files to fetch", a.lead_days, len(jobs))
     ok = 0

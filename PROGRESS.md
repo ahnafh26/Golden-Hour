@@ -9,7 +9,7 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
 - [x] 5. GFS weather download + sun-ray features
 - [x] 6. Labelling: hand-label UI + Claude auto-labeller
 - [x] 7. Rule-based v0 score + model training/evaluation
-- [ ] 8. Daily Ontario prediction
+- [x] 8. Daily Ontario prediction
 
 ## Log
 - 2026-12-22: Verified archives by sampling sunset frames (see cameras.yaml `status`). Thunder Bay Island rejected
@@ -40,3 +40,12 @@ Build plan (agreed 2026-12-22). Each step is committed separately.
   (test = most recent 20% of dates); compares coin flip, `rule_score`, random forest (200 trees) and gradient
   boosting; saves models to `~/golden-hour-data/models/lead{N}.joblib`, metrics to `reports/metrics.json`.
   First run (partial backfill, auto labels only, lead 0): AUC coin 0.51, rule 0.54, RF 0.70, GB 0.69.
+- 2026-12-22: Step 8 done. `python -m golden_hour.predict` scores 24 Ontario sunset spots for tonight + 2 evenings from
+  the newest GFS cycle -> `~/golden-hour-data/forecast/latest.html`. `scripts/daily.py` (task `GoldenHourDaily`,
+  10:47 daily) refreshes archive frames, forecasts, scores, labels, features, retrains and predicts.
+
+## Next steps
+- Calibrate 360 panoramas once Skaping backfill finishes (`python -m golden_hour.sky calibrate`, then
+  `sky score --rescore` and `label.auto`), check `sky preview <cam>` sheets.
+- Hand-label ~300 nights in the UI; add Anthropic credentials and run Claude labels; compare agreement.
+- Better labels -> retrain; publish forecast page; Ontario twists (lake-effect, smoke/CAMS, model agreement).

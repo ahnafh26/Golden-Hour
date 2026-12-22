@@ -62,7 +62,11 @@ def run_source(source: str, tasks: list, delay: float):
                 res = do_night(cam, d, mod, pool)
             except Exception as e:  # noqa: BLE001 - keep going, retry next run
                 res = "error"
-                mark_night(cam, d, "error", 0, repr(e)[:300])
+                log.warning("%s %s failed: %r", cam.id, d, e)
+                try:
+                    mark_night(cam, d, "error", 0, repr(e)[:300])
+                except Exception:  # noqa: BLE001 - e.g. DB locked; night stays pending and is retried
+                    pass
             counts[res] += 1
             if i % 100 == 0:
                 log.info("%s: %d/%d nights (%s) - last %s %s", source, i, len(tasks), dict(counts), cam.id, d)

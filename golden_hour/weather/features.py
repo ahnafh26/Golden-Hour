@@ -111,6 +111,9 @@ def build(lead_days: int) -> pd.DataFrame:
         if cam is None:
             continue
         d = date.fromisoformat(r["local_date"])
+        vf = getattr(cam, "valid_from", None)
+        if vf and r["local_date"] < str(vf):
+            continue
         grid = load_grid(d, lead_days)
         if grid is None:
             missing += 1

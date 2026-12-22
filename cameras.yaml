@@ -177,6 +177,7 @@ cameras:
     live: true
     live_url: https://www.glerl.noaa.gov/metdata/cams/tol2-04.jpg
     status: confirmed
+    valid_from: '2022-07-01'  # before this the view was a different camera (ship bow / instrument arm)
     notes: only 2025 verified; older cadence/quality unknown
 
   - id: toledo_channel
@@ -194,6 +195,7 @@ cameras:
     live: true
     live_url: https://www.glerl.noaa.gov/metdata/cams/tol2-03.jpg
     status: marginal
+    valid_from: '2022-07-01'  # before this the view was a different camera (ship bow / instrument arm)
     notes: city skyline on horizon; catches winter sunset side
 
   # ---------------- PhenoCam (30-minute archive, timestamps local standard time) ----------------

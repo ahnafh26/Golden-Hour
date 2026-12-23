@@ -117,11 +117,36 @@ def _thumb(cam, path: str, az) -> str:
     return base64.b64encode(jpeg_bytes(img, 72)).decode()
 
 
-def build(n: int, repeats: int, n_cant: int, practice: int, seed: int):
+def pick_second_rater(n: int, seed: int) -> list[dict]:
+    """Evenings the first rater already rated, spread over cameras and seasons, for a second person."""
+    rows = db.conn().execute("SELECT h.cam_id, h.local_date, h.json, n.azimuth FROM labels h LEFT JOIN nights n "
+                             "ON n.cam_id=h.cam_id AND n.local_date=h.local_date WHERE h.labeler='human:sheet'").fetchall()
+    rng = random.Random(seed)
+    pool = [dict(r) for r in rows]
+    rng.shuffle(pool)
+    pool.sort(key=lambda r: (_season(r["local_date"]), r["cam_id"]))
+    out, seen = [], set()
+    for r in pool * 2:   # round robin over (season, camera) so the subset is varied
+        key = (_season(r["local_date"]), r["cam_id"])
+        if len(out) >= n or (r["cam_id"], r["local_date"]) in {(o["cam_id"], o["local_date"]) for o in out}:
+            continue
+        if key in seen and len(seen) < len({(_season(x["local_date"]), x["cam_id"]) for x in pool}):
+            continue
+        seen.add(key)
+        fr = night_frames(r["cam_id"], r["local_date"], usable_only=False)
+        if len(fr) >= 2:
+            out.append({**r, "frames": fr, "score": None, "usable": 1, "bin": 0})
+    rng.shuffle(out)
+    return out[:n]
+
+
+def build(n: int, repeats: int, n_cant: int, practice: int, seed: int, second_rater: bool = False):
     cams = {c.id: c for c in load_cameras()}
     OUT.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed + 1)
-    nights = [x for x in pick(n - repeats, n_cant, seed) if x["cam_id"] in cams]
+    nights = [x for x in (pick_second_rater(n, seed) if second_rater else pick(n - repeats, n_cant, seed)) if x["cam_id"] in cams]
+    if second_rater:
+        repeats = 0
     keys = list(range(len(nights)))
     rng.shuffle(keys)
     split = {k: ("practice" if j < practice else "exam") for j, k in enumerate(keys)}
@@ -148,11 +173,14 @@ def build(n: int, repeats: int, n_cant: int, practice: int, seed: int):
         cards.append(f'<div class="card" data-i="{i}"><div class="head"><span class="n">{i}</span></div>'
                      f'<div class="strip">{strip}</div><div class="row"><div class="tiers">{btns}</div>'
                      f'<input placeholder="note (optional)" class="note"></div></div>')
-    (OUT / "sheet150_meta.json").write_text(json.dumps(meta, indent=1))
+    stem = "sheet_rater2" if second_rater else "sheet150"
+    (OUT / f"{stem}_meta.json").write_text(json.dumps(meta, indent=1))
     legend = "".join(f"<li><b>{escape(lab)}</b> &mdash; {escape(d)}</li>" for _, lab, d in TIERS)
     html = PAGE.replace("{{LEGEND}}", legend).replace("{{CARDS}}", "".join(cards)).replace(
         "{{META}}", json.dumps(meta)).replace("{{N}}", str(len(meta)))
-    path = OUT / "sheet150.html"
+    if second_rater:
+        html = html.replace('KEY="gh-ratings-150-v1"', 'KEY="gh-ratings-rater2-v1"').replace('a.download="ratings150.json"', 'a.download="rater2.json"')
+    path = OUT / f"{stem}.html"
     path.write_text(html, encoding="utf-8")
     return path, meta
 
@@ -227,8 +255,9 @@ def main():
     ap.add_argument("--practice", type=int, default=50, help="unique evenings used to tune the rubric")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--no-open", action="store_true")
+    ap.add_argument("--second-rater", action="store_true", help="50 already-rated evenings for a second person (rater2.json)")
     a = ap.parse_args()
-    path, meta = build(a.n, a.repeats, a.cant, a.practice, a.seed)
+    path, meta = build(50 if a.second_rater else a.n, a.repeats, a.cant, a.practice, a.seed, a.second_rater)
     print(path, f"{path.stat().st_size / 1e6:.1f} MB, {len(meta)} cards")
     if not a.no_open:
         webbrowser.open(path.as_uri())

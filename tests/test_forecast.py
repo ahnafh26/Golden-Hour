@@ -240,3 +240,28 @@ def test_publish_refuses_broken_forecast_and_keeps_old(tmp_path):
     with pytest.raises(site.InvalidForecast):
         site.publish(_fc(cells_ok=False), docs=tmp_path)
     assert (tmp_path / "data.json").read_text() == before
+
+
+# ---------------------------------------------------------------- versioning
+
+def test_rubric_and_camera_versions_are_stable_hashes():
+    from golden_hour.label.schema import RUBRIC_VERSION
+    from golden_hour.versions import cameras_version
+    assert RUBRIC_VERSION.startswith("rubric-") and len(RUBRIC_VERSION) == len("rubric-") + 8
+    assert cameras_version() == cameras_version() and cameras_version().startswith("cams-")
+
+
+def test_ai_labels_record_rubric_version(monkeypatch):
+    from golden_hour.label import claude
+    stored = {}
+
+    class Con:
+        def execute(self, sql, args):
+            stored["json"] = json.loads(args[-1])
+        def commit(self):
+            pass
+    monkeypatch.setattr(claude.db, "conn", lambda: Con())
+    monkeypatch.setattr(claude, "example_nights", lambda: [("cam", "2025-01-01", "good")])
+    claude._store("cam", "2025-01-02", "claude-haiku-5-5", {"usable": True, "tier": "good", "intensity": 3, "extent": 2,
+                                                             "clarity": 3})
+    assert stored["json"]["rubric_version"].startswith("rubric-") and stored["json"]["examples"] == ["cam/2025-01-01"]

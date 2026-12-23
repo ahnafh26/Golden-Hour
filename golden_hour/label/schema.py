@@ -73,6 +73,11 @@ can see. Ignore the foreground, lights on the ground and text overlays. Keep rat
 sentence naming what decided it."""
 
 
+import hashlib
+
+RUBRIC_VERSION = "rubric-" + hashlib.sha1(RUBRIC.encode()).hexdigest()[:8]   # stored with every AI label
+
+
 def clamp_label(d: dict) -> dict:
     for k in SCALES:
         d[k] = max(0, min(4, int(d.get(k, 0))))

@@ -80,7 +80,10 @@ def train_lead(lead: int) -> dict | None:
     model = make_model(class_weight=None).fit(df[cols].values, df["good"].values)
     trained = datetime.now()
     version = f"{trained:%Y%m%d-%H%M}-L{lead}"
+    from ..label.schema import RUBRIC_VERSION
+    from ..versions import cameras_version
     meta = {"lead_days": lead, "model_version": version, "feature_version": FEATURE_VERSION,
+            "rubric_version": RUBRIC_VERSION, "cameras_version": cameras_version(),
             "trained": trained.isoformat(timespec="seconds"), "rows": int(len(df)),
             "prevalence": float(df["good"].mean()), "label_sources": df["labeler"].value_counts().to_dict(),
             "class_weight": None, "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
@@ -100,6 +103,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     results = [r for L in a.lead_days if (r := train_lead(L))]
     REPORT.parent.mkdir(exist_ok=True)
+    from ..versions import main as write_versions
+    write_versions()
     REPORT.write_text(json.dumps({"generated": datetime.now().isoformat(timespec="seconds"), "results": results},
                                  indent=1) + "\n")
 

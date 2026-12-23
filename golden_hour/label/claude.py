@@ -25,7 +25,7 @@ from ..cameras import load_cameras
 from ..config import DATA_DIR
 from .frames_for_night import jpeg_bytes, night_frames, view_image
 from .human import LABELER as HUMAN
-from .schema import JSON_SCHEMA, RUBRIC, clamp_label, label_score
+from .schema import JSON_SCHEMA, RUBRIC, RUBRIC_VERSION, clamp_label, label_score
 
 log = logging.getLogger("claude_label")
 MODEL = "claude-haiku-5-5"   # cheap enough to label every evening; graded against the hand ratings
@@ -120,6 +120,8 @@ def _params(cam, local_date: str, model: str) -> dict | None:
 
 def _store(cam_id: str, local_date: str, model: str, label: dict):
     label = clamp_label(label)
+    label["rubric_version"] = RUBRIC_VERSION
+    label["examples"] = [f"{c}/{d}" for c, d, _ in example_nights()]
     db.conn().execute(
         "INSERT OR REPLACE INTO labels (cam_id, local_date, labeler, usable, score, json) VALUES (?,?,?,?,?,?)",
         (cam_id, local_date, f"claude:{model}", int(label["usable"]), label_score(label), json.dumps(label)))

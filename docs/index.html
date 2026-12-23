@@ -325,7 +325,9 @@ h3::before { content: "── "; }
       <li><span class="no">05</span><div><b>the number</b><p>the chance of a sky worth stopping to photograph. it is calibrated on evenings the model never saw, so 30% means roughly 3 in 10 such evenings were good. a typical evening is about <span id="typTxt"></span>, and the forecast rarely goes above ~45%, so treat 35–45% as a good night, not a sure thing.</p></div></li>
       <li><span class="no">06</span><div><b>confidence is separate</b><p>"confidence" is how settled the forecast is: lower when the sunset is days away, when neighbouring areas disagree, when cloud varies a lot across the sunset sky (on past evenings that cut accuracy noticeably), or when smoke data is missing. it is a rule of thumb built on those checks, not a calibrated number. a low chance can still be a confident forecast.</p></div></li>
     </ol>
-    <p class="honest">honest bit: sunsets are hard to forecast. tested on webcam sites and dates it never trained on, the model ranks a good evening above a dull one about two times in three (roc-auc 0.67, 95% interval 0.65–0.70), and its probabilities beat simply guessing the typical rate by a modest ~8% (brier skill). it can't see trees or buildings between you and the horizon. <a href="https://github.com/ahnafh26/Golden-Hour/blob/main/reports/evaluation.md" target="_blank" rel="noopener">full evaluation</a></p>
+    <p class="honest">honest bit: sunsets are hard to forecast. tested on webcam sites and dates it never trained on, the model ranks a good evening above a dull one about two times in three (roc-auc 0.67, 95% interval 0.64–0.69), and its probabilities beat simply guessing the typical rate by a modest ~8% (brier skill). it can't see trees or buildings between you and the horizon. <a href="https://github.com/ahnafh26/Golden-Hour/blob/main/reports/evaluation.md" target="_blank" rel="noopener">full evaluation</a></p>
+    <h3>saw this sunset?</h3>
+    <p class="note">reports from people help check the forecast. the link opens a <b>public</b> github issue with only the date, the ~25 km weather cell and the forecast number filled in, never your exact location, and nothing is sent unless you submit it there. <a id="report" href="#" target="_blank" rel="noopener">report what you saw ↗</a></p>
     <p class="foot" id="upd"></p>
   </div>
 </template>
@@ -660,6 +662,15 @@ function render() {
     + `<b>horizon visibility unknown</b>: trees, buildings and hills between you and the sunset aren't modelled.`;
   $("why").innerHTML = R.map(([k, v, frac, st2, t]) => `<span class="k">${k}</span><span class="v"><span class="${st2}">${blocks(frac, 10)}</span> ${v.padStart(4)}</span><span class="t">${t}</span>`).join("");
   renderSpots(n, f);
+  const body = `date: ${n.date}
+weather cell centre: ${f.cell.lat.toFixed(2)}, ${f.cell.lon.toFixed(2)} (~25 km cell, not an exact location)
+forecast: ${Math.round(f.p * 100)}% (version ${DATA.version || "?"})
+
+what did you see? (delete the rest)
+- great / good / okay / dull / couldn't see (cloud, blocked view)
+
+photo link (optional):`;
+  $("report").href = `https://github.com/ahnafh26/Golden-Hour/issues/new?labels=sunset-report&title=${encodeURIComponent(`sunset report ${n.date}`)}&body=${encodeURIComponent(body)}`;
   $("upd").textContent = `${staleText()} a forecast, not a promise.`;
   $("gfsRun").textContent = DATA.gfs_run.toLowerCase();
   $("azTxt").textContent = `${dir}, ${Math.round(st.az)}°`;

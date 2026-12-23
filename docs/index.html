@@ -549,10 +549,10 @@ function drawAnalogs(f) {
     if (d < bd) { bd = d; best = gr; }
   }
   const pct = Math.round(best.good_rate * 100);
-  box.innerHTML = `<p class="analog-sum"><b>${best.n.toLocaleString()}</b> past evenings had weather like this. <b>${pct}%</b> of them turned out good.</p>
+  box.innerHTML = `<p class="analog-sum">at great lakes webcams, <b>${best.n.toLocaleString()}</b> past evenings had forecast weather like this. <b>${pct}%</b> of them were rated good.</p>
     <div class="photos">${best.photos.map((ph) => `<figure data-src="${esc(ph.src)}" data-cap="${esc(ph.place.toLowerCase())} · ${esc(ph.date)}"><img src="${esc(ph.src)}" alt="${esc(ph.place)} on ${esc(ph.date)}" loading="lazy">
-      <figcaption><span>${esc(ph.place.toLowerCase())} · ${esc(ph.date)}</span><span class="badge ${ph.good ? "g" : ""}">${ph.good ? "good" : "not good"}</span></figcaption></figure>`).join("")}</div>
-    <p class="note">real webcam frames from similar evenings around the great lakes, not your exact view.</p>`;
+      <figcaption><span>${esc(ph.place.toLowerCase())} · ${esc(ph.date)}</span><span class="badge ${ph.good ? "g" : ""}">${ph.good ? "rated good" : "not good"}</span></figcaption></figure>`).join("")}</div>
+    <p class="note">these are other places with similar weather, not your view. photos are picked, not random: the evenings closest to this weather pattern, plus the closest one rated good, so good outcomes are over-represented. the ${pct}% above is the fair number. ratings are by an ai labeller checked against a person's ratings.</p>`;
   box.querySelector(".photos").onclick = (e) => {
     const fig = e.target.closest("figure"); if (!fig) return;
     const lb = $("lightbox"); lb.querySelector("img").src = fig.dataset.src; lb.querySelector("p").textContent = fig.dataset.cap; lb.classList.add("on");

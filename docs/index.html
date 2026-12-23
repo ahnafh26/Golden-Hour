@@ -271,11 +271,11 @@ h3::before { content: "── "; }
     <p class="stale" id="stale" hidden></p>
     <h1><b>will the sunset be good tonight?</b>search anywhere in ontario.</h1>
     <div class="prompt">
-      <label><span class="ps" aria-hidden="true">~ $</span><input id="q" placeholder="your town, e.g. guelph" autocomplete="off" spellcheck="false" aria-label="search a town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><button id="loc" type="button" title="use my location">[ locate ]</button></label>
+      <label><span class="ps" aria-hidden="true">~ $</span><input id="q" placeholder="town, neighbourhood or street address" autocomplete="off" spellcheck="false" aria-label="search a town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><button id="loc" type="button" title="use my location">[ locate ]</button></label>
       <ul class="sug" id="sug" role="listbox" aria-label="matching places"></ul>
     </div>
     <div class="err" id="err" role="status"></div>
-    <p class="foot"><span id="homeUpd"></span> forecasts cover ~25 km weather cells, not individual streets.<br>your location never leaves your browser.</p>
+    <p class="foot"><span id="homeUpd"></span> an address pins your exact spot, but the weather behind the forecast is ~25 km cells, so nearby streets get the same forecast.<br>your gps location never leaves your browser. typed searches are looked up by open-meteo and photon (openstreetmap); golden hour stores nothing.</p>
   </div>
 </template>
 
@@ -589,7 +589,7 @@ function select(p, push = true) {
   show(p);
 }
 const DIRS = ["n", "nne", "ne", "ene", "e", "ese", "se", "sse", "s", "ssw", "sw", "wsw", "w", "wnw", "nw", "nnw"];
-const KIND = { town: "town centre (from search)", gps: "your location (gps)", pin: "your pin", spot: "sunset spot with an open view west" };
+const KIND = { town: "town / neighbourhood centre (from search)", address: "street address (from search)", gps: "your location (gps)", pin: "your pin", spot: "sunset spot with an open view west" };
 const hashOf = (p) => `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}`;
 function outlook(p, typ) {
   const r = p / typ;
@@ -659,7 +659,7 @@ function render() {
   const N = 30, tick = Math.round(typ * N), bar = blocks(f.p, N).split("");
   $("bar").innerHTML = "[" + bar.map((c, i) => (i === tick ? "|" : c === "█" ? `<b>${c}</b>` : c)).join("") + "]";
   $("meta").innerHTML = `${esc(staleText())} weather: ${esc(DATA.source || "noaa gfs")}, run ${esc(DATA.gfs_run.toLowerCase())}. `
-    + `<b>effective resolution ~${f.cell.km} km</b>: this is the forecast for the weather cell around ${place.kind === "town" || !place.kind ? "the town centre" : "this point"}, not your exact spot. `
+    + `<b>effective resolution ~${f.cell.km} km</b>: this is the forecast for the weather cell around ${place.kind === "town" || !place.kind ? "the town centre" : place.kind === "address" ? "this address" : "this point"}; the sunset time and direction are exact for the spot, the cloud forecast is not street-level. `
     + (f.water >= 0 ? `view toward the sunset from the cell centre: <b>${f.water}% open water</b> in the first 50 km (from public lake maps; open-water views tend to see more colour). ` : "")
     + `<b>horizon visibility unknown</b>: trees, buildings and hills between you and the sunset aren't modelled.`;
   $("why").innerHTML = R.map(([k, v, frac, st2, t]) => `<span class="k">${k}</span><span class="v"><span class="${st2}">${blocks(frac, 10)}</span> ${v.padStart(4)}</span><span class="t">${t}</span>`).join("");
@@ -745,13 +745,27 @@ function bindSearch() {
     timer = setTimeout(async () => {
       const my = ++seq, g = nights[0].grid;
       const local = nights[0].spots.filter((s) => s.name.toLowerCase().includes(v.toLowerCase())).slice(0, 3).map((s) => ({ name: s.name, sub: "sunset spot", kind: "spot", lat: s.lat, lon: s.lon }));
-      let remote = [], offline = false;
-      try {
-        const j = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=10&language=en&format=json`)).json();
-        remote = (j.results || []).map((x) => ({ name: x.name, sub: [x.admin1, x.country_code === "CA" ? "" : x.country].filter(Boolean).join(", "), kind: "town", lat: x.latitude, lon: x.longitude, off: !inGrid(g, x.latitude, x.longitude) })).sort((a, b) => a.off - b.off);
-      } catch (e) { offline = true; }
+      let remote = [], addr = [], offline = false;
+      const towns = fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=10&language=en&format=json`)
+        .then((r) => r.json()).then((j) => (j.results || []).map((x) => ({ name: x.name, sub: [x.admin1, x.country_code === "CA" ? "" : x.country].filter(Boolean).join(", "), kind: "town", lat: x.latitude, lon: x.longitude, off: !inGrid(g, x.latitude, x.longitude) })));
+      // street addresses (and neighbourhoods like scarborough) via photon / openstreetmap, limited to ontario
+      const addresses = fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=6&lang=en&bbox=-95.2,41.6,-74.3,52.0`)
+        .then((r) => r.json()).then((j) => (j.features || []).map((f) => {
+          const pr = f.properties || {}, [lon, lat] = f.geometry.coordinates;
+          const line = [pr.housenumber, pr.street].filter(Boolean).join(" ") || pr.name || "";
+          return { name: line, sub: [pr.housenumber || pr.street ? pr.city || pr.district : "", pr.state].filter(Boolean).join(", "),
+                   kind: pr.housenumber ? "address" : "town", lat, lon, off: !inGrid(g, lat, lon) };
+        }).filter((x) => x.name));
+      const [t, a] = await Promise.allSettled([towns, addresses]);
+      remote = t.status === "fulfilled" ? t.value : []; addr = a.status === "fulfilled" ? a.value : [];
+      offline = t.status === "rejected" && a.status === "rejected";
       if (my !== seq) return;
-      items = [...local, ...remote].slice(0, 7); on = items.findIndex((x) => !x.off);
+      const looksLikeAddress = /\d/.test(v);
+      const merged = looksLikeAddress ? [...addr, ...remote] : [...remote, ...addr];
+      const seen = new Set();   // drop near-duplicates (same name within ~2 km)
+      const uniq = merged.filter((x) => { const k = `${x.name.toLowerCase()}|${x.lat.toFixed(1)}|${x.lon.toFixed(1)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+      const rank = (x) => (x.off ? 2 : 0) + (/ontario|sunset spot/i.test(x.sub || "") ? 0 : 1);   // ontario first, outside-area last
+      items = [...local, ...uniq].sort((a, b) => rank(a) - rank(b)).slice(0, 7); on = items.findIndex((x) => !x.off);
       msg = items.length ? "" : offline ? "town search is offline. try \"use my location\"." : "no matches. try a nearby town.";
       paint();
     }, 200);

@@ -16,7 +16,8 @@ from .. import db
 from ..cameras import load_cameras
 from ..config import DATA_DIR
 
-NON_FEATURES = {"cam_id", "site", "local_date", "lead_days", "lat", "sunset_az"}
+NON_FEATURES = {"cam_id", "site", "local_date", "lead_days", "lat", "sunset_az",
+                "valid_offset_min", "time_status", "ood_frac"}   # bookkeeping columns, not features
 SEASON = {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
           6: "summer", 7: "summer", 8: "summer", 9: "autumn", 10: "autumn", 11: "autumn"}
 

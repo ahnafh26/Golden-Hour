@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import logging
 import math
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -21,7 +21,7 @@ import pandas as pd
 from .. import db
 from ..cameras import load_cameras
 from ..config import DATA_DIR
-from ..sun import destination, sunset_azimuth
+from ..sun import destination, sunset_azimuth, sunset_utc
 from . import gfs, smoke
 
 log = logging.getLogger("features")
@@ -31,8 +31,51 @@ _grid_cache: dict = {}
 
 
 # bump when feature definitions or the weather timing change; saved with every model and forecast
-FEATURE_VERSION = "gfs025-ray-v1-regional-time"
+FEATURE_VERSION = "gfs025-ray-v2-local-sunset"   # v1 used one network-wide valid time
 TREND_HOURS = -3
+TIME_OFFSETS = (-1, 0, 1)   # forecast hours around the network valid time downloaded for training
+META_COLS = {"valid_offset_min", "time_status", "ood_frac"}   # bookkeeping, never model features
+
+
+def time_weights(sunset: datetime, available: list[datetime]) -> tuple[list[tuple[datetime, float]], str]:
+    """How to combine forecast hours for one location's own sunset.
+
+    Linear interpolation between the two hourly valid times bracketing the sunset ("interp"). If the sunset
+    falls outside the available hours but within an hour of one, that hour is used alone ("nearest").
+    Otherwise nothing usable ("missing"). Training and production both go through this.
+    """
+    avail = sorted(available)
+    for a, b in zip(avail, avail[1:]):
+        if a <= sunset <= b and (b - a) <= timedelta(hours=1, minutes=1):
+            w = (sunset - a) / (b - a)
+            return [(a, 1 - w), (b, w)], "interp"
+    if avail:
+        near = min(avail, key=lambda t: abs(t - sunset))
+        if abs(near - sunset) <= timedelta(minutes=60):
+            return [(near, 1.0)], "nearest"
+    return [], "missing"
+
+
+def blend(parts: list[tuple[dict, float]]) -> dict:
+    """Weighted average of feature dicts (all numeric)."""
+    if len(parts) == 1:
+        return dict(parts[0][0])
+    out = {}
+    for k in parts[0][0]:
+        out[k] = float(sum(f[k] * w for f, w in parts))
+    return out
+
+
+def local_ray_features(grids: dict, lat: float, lon: float, local_date: date) -> dict | None:
+    """Ray features at this location's own sunset, from {valid_time: grid}. Adds bookkeeping columns."""
+    ss = sunset_utc(lat, lon, local_date)
+    weights, status = time_weights(ss, [t for t, g in grids.items() if g is not None])
+    if not weights:
+        return None
+    f = blend([(ray_features(grids[t], lat, lon, local_date), w) for t, w in weights])
+    f["valid_offset_min"] = (ss - gfs.target_valid_time(local_date)).total_seconds() / 60
+    f["time_status"] = status
+    return f
 TREND_KEYS = ["L_near", "L_mid", "M_mid", "H_mid", "T_near", "low_horizon_mean", "low_overhead", "canvas_100"]
 
 
@@ -64,6 +107,8 @@ def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
     az = sunset_azimuth(lat, local_date)
     pts = np.array([destination(lat, lon, az, d) for d in DISTANCES])
     s = {n: _interp(grid, n, pts[:, 0], pts[:, 1]) for n in LAYERS + ["RH2", "PWAT"]}
+    glat, glon = grid["lat"], grid["lon"]
+    inside = ((pts[:, 0] >= glat.min()) & (pts[:, 0] <= glat.max()) & (pts[:, 1] >= glon.min()) & (pts[:, 1] <= glon.max()))
     D = DISTANCES
     band = lambda lo, hi: (D >= lo) & (D <= hi)  # noqa: E731
     f = {}
@@ -93,6 +138,9 @@ def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
     f["lat"] = lat
     # hand-written v0 rule, 0..1: something to light up x light can reach it x not blocked overhead
     f["rule_score"] = (f["canvas_100"] / 100) * (1 - f["low_horizon_mean"] / 100) * (1 - f["low_overhead"] / 100)
+    # samples beyond the weather crop are clamped to its edge by _interp - record how many so callers can
+    # flag or refuse the forecast instead of trusting edge values
+    f["ood_frac"] = float(1 - inside.mean())
     return f
 
 
@@ -140,7 +188,12 @@ def build(lead_days: int) -> pd.DataFrame:
         if grid is None:
             missing += 1
             continue
-        f = ray_features(grid, cam.lat, cam.lon, d)
+        T = gfs.target_valid_time(d)
+        grids = {T + timedelta(hours=o): load_grid(d, lead_days, o) for o in TIME_OFFSETS}
+        f = local_ray_features(grids, cam.lat, cam.lon, d)
+        if f is None:
+            missing += 1
+            continue
         g3 = load_grid(d, lead_days, TREND_HOURS)
         f.update(trend_features(f, ray_features(g3, cam.lat, cam.lon, d) if g3 is not None else None))
         f.update(smoke_features(cam.lat, cam.lon, d, lead_days))

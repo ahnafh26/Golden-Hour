@@ -41,17 +41,17 @@ Refresh / publish
 ## plan
 
 Stage 1 - correctness + measurement (do first)
-- [ ] evaluation module: rolling-origin by month, leave-site-out (site field), site+future combined;
+- [x] evaluation module: rolling-origin by month, leave-site-out (site field), site+future combined;
       ROC-AUC, PR-AUC, Brier, log loss, reliability bins, precision/recall at validation-chosen thresholds;
       grouped bootstrap CIs (blocks = site x week); prevalence + cloud-rule baselines; by lead/season/site
-- [ ] reserve the human exam set: never in training, calibration, thresholds; report on it separately
-- [ ] calibration: out-of-fold isotonic/Platt on the final ensemble; compare class_weight balanced vs none
+- [x] reserve the human exam set: never in training, calibration, thresholds; report on it separately
+- [x] calibration: out-of-fold isotonic/Platt on the final ensemble; compare class_weight balanced vs none
 - [ ] per-location sunset time: interpolate forecast hours around each location's own sunset, same code
       for training and production; download the missing historical hours (T-1, T+1)
-- [ ] production uses only runs published by issue time; record issue time, run, valid time, lead hours,
+- [x] production uses only runs published by issue time; record issue time, run, valid time, lead hours,
       source model, feature version, model version, fallbacks in every forecast
-- [ ] out-of-domain samples flagged (not clamped silently); missing smoke = unknown
-- [ ] tests: sunset timing, DST, lead-hour selection, site/date isolation, coverage edges, missing data,
+- [x] out-of-domain samples flagged (not clamped silently); missing smoke = unknown
+- [x] tests: sunset timing, DST, lead-hour selection, site/date isolation, coverage edges, missing data,
       calibration isolation, forecast/profile version consistency
 
 Stage 2 - weather pipeline
@@ -67,7 +67,7 @@ Stage 3 - ground truth + live verification
 
 Stage 4 - refresh + publish
 - [ ] separate inference (several times a day, esp. after new runs) from retraining/backfill
-- [ ] validate outputs; publish data + profiles atomically with one version id; stale/incomplete flags
+- [x] validate outputs; publish data + profiles atomically with one version id; stale/incomplete flags
 
 Stage 5 - interface
 - [ ] above the fold: location (+ refine pin), explicit date, outlook, calibrated probability, separate
@@ -79,5 +79,19 @@ Stage 5 - interface
 - [ ] accessibility: keyboard suggestions/spots, focus, ARIA, reduced motion, loading/empty/denied/offline/stale
 - [ ] before/after screenshots (desktop + mobile)
 
+## findings so far (2026-12-23)
+- quick evaluation, lead 0 (reports/evaluation.md): ROC-AUC rolling 0.695 [0.685, 0.708], leave-site-out
+  0.707 [0.696, 0.719], site+future 0.674 [0.653, 0.696]. Earlier "0.72" grouped by camera and let
+  same-site cameras leak; 0.674 is the honest headline for "new place, future date".
+- cloud rule baseline ~0.60; Brier skill vs prevalence only ~8% - real but modest.
+- class_weight="balanced": no AUC gain, inflated probabilities (top decile 0.60 vs 0.42 observed).
+  Production now unweighted + Platt calibration fitted out of fold. Calibrated probabilities top out ~0.45.
+- human exam (84 evenings, one rater): AUC 0.78 raw / 0.79 calibrated - small, sanity check only.
+- per-location sunset timing: implemented in training + production; historical T-1/T+1 hours downloading,
+  then v1 vs v2 comparison.
+
 ## what can't be validated
-- (fill in as found)
+- HRDPS layered cloud: ECCC publishes only total cloud for HRDPS/RDPS (research note); no multi-year free archive.
+- precision below the ~25 km GFS cell: no ground truth at street level; the page shows the cell, not the pin.
+- horizon obstruction (trees/buildings): no reliable data - page must say "horizon visibility unknown".
+- one human rater: inter-rater agreement unknown until a second person rates the subset.

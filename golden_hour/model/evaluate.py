@@ -303,16 +303,40 @@ def write_markdown(rep: dict):
             for name, m in rows:
                 L.append(f"| {name} | {_fmt(m, 'roc_auc')} | {_fmt(m, 'pr_auc')} | {_fmt(m, 'brier')} | {_fmt(m, 'log_loss')} |")
             L.append("")
+        ro = e.get("rolling_origin", {})
+        best = ro.get("platt_none")
+        if best:
+            L += ["### calibrated model (platt): reliability on held-out evenings", "",
+                  "equal-count bins; a well-calibrated forecast has observed close to forecast.", "",
+                  "| forecast (mean) | observed | evenings |", "|---|---|---|"]
+            L += [f"| {b['mean_p']:.2f} | {b['observed']:.2f} | {b['n']} |" for b in best.get("reliability", [])]
+            t = best.get("at_validation_threshold")
+            if t:
+                L += ["", f"at the threshold picked on each training window's own validation data (median "
+                          f"{t['median_threshold']:.2f}, max F1): precision {t['precision']:.2f}, recall {t['recall']:.2f} "
+                          f"({t['called_good']} evenings called good). never tuned on the test evenings.", ""]
+            if "brier_skill_vs_prevalence" in best:
+                L += [f"Brier skill vs the training-window prevalence: {best['brier_skill_vs_prevalence']:.1%}", ""]
         if "human_exam" in e:
             L += ["### reserved human exam", "", "```", json.dumps(e["human_exam"], indent=1), "```", ""]
     L += ["cloud rule Brier/log loss are not meaningful (it is a score, not a probability).", ""]
+    # keep the hand-written investigations section across regenerations
+    if REPORT_MD.exists():
+        old = REPORT_MD.read_text(encoding="utf-8")
+        if "## investigations" in old:
+            L += [old[old.index("## investigations"):].rstrip(), ""]
     REPORT_MD.write_text("\n".join(L), encoding="utf-8")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--from-json", action="store_true", help="rewrite evaluation.md from the saved json, no refit")
     a = ap.parse_args()
+    if a.from_json:
+        write_markdown(json.loads(REPORT_JSON.read_text(encoding="utf-8")))
+        print(REPORT_MD.read_text(encoding="utf-8")[:4000])
+        return
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     rep = run(leads=(0,) if a.quick else (0, 1, 2), n_boot=100 if a.quick else 300)
     REPORT_JSON.parent.mkdir(exist_ok=True)

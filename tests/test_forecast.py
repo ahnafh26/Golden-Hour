@@ -302,3 +302,16 @@ def test_hrrr_samples_outside_crop_are_nan():
         pytest.skip("no hrrr grid downloaded")
     v = hrrr._sample(np.ones_like(hrrr.grid()["lat"]), [43.65, 56.0], [-79.38, -87.6])
     assert v[0] == 1 and np.isnan(v[1])     # toronto inside, fort severn outside -> NaN, not clamped
+
+
+def test_report_regeneration_keeps_investigations(tmp_path, monkeypatch):
+    from golden_hour.model import evaluate as E
+    md = tmp_path / "evaluation.md"
+    md.write_text("# old\n\n## investigations\n- a finding\n", encoding="utf-8")
+    monkeypatch.setattr(E, "REPORT_MD", md)
+    rep = {"generated": "x", "bootstrap": "b", "gap_days": 7, "leads": {"0": {"rows": 1, "rolling_origin": {
+        "n": 1, "prevalence": 0.2, "sites": 1, "baselines": {"prevalence": {"n": 1}, "cloud_rule": {"n": 1}},
+        "platt_none": {"n": 1, "reliability": [{"mean_p": 0.1, "observed": 0.1, "n": 5}]}}}}}
+    E.write_markdown(rep)
+    out = md.read_text(encoding="utf-8")
+    assert "a finding" in out and "reliability" in out

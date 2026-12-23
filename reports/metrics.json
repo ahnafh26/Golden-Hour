@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-23T04:55:40",
+ "generated": "2026-12-23T05:37:39",
  "results": [
   {
    "lead_days": 0,
-   "model_version": "20261223-0455-L0",
-   "feature_version": "gfs025-ray-v2-local-sunset",
+   "model_version": "20261223-0537-L0",
+   "feature_version": "gfs025-ray-v3-water",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T04:55:20",
+   "trained": "2026-12-23T05:37:20",
    "rows": 11268,
    "prevalence": 0.23029818956336529,
    "label_sources": {
@@ -20,18 +20,18 @@
    "oof_raw": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.6933225873691348,
-    "pr_auc": 0.36474079330793485,
-    "brier": 0.16423912290984652,
-    "log_loss": 0.4985673465305717
+    "roc_auc": 0.725137815090703,
+    "pr_auc": 0.42551003210309934,
+    "brier": 0.15797018283042047,
+    "log_loss": 0.4839940355723593
    },
    "oof_calibrated": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.6933225873691348,
-    "pr_auc": 0.36474079330793485,
-    "brier": 0.1626303277108662,
-    "log_loss": 0.49314650787108466
+    "roc_auc": 0.725137815090703,
+    "pr_auc": 0.42551003210309934,
+    "brier": 0.15665234704530195,
+    "log_loss": 0.47851049212763
    },
    "features": [
     "L_0",
@@ -66,16 +66,17 @@
     "rule_score",
     "smoke_0",
     "smoke_near",
-    "smoke_far"
+    "smoke_far",
+    "water_50km"
    ]
   },
   {
    "lead_days": 1,
-   "model_version": "20261223-0455-L1",
-   "feature_version": "gfs025-ray-v2-local-sunset",
+   "model_version": "20261223-0537-L1",
+   "feature_version": "gfs025-ray-v3-water",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T04:55:29",
+   "trained": "2026-12-23T05:37:28",
    "rows": 11268,
    "prevalence": 0.23029818956336529,
    "label_sources": {
@@ -88,18 +89,18 @@
    "oof_raw": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.6767783732603011,
-    "pr_auc": 0.3412197466869463,
-    "brier": 0.16664559085680372,
-    "log_loss": 0.5038909055403246
+    "roc_auc": 0.7067030359405182,
+    "pr_auc": 0.4058929951439487,
+    "brier": 0.16072187951496222,
+    "log_loss": 0.49047079742301886
    },
    "oof_calibrated": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.6767783732603011,
-    "pr_auc": 0.3412197466869463,
-    "brier": 0.16485975029312794,
-    "log_loss": 0.49888437086130205
+    "roc_auc": 0.7067030359405182,
+    "pr_auc": 0.4058929951439487,
+    "brier": 0.1595621426232139,
+    "log_loss": 0.4860805806318104
    },
    "features": [
     "L_0",
@@ -134,16 +135,17 @@
     "rule_score",
     "smoke_0",
     "smoke_near",
-    "smoke_far"
+    "smoke_far",
+    "water_50km"
    ]
   },
   {
    "lead_days": 2,
-   "model_version": "20261223-0455-L2",
-   "feature_version": "gfs025-ray-v2-local-sunset",
+   "model_version": "20261223-0537-L2",
+   "feature_version": "gfs025-ray-v3-water",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T04:55:38",
+   "trained": "2026-12-23T05:37:37",
    "rows": 11266,
    "prevalence": 0.2303390733179478,
    "label_sources": {
@@ -156,18 +158,18 @@
    "oof_raw": {
     "n": 10429,
     "prevalence": 0.22897689136062901,
-    "roc_auc": 0.6547960494342542,
-    "pr_auc": 0.3282718637100793,
-    "brier": 0.16924810318033603,
-    "log_loss": 0.5137778966599694
+    "roc_auc": 0.687527926912263,
+    "pr_auc": 0.3850240334500694,
+    "brier": 0.16366246778217464,
+    "log_loss": 0.5010945143697078
    },
    "oof_calibrated": {
     "n": 10429,
     "prevalence": 0.22897689136062901,
-    "roc_auc": 0.6547960494342542,
-    "pr_auc": 0.3282718637100793,
-    "brier": 0.16739428766726658,
-    "log_loss": 0.5081406869883168
+    "roc_auc": 0.687527926912263,
+    "pr_auc": 0.3850240334500694,
+    "brier": 0.1625592642872142,
+    "log_loss": 0.4965046550021907
    },
    "features": [
     "L_0",
@@ -202,7 +204,8 @@
     "rule_score",
     "smoke_0",
     "smoke_near",
-    "smoke_far"
+    "smoke_far",
+    "water_50km"
    ]
   }
  ]

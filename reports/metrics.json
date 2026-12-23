@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-23T05:37:39",
+ "generated": "2026-12-23T10:17:15",
  "results": [
   {
    "lead_days": 0,
-   "model_version": "20261223-0537-L0",
-   "feature_version": "gfs025-ray-v3-water",
+   "model_version": "20261223-1016-L0",
+   "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T05:37:20",
+   "trained": "2026-12-23T10:16:40",
    "rows": 11268,
    "prevalence": 0.23029818956336529,
    "label_sources": {
@@ -20,18 +20,18 @@
    "oof_raw": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.725137815090703,
-    "pr_auc": 0.42551003210309934,
-    "brier": 0.15797018283042047,
-    "log_loss": 0.4839940355723593
+    "roc_auc": 0.7424740247732946,
+    "pr_auc": 0.4456511389101321,
+    "brier": 0.15472954519703,
+    "log_loss": 0.4738139051790399
    },
    "oof_calibrated": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.725137815090703,
-    "pr_auc": 0.42551003210309934,
-    "brier": 0.15665234704530195,
-    "log_loss": 0.47851049212763
+    "roc_auc": 0.7424740247732946,
+    "pr_auc": 0.4456511389101321,
+    "brier": 0.1534817414327842,
+    "log_loss": 0.4688998541876171
    },
    "features": [
     "L_0",
@@ -67,16 +67,26 @@
     "smoke_0",
     "smoke_near",
     "smoke_far",
-    "water_50km"
+    "water_50km",
+    "hr_L_0",
+    "hr_L_near",
+    "hr_M_0",
+    "hr_H_0",
+    "hr_M_near",
+    "hr_H_near",
+    "hr_canvas_100",
+    "hr_low_overhead",
+    "hr_low_horizon_near",
+    "hr_coverage"
    ]
   },
   {
    "lead_days": 1,
-   "model_version": "20261223-0537-L1",
-   "feature_version": "gfs025-ray-v3-water",
+   "model_version": "20261223-1016-L1",
+   "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T05:37:28",
+   "trained": "2026-12-23T10:16:57",
    "rows": 11268,
    "prevalence": 0.23029818956336529,
    "label_sources": {
@@ -89,18 +99,18 @@
    "oof_raw": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.7067030359405182,
-    "pr_auc": 0.4058929951439487,
-    "brier": 0.16072187951496222,
-    "log_loss": 0.49047079742301886
+    "roc_auc": 0.7206659697043147,
+    "pr_auc": 0.42412163327108976,
+    "brier": 0.1583396675400763,
+    "log_loss": 0.4834450881293696
    },
    "oof_calibrated": {
     "n": 10432,
     "prevalence": 0.2289110429447853,
-    "roc_auc": 0.7067030359405182,
-    "pr_auc": 0.4058929951439487,
-    "brier": 0.1595621426232139,
-    "log_loss": 0.4860805806318104
+    "roc_auc": 0.7206659697043147,
+    "pr_auc": 0.42412163327108976,
+    "brier": 0.15722012210465494,
+    "log_loss": 0.4792472049709694
    },
    "features": [
     "L_0",
@@ -136,16 +146,26 @@
     "smoke_0",
     "smoke_near",
     "smoke_far",
-    "water_50km"
+    "water_50km",
+    "hr_L_0",
+    "hr_L_near",
+    "hr_M_0",
+    "hr_H_0",
+    "hr_M_near",
+    "hr_H_near",
+    "hr_canvas_100",
+    "hr_low_overhead",
+    "hr_low_horizon_near",
+    "hr_coverage"
    ]
   },
   {
    "lead_days": 2,
-   "model_version": "20261223-0537-L2",
-   "feature_version": "gfs025-ray-v3-water",
+   "model_version": "20261223-1017-L2",
+   "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T05:37:37",
+   "trained": "2026-12-23T10:17:13",
    "rows": 11266,
    "prevalence": 0.2303390733179478,
    "label_sources": {

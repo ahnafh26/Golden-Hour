@@ -1,6 +1,6 @@
 # evaluation
 
-generated 2026-12-23T04:15:37 - 300 draws over (site, ISO week) blocks; train/test gap 7 days.
+generated 2026-12-23T05:39:07 - 300 draws over (site, ISO week) blocks; train/test gap 7 days.
 All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap intervals.
 
 ## lead 0 (11268 labelled evenings)
@@ -11,12 +11,12 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 |---|---|---|---|---|
 | prevalence (baseline) | 0.475 [0.456, 0.494] | 0.220 [0.207, 0.234] | 0.178 [0.172, 0.184] | 0.541 [0.529, 0.554] |
 | cloud rule (baseline) | 0.605 [0.589, 0.622] | 0.313 [0.295, 0.338] | 0.224 [0.216, 0.232] | 1.115 [1.065, 1.168] |
-| raw_bal | 0.700 [0.687, 0.713] | 0.362 [0.343, 0.384] | 0.169 [0.165, 0.174] | 0.506 [0.494, 0.517] |
-| isotonic_bal | 0.691 [0.678, 0.705] | 0.347 [0.329, 0.367] | 0.164 [0.159, 0.169] | 0.499 [0.485, 0.512] |
-| platt_bal | 0.696 [0.684, 0.709] | 0.358 [0.338, 0.379] | 0.163 [0.158, 0.168] | 0.494 [0.480, 0.506] |
-| raw_none | 0.700 [0.687, 0.713] | 0.363 [0.344, 0.384] | 0.163 [0.158, 0.168] | 0.494 [0.479, 0.507] |
-| isotonic_none | 0.694 [0.681, 0.707] | 0.353 [0.334, 0.372] | 0.164 [0.158, 0.169] | 0.498 [0.484, 0.510] |
-| platt_none | 0.697 [0.683, 0.710] | 0.359 [0.339, 0.380] | 0.163 [0.158, 0.168] | 0.494 [0.481, 0.505] |
+| raw_bal | 0.733 [0.721, 0.747] | 0.426 [0.400, 0.455] | 0.160 [0.156, 0.165] | 0.485 [0.473, 0.496] |
+| isotonic_bal | 0.727 [0.714, 0.741] | 0.416 [0.392, 0.444] | 0.158 [0.153, 0.163] | 0.485 [0.471, 0.498] |
+| platt_bal | 0.731 [0.719, 0.745] | 0.422 [0.397, 0.451] | 0.157 [0.152, 0.162] | 0.479 [0.467, 0.490] |
+| raw_none | 0.735 [0.722, 0.749] | 0.429 [0.402, 0.457] | 0.157 [0.151, 0.162] | 0.477 [0.464, 0.491] |
+| isotonic_none | 0.729 [0.715, 0.743] | 0.417 [0.392, 0.444] | 0.158 [0.153, 0.163] | 0.484 [0.471, 0.497] |
+| platt_none | 0.733 [0.720, 0.747] | 0.425 [0.399, 0.454] | 0.157 [0.152, 0.162] | 0.478 [0.466, 0.490] |
 
 ### leave site out - n 11268, prevalence 0.230, sites 10
 
@@ -24,7 +24,7 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 |---|---|---|---|---|
 | prevalence (baseline) | 0.394 [0.380, 0.409] | 0.189 [0.179, 0.199] | 0.179 [0.174, 0.184] | 0.544 [0.533, 0.555] |
 | cloud rule (baseline) | 0.605 [0.591, 0.618] | 0.315 [0.296, 0.334] | 0.223 [0.215, 0.231] | 1.116 [1.065, 1.165] |
-| raw_none | 0.709 [0.697, 0.722] | 0.398 [0.378, 0.421] | 0.160 [0.156, 0.165] | 0.485 [0.474, 0.497] |
+| raw_none | 0.727 [0.713, 0.740] | 0.438 [0.415, 0.462] | 0.157 [0.152, 0.162] | 0.482 [0.468, 0.496] |
 
 ### site and future - n 2804, prevalence 0.249, sites 9
 
@@ -32,7 +32,7 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 |---|---|---|---|---|
 | prevalence (baseline) | 0.392 [0.362, 0.422] | 0.198 [0.180, 0.220] | 0.189 [0.178, 0.200] | 0.566 [0.542, 0.591] |
 | cloud rule (baseline) | 0.611 [0.585, 0.640] | 0.347 [0.311, 0.389] | 0.237 [0.221, 0.254] | 1.200 [1.083, 1.306] |
-| raw_none | 0.668 [0.642, 0.692] | 0.366 [0.331, 0.402] | 0.178 [0.167, 0.189] | 0.536 [0.507, 0.564] |
+| raw_none | 0.693 [0.665, 0.717] | 0.421 [0.377, 0.467] | 0.173 [0.162, 0.183] | 0.529 [0.502, 0.560] |
 
 ### reserved human exam
 
@@ -41,18 +41,18 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
  "raw": {
   "n": 83,
   "prevalence": 0.25301204819277107,
-  "roc_auc": 0.7580645161290323,
-  "pr_auc": 0.5204284119348999,
-  "brier": 0.1585023991931994,
-  "log_loss": 0.4713676621487317
+  "roc_auc": 0.8264208909370199,
+  "pr_auc": 0.6597243094580196,
+  "brier": 0.14051764532973168,
+  "log_loss": 0.4278506083058801
  },
  "calibrated": {
   "n": 83,
   "prevalence": 0.25301204819277107,
-  "roc_auc": 0.7580645161290323,
-  "pr_auc": 0.5204284119348999,
-  "brier": 0.16077138400462587,
-  "log_loss": 0.48175642183316697
+  "roc_auc": 0.8264208909370199,
+  "pr_auc": 0.6597243094580196,
+  "brier": 0.14312637960276747,
+  "log_loss": 0.43933345438822485
  },
  "note": "small sample (one rater); treat as a sanity check, not a headline number"
 }
@@ -66,9 +66,9 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 |---|---|---|---|---|
 | prevalence (baseline) | 0.475 [0.456, 0.494] | 0.220 [0.207, 0.234] | 0.178 [0.172, 0.184] | 0.541 [0.529, 0.554] |
 | cloud rule (baseline) | 0.602 [0.588, 0.617] | 0.313 [0.295, 0.336] | 0.226 [0.218, 0.234] | 1.138 [1.081, 1.190] |
-| raw_none | 0.685 [0.671, 0.702] | 0.354 [0.334, 0.375] | 0.165 [0.159, 0.170] | 0.499 [0.483, 0.512] |
-| isotonic_none | 0.680 [0.666, 0.696] | 0.342 [0.322, 0.362] | 0.165 [0.160, 0.170] | 0.499 [0.486, 0.511] |
-| platt_none | 0.682 [0.668, 0.698] | 0.351 [0.330, 0.371] | 0.165 [0.159, 0.170] | 0.499 [0.485, 0.511] |
+| raw_none | 0.713 [0.699, 0.728] | 0.414 [0.387, 0.443] | 0.160 [0.154, 0.165] | 0.487 [0.470, 0.500] |
+| isotonic_none | 0.705 [0.690, 0.720] | 0.399 [0.374, 0.427] | 0.161 [0.155, 0.166] | 0.489 [0.476, 0.502] |
+| platt_none | 0.711 [0.697, 0.726] | 0.411 [0.384, 0.439] | 0.160 [0.154, 0.165] | 0.487 [0.473, 0.499] |
 
 ## lead 2 (11266 labelled evenings)
 
@@ -78,9 +78,9 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 |---|---|---|---|---|
 | prevalence (baseline) | 0.475 [0.456, 0.494] | 0.220 [0.207, 0.234] | 0.178 [0.172, 0.184] | 0.541 [0.529, 0.554] |
 | cloud rule (baseline) | 0.587 [0.571, 0.603] | 0.300 [0.280, 0.321] | 0.230 [0.220, 0.237] | 1.169 [1.113, 1.220] |
-| raw_none | 0.664 [0.649, 0.679] | 0.344 [0.324, 0.367] | 0.168 [0.162, 0.173] | 0.510 [0.496, 0.524] |
-| isotonic_none | 0.658 [0.642, 0.672] | 0.335 [0.316, 0.355] | 0.168 [0.163, 0.173] | 0.513 [0.500, 0.527] |
-| platt_none | 0.660 [0.645, 0.675] | 0.343 [0.323, 0.365] | 0.168 [0.162, 0.173] | 0.510 [0.498, 0.522] |
+| raw_none | 0.696 [0.680, 0.712] | 0.402 [0.375, 0.430] | 0.162 [0.156, 0.168] | 0.497 [0.483, 0.513] |
+| isotonic_none | 0.690 [0.674, 0.705] | 0.392 [0.366, 0.419] | 0.164 [0.158, 0.169] | 0.503 [0.490, 0.516] |
+| platt_none | 0.694 [0.678, 0.710] | 0.401 [0.374, 0.428] | 0.163 [0.158, 0.168] | 0.498 [0.485, 0.510] |
 
 cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
 
@@ -117,3 +117,10 @@ cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
   they see more good sunsets for reasons the weather features can't know - a view/horizon effect, not an
   atmosphere effect. Candidate next step: an "open water toward the sunset" feature from a reliable lake
   polygon dataset, evaluated by leave-site-out. Until then the page says horizon visibility is unknown.
+- **open water toward the sunset** (v3 feature; share of the first 50 km of the sunward ray over a large lake,
+  Natural Earth 1:10m polygons): leave-site-out ROC-AUC 0.709 -> 0.728, site+future 0.668 -> 0.690, Brier
+  improves on both. Confound: every site with real open water is a NOAA GLERL lighthouse camera (hourly
+  frames, its own image processing), so "open water" and "lighthouse camera" can't be separated with the
+  current cameras. Adopted because the map data is reliable and the gain holds on held-out sites; revisit
+  if a non-lighthouse shoreline camera is added.
+- numbers above (top of this file) are for v3 features; the v2 run is reports history in git.

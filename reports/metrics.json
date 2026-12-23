@@ -1,11 +1,13 @@
 {
- "generated": "2026-12-23T04:14:56",
+ "generated": "2026-12-23T04:55:40",
  "results": [
   {
    "lead_days": 0,
-   "model_version": "20261223-0414-L0",
+   "model_version": "20261223-0455-L0",
    "feature_version": "gfs025-ray-v2-local-sunset",
-   "trained": "2026-12-23T04:14:38",
+   "rubric_version": "rubric-8359945e",
+   "cameras_version": "cams-d3b34dbcd6",
+   "trained": "2026-12-23T04:55:20",
    "rows": 11268,
    "prevalence": 0.23029818956336529,
    "label_sources": {
@@ -69,9 +71,11 @@
   },
   {
    "lead_days": 1,
-   "model_version": "20261223-0414-L1",
+   "model_version": "20261223-0455-L1",
    "feature_version": "gfs025-ray-v2-local-sunset",
-   "trained": "2026-12-23T04:14:47",
+   "rubric_version": "rubric-8359945e",
+   "cameras_version": "cams-d3b34dbcd6",
+   "trained": "2026-12-23T04:55:29",
    "rows": 11268,
    "prevalence": 0.23029818956336529,
    "label_sources": {
@@ -135,9 +139,11 @@
   },
   {
    "lead_days": 2,
-   "model_version": "20261223-0414-L2",
+   "model_version": "20261223-0455-L2",
    "feature_version": "gfs025-ray-v2-local-sunset",
-   "trained": "2026-12-23T04:14:56",
+   "rubric_version": "rubric-8359945e",
+   "cameras_version": "cams-d3b34dbcd6",
+   "trained": "2026-12-23T04:55:38",
    "rows": 11266,
    "prevalence": 0.2303390733179478,
    "label_sources": {

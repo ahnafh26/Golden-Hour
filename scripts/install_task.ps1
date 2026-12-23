@@ -22,3 +22,13 @@ $settings2 = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBat
 Register-ScheduledTask -TaskName "GoldenHourDaily" -Action $action2 -Trigger $trigger2 -Settings $settings2 `
     -Description "Golden Hour: daily data refresh, retrain and forecast" -Force | Out-Null
 Write-Host "Installed GoldenHourDaily (10:47 every day)."
+
+# Forecast refresh after new GFS runs (no retraining): 06:20, 12:40 and 15:10 local
+$refresh = Join-Path $PSScriptRoot "refresh.py"
+$action3 = New-ScheduledTaskAction -Execute $Python -Argument "`"$refresh`""
+$triggers3 = @("06:20", "12:40", "15:10") | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
+$settings3 = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName "GoldenHourRefresh" -Action $action3 -Trigger $triggers3 -Settings $settings3 `
+    -Description "Golden Hour: refresh the forecast from the newest weather run" -Force | Out-Null
+Write-Host "Installed GoldenHourRefresh (06:20, 12:40, 15:10)."

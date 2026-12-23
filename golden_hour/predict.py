@@ -53,6 +53,10 @@ SPOTS = [  # (name, lat, lon) - places with an open view to the west/southwest/n
 # every 0.25 deg over southern + northwestern Ontario, so the site can answer "what about where I am".
 # stops at -91 so the 700 km sun ray still lands inside the GFS crop.
 GRID = dict(lat0=41.5, lon0=-91.0, step=0.25, nlat=37, nlon=69)
+# ~5 km points over populated southern Ontario (Windsor - Ottawa - Muskoka), only when the HRRR 3 km near field
+# is in use - that's the only input with detail finer than the 25 km grid, so a finer grid elsewhere would
+# just repeat the same numbers
+FINE_GRID = dict(lat0=42.0, lon0=-83.2, step=0.05, nlat=73, nlon=155)
 
 
 OOD_MAX = 0.05            # refuse a point if more than this share of its ray falls outside the weather crop
@@ -137,6 +141,34 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int, hgrids: dict | N
                spread_q=[int(np.searchsorted(SPREAD_EDGES, f["sector_spread"])) if f is not None and np.isfinite(f.get("sector_spread", np.nan)) else -1
                          for f in rows], rays=rays)
     return out, stats
+
+
+def fine_forecast(grids: dict, hgrids: dict, bundle, d: date, lead_days: int) -> dict:
+    """Chance + reasons on FINE_GRID (no cloud profiles or sector spread - the page takes those from the
+    25 km cell). -1 marks points that can't be forecast."""
+    g = FINE_GRID
+    rows = []
+    for i in range(g["nlat"]):
+        for j in range(g["nlon"]):
+            lat, lon = g["lat0"] + g["step"] * i, g["lon0"] + g["step"] * j
+            f = local_ray_features(grids, lat, lon, d)
+            if f is None or f["ood_frac"] > OOD_MAX:
+                rows.append(None)
+                continue
+            f.update(smoke_features(lat, lon, d, lead_days))
+            f["water_50km"] = water_fraction(lat, lon, d)
+            f.update(hrrr.local_near_features(hgrids, lat, lon, d))
+            rows.append(f)
+    ok = [k for k, f in enumerate(rows) if f is not None]
+    p = np.full(len(rows), -1.0)
+    if ok:
+        X = np.array([[rows[k][c] for c in bundle["features"]] for k in ok], dtype=float)
+        p[ok] = bundle["model"].predict_proba(X)[:, 1]
+    col = lambda k: [int(round(f[k])) if f is not None and np.isfinite(f[k]) else -1 for f in rows]  # noqa: E731
+    return dict(**g, p=[int(round(x * 100)) if x >= 0 else -1 for x in p], high_mid=col("canvas_100"),
+                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"),
+                water=[int(round(100 * f["water_50km"])) if f is not None else -1 for f in rows],
+                hr_low_near=col("hr_L_near"), hr_canvas=col("hr_canvas_100"))
 
 
 def latest_cycle(now: datetime) -> tuple[date, int] | None:
@@ -284,6 +316,8 @@ def forecast(days: int = 3) -> dict:
                  "spots": spots, "cams": cams}
         if bundle is not None:
             night["grid"], night["coverage"] = grid_forecast(grids, bundle, d, lead_days, hg if use_hr else None)
+            if use_hr:
+                night["fine"] = fine_forecast(grids, hg, bundle, d, lead_days)
         out["nights"].append(night)
     return out
 

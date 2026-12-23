@@ -47,7 +47,7 @@ def export(fc: dict) -> dict:
         grid = dict(n["grid"]) if n.get("grid") else None
         if grid:
             grid.pop("rays", None)
-        nights.append(dict(date=n["date"], spots=spots, grid=grid, **{k: n[k] for k in NIGHT_META if k in n}))
+        nights.append(dict(date=n["date"], spots=spots, grid=grid, fine=n.get("fine"), **{k: n[k] for k in NIGHT_META if k in n}))
     return dict(version=version_id(fc), generated=fc["generated"], issued=fc.get("issued", fc["generated"]),
                 gfs_run=fc["gfs_run"], source=fc.get("source", "NOAA GFS 0.25 deg"),
                 feature_version=fc.get("feature_version"), typical=TYPICAL,
@@ -75,6 +75,11 @@ def validate(data: dict, rays: dict):
                 raise InvalidForecast(f"{n['date']}: {k} has {len(g[k])} cells, expected {cells}")
         if not any(v >= 0 for v in g["p"]):
             raise InvalidForecast(f"{n['date']}: no forecastable points")
+        fg = n.get("fine")
+        if fg:
+            fc = fg["nlat"] * fg["nlon"]
+            if any(len(fg[k]) != fc for k in ("p", "high_mid", "low_sun", "low_over", "smoke", "water")):
+                raise InvalidForecast(f"{n['date']}: fine grid has the wrong size")
         r = rays["nights"].get(n["date"])
         if r is None:
             raise InvalidForecast(f"{n['date']}: no ray profiles")

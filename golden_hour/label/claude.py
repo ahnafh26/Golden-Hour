@@ -30,13 +30,14 @@ from .schema import JSON_SCHEMA, RUBRIC, clamp_label, label_score
 log = logging.getLogger("claude_label")
 MODEL = "claude-haiku-5-5"   # cheap enough to label every evening; graded against the hand ratings
 BATCH_FILE = DATA_DIR / "claude_batches.json"
-REQUESTS_PER_BATCH = 150   # keeps each batch far below the 256 MB limit
+FILES_INDEX = DATA_DIR / "claude_example_files.json"   # example frame -> uploaded file_id
+REQUESTS_PER_BATCH = 1000  # ~135 KB each with the examples uploaded once, well under the 256 MB limit
 IMG_WIDTH = 800            # colour judgement doesn't need more; keeps image tokens down
 EFFORT = "medium"          # low under-called good evenings on the practice set
 N_EXAMPLES = 2             # rated example evenings per tier shown before each evening
 
 
-def _frames_content(cam, local_date: str) -> list | None:
+def _frames_content(cam, local_date: str, upload: bool = False) -> list | None:
     az_row = db.conn().execute("SELECT azimuth FROM nights WHERE cam_id=? AND local_date=?",
                                (cam.id, local_date)).fetchone()
     az = az_row["azimuth"] if az_row else None
@@ -49,10 +50,22 @@ def _frames_content(cam, local_date: str) -> list | None:
         if img.width > IMG_WIDTH:
             img = img.resize((IMG_WIDTH, int(img.height * IMG_WIDTH / img.width)))
         content.append({"type": "text", "text": f"Frame {i}: {f['offset_min']:+.0f} min from sunset"})
-        content.append({"type": "image", "source": {
-            "type": "base64", "media_type": "image/jpeg",
-            "data": base64.standard_b64encode(jpeg_bytes(img)).decode()}})
+        if upload:   # the worked examples repeat in every request: upload once, reference by id
+            src = {"type": "file", "file_id": _uploaded(f["path"], jpeg_bytes(img))}
+        else:
+            src = {"type": "base64", "media_type": "image/jpeg", "data": base64.standard_b64encode(jpeg_bytes(img)).decode()}
+        content.append({"type": "image", "source": src})
     return content
+
+
+def _uploaded(path: str, data: bytes) -> str:
+    idx = json.loads(FILES_INDEX.read_text()) if FILES_INDEX.exists() else {}
+    key = f"{path}@{IMG_WIDTH}"
+    if key not in idx:
+        f = anthropic.Anthropic().files.upload(file=(path.replace("\\", "/").rsplit("/", 2)[-2] + ".jpg", data, "image/jpeg"))
+        idx[key] = f.id
+        FILES_INDEX.write_text(json.dumps(idx, indent=1))
+    return idx[key]
 
 
 def example_nights() -> list[tuple[str, str, str]]:
@@ -80,7 +93,7 @@ def _examples_content(cams: dict) -> list:
     if _examples_cache is None:
         content = [{"type": "text", "text": "Worked examples - evenings this person already rated:"}]
         for c, d, t in example_nights():
-            fc = _frames_content(cams[c], d)
+            fc = _frames_content(cams[c], d, upload=True)
             if fc:
                 content.append({"type": "text", "text": f"Example evening ({cams[c].name}):"})
                 content += fc

@@ -66,7 +66,10 @@ def _decode_all(blob: bytes) -> tuple[dict, np.ndarray | None, np.ndarray | None
             start = blob.find(b"GRIB", pos)
             if start < 0:
                 break
-            end = blob.find(b"7777", start) + 4
+            # GRIB2 section 0 holds the total message length (bytes 8-15); "7777" can also occur inside packed data
+            end = start + int.from_bytes(blob[start + 8:start + 16], "big")
+            if end > len(blob):
+                raise ValueError("truncated GRIB message")
             gid = eccodes.codes_new_from_message(blob[start:end])
             try:
                 ni, nj = eccodes.codes_get(gid, "Nx"), eccodes.codes_get(gid, "Ny")
@@ -178,3 +181,53 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------- near-field features
+
+NEAR_KM = (0, 25, 50, 75, 100, 150)
+MAX_GAP_KM = 5.0   # a sample farther than this from any HRRR cell is outside coverage -> NaN
+
+
+@lru_cache(maxsize=1)
+def _tree():
+    from scipy.spatial import cKDTree
+    g = grid()
+    lat, lon = g["lat"].ravel().astype(float), g["lon"].ravel().astype(float)
+    return cKDTree(np.column_stack([lat * 111.0, lon * 111.0 * np.cos(np.radians(46.0))]))
+
+
+def _sample(field: np.ndarray, lats, lons) -> np.ndarray:
+    d, idx = _tree().query(np.column_stack([np.asarray(lats) * 111.0, np.asarray(lons) * 111.0 * np.cos(np.radians(46.0))]))
+    v = field.ravel()[idx].astype(float)
+    v[d > MAX_GAP_KM] = np.nan
+    return v
+
+
+def near_features(hgrid: dict, lat: float, lon: float, local_date: date) -> dict:
+    """Near-field cloud along the first 150 km of the sunward ray from HRRR (prefix hr_)."""
+    from ..sun import destination, sunset_azimuth
+    az = sunset_azimuth(lat, local_date)
+    pts = np.array([destination(lat, lon, az, k) for k in NEAR_KM])
+    L, M, H = (_sample(hgrid[k], pts[:, 0], pts[:, 1]) for k in ("LCDC", "MCDC", "HCDC"))
+    D = np.array(NEAR_KM)
+    mean = lambda v, lo, hi: float(np.nanmean(v[(D >= lo) & (D <= hi)])) if np.isfinite(v[(D >= lo) & (D <= hi)]).any() else np.nan  # noqa: E731
+    canvas = np.fmax(M, H)
+    return {"hr_L_0": mean(L, 0, 25), "hr_L_near": mean(L, 50, 150), "hr_M_0": mean(M, 0, 25), "hr_H_0": mean(H, 0, 25),
+            "hr_M_near": mean(M, 50, 150), "hr_H_near": mean(H, 50, 150), "hr_canvas_100": mean(canvas, 0, 100),
+            "hr_low_overhead": mean(L, 0, 50), "hr_low_horizon_near": mean(L, 100, 150),
+            "hr_coverage": float(np.isfinite(L).mean())}
+
+
+def local_near_features(hgrids: dict, lat: float, lon: float, local_date: date) -> dict:
+    """HRRR near-field features at this location's own sunset ({valid_time: grid or None}); NaN if unavailable."""
+    from ..sun import sunset_utc
+    from .features import blend, time_weights
+    weights, _ = time_weights(sunset_utc(lat, lon, local_date), [t for t, g in hgrids.items() if g is not None])
+    if not weights:
+        return {k: np.nan for k in HR_KEYS}
+    return blend([(near_features(hgrids[t], lat, lon, local_date), w) for t, w in weights])
+
+
+HR_KEYS = ["hr_L_0", "hr_L_near", "hr_M_0", "hr_H_0", "hr_M_near", "hr_H_near", "hr_canvas_100", "hr_low_overhead",
+           "hr_low_horizon_near", "hr_coverage"]

@@ -94,6 +94,13 @@ def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
     return f
 
 
+def ray_profile(grid, lat: float, lon: float, local_date: date) -> dict:
+    """Low / mid / high cloud (%) at each of DISTANCES km toward the sunset - the side view the site draws."""
+    az = sunset_azimuth(lat, local_date)
+    pts = np.array([destination(lat, lon, az, d) for d in DISTANCES])
+    return {n[0]: _interp(grid, n, pts[:, 0], pts[:, 1]) for n in ("LCDC", "MCDC", "HCDC")}
+
+
 def trend_features(now: dict, earlier: dict | None) -> dict:
     """Change over the 3 h before sunset - is it clearing out or filling in?"""
     return {f"d_{k}": (now[k] - earlier[k]) if earlier else np.nan for k in TREND_KEYS}

@@ -8,6 +8,7 @@ trained for the matching lead time (0 = same day, 1 = tomorrow, 2 = day after).
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
 import logging
@@ -22,7 +23,7 @@ from .cameras import load_cameras
 from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
-from .weather.features import TREND_HOURS, ray_features, smoke_features, trend_features
+from .weather.features import DISTANCES, TREND_HOURS, ray_features, ray_profile, smoke_features, trend_features
 
 log = logging.getLogger("predict")
 LOCAL = ZoneInfo("America/Toronto")
@@ -54,17 +55,22 @@ def grid_forecast(grid, bundle, d: date, lead_days: int) -> dict:
     g = GRID
     lats = g["lat0"] + g["step"] * np.arange(g["nlat"])
     lons = g["lon0"] + g["step"] * np.arange(g["nlon"])
-    rows = []
+    rows, prof = [], {"L": [], "M": [], "H": []}
     for lat in lats:
         for lon in lons:
             f = ray_features(grid, float(lat), float(lon), d)
             f.update(smoke_features(float(lat), float(lon), d, lead_days))
             rows.append(f)
+            for k, v in ray_profile(grid, float(lat), float(lon), d).items():
+                prof[k].append(v)
     X = np.array([[f[c] for c in bundle["features"]] for f in rows], dtype=float)
     p = bundle["model"].predict_proba(X)[:, 1]
     col = lambda k: [int(round(f[k])) if np.isfinite(f[k]) else -1 for f in rows]  # noqa: E731
+    # cloud along the sun ray, point-major then distance, packed as base64 bytes (0-100) to keep it small
+    pack = lambda a: base64.b64encode(np.clip(np.round(np.array(a)), 0, 100).astype(np.uint8).tobytes()).decode()  # noqa: E731
+    rays = {"dist": [int(x) for x in DISTANCES], **{k: pack(v) for k, v in prof.items()}}
     return dict(**g, p=[int(round(x * 100)) for x in p], high_mid=col("canvas_100"),
-                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"))
+                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"), rays=rays)
 
 
 def latest_cycle(now: datetime) -> tuple[date, int] | None:

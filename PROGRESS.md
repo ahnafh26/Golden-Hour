@@ -9,6 +9,10 @@
 - main page is docs/index.html (dark minimal, single file, ascii drawings in the margins, sunlight cursor trail)
 - older glass/ios version kept at docs/glass.html (+ app.js, style.css)
 - town search uses open-meteo geocoding, location never leaves the browser
+- place page also has: side view of low/mid/high cloud along the sun ray (docs/rays.json, from predict.py),
+  "evenings like this" (36 weather types from past evenings + 4 photos each, docs/analogs.json + docs/analogs/),
+  and a "how this forecast works" section with the data sources
+- analogs are built by hand: `python -m golden_hour.analogs` - re-run after the haiku labels are collected
 - live collector every 3 min around sunset, daily job at 10:47
 
 ## results (auto colour labels only)

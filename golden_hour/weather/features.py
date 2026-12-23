@@ -22,7 +22,7 @@ from .. import db
 from ..cameras import load_cameras
 from ..config import DATA_DIR
 from ..sun import destination, sunset_azimuth, sunset_utc
-from . import gfs, smoke
+from . import gfs, smoke, water
 
 log = logging.getLogger("features")
 DISTANCES = np.array([0, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 700], dtype=float)
@@ -31,7 +31,7 @@ _grid_cache: dict = {}
 
 
 # bump when feature definitions or the weather timing change; saved with every model and forecast
-FEATURE_VERSION = "gfs025-ray-v2-local-sunset"   # v1 used one network-wide valid time
+FEATURE_VERSION = "gfs025-ray-v3-water"   # v1 network-wide valid time, v2 local sunset, v3 + open water toward sunset
 TREND_HOURS = -3
 TIME_OFFSETS = (-1, 0, 1)   # forecast hours around the network valid time downloaded for training
 META_COLS = {"valid_offset_min", "time_status", "ood_frac"}   # bookkeeping, never model features
@@ -197,6 +197,7 @@ def build(lead_days: int) -> pd.DataFrame:
         g3 = load_grid(d, lead_days, TREND_HOURS)
         f.update(trend_features(f, ray_features(g3, cam.lat, cam.lon, d) if g3 is not None else None))
         f.update(smoke_features(cam.lat, cam.lon, d, lead_days))
+        f["water_50km"] = water.water_fraction(cam.lat, cam.lon, d)
         rows.append(dict(cam_id=cam.id, site=cam.site, local_date=r["local_date"], lead_days=lead_days, **f))
     log.info("lead %d: %d rows, %d nights without forecast yet", lead_days, len(rows), missing)
     df = pd.DataFrame(rows)

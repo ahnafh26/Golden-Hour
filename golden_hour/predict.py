@@ -25,6 +25,7 @@ from .sun import sunset_utc
 from .weather import gfs
 from .weather import smoke
 from .weather.sector import sector_cols
+from .weather.water import water_fraction
 from .weather.features import (DISTANCES, FEATURE_VERSION, local_ray_features, ray_profile, smoke_features,
                                time_weights)
 
@@ -111,6 +112,7 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, d
             else:
                 stats["time_" + f["time_status"]] += 1
                 f.update(smoke_features(float(lat), float(lon), d, lead_days))
+                f["water_50km"] = water_fraction(float(lat), float(lon), d)
                 sc = sector_cols(grids, float(lat), float(lon), d)
                 f["sector_spread"] = (sc["sec_range_low_horizon_mean"] + sc["sec_range_canvas_100"]) if sc else np.nan
             rows.append(f)
@@ -128,6 +130,7 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, d
     rays = {"dist": [int(x) for x in DISTANCES], **{k: pack(v) for k, v in prof.items()}}
     out = dict(**g, p=[int(round(x * 100)) if x >= 0 else -1 for x in p], high_mid=col("canvas_100"),
                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"),
+               water=[int(round(100 * f["water_50km"])) if f is not None else -1 for f in rows],
                spread_q=[int(np.searchsorted(SPREAD_EDGES, f["sector_spread"])) if f is not None and np.isfinite(f.get("sector_spread", np.nan)) else -1
                          for f in rows], rays=rays)
     return out, stats
@@ -194,6 +197,7 @@ def forecast(days: int = 3) -> dict:
             if f is None or f["ood_frac"] > OOD_MAX:
                 return None
             f.update(smoke_features(lat, lon, d, lead_days))
+            f["water_50km"] = water_fraction(lat, lon, d)
             return f
 
         def prob(f):

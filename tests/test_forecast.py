@@ -273,3 +273,9 @@ def test_kappa_known_values():
     assert abs(cohen_kappa([1, 0, 1, 0], [1, 1, 0, 0])) < 1e-9          # chance-level agreement
     assert weighted_kappa([0, 1, 2], [0, 1, 2]) == 1.0
     assert weighted_kappa([0, 0, 2, 2], [0, 1, 2, 1]) > weighted_kappa([0, 0, 2, 2], [2, 1, 0, 1])
+
+
+def test_open_water_toward_sunset():
+    from golden_hour.weather.water import water_fraction
+    assert water_fraction(43.743, -81.72, date(2026, 6, 21)) > 0.9      # goderich looks west over lake huron
+    assert water_fraction(45.42, -75.70, date(2026, 6, 21)) == 0.0      # ottawa: no big lake to the west

@@ -11,3 +11,6 @@ data/
 *.grib2
 *.idx
 !docs/img/*.jpg
+!docs/analogs/*.jpg
+# before/after screenshots of the site
+!notes/screenshots/*.png

@@ -1,15 +1,35 @@
 {
- "generated": "2026-12-22T20:04:05",
+ "generated": "2026-12-23T04:14:56",
  "results": [
   {
    "lead_days": 0,
-   "rows": 12184,
-   "train_rows": 8663,
-   "test_rows": 3521,
-   "test_from": "2025-11-07",
+   "model_version": "20261223-0414-L0",
+   "feature_version": "gfs025-ray-v2-local-sunset",
+   "trained": "2026-12-23T04:14:38",
+   "rows": 11268,
+   "prevalence": 0.23029818956336529,
    "label_sources": {
-    "claude:claude-haiku-5-5": 12022,
-    "human:sheet": 162
+    "claude:claude-haiku-5-5": 11194,
+    "human:sheet": 74
+   },
+   "class_weight": null,
+   "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
+   "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
+   "oof_raw": {
+    "n": 10432,
+    "prevalence": 0.2289110429447853,
+    "roc_auc": 0.6933225873691348,
+    "pr_auc": 0.36474079330793485,
+    "brier": 0.16423912290984652,
+    "log_loss": 0.4985673465305717
+   },
+   "oof_calibrated": {
+    "n": 10432,
+    "prevalence": 0.2289110429447853,
+    "roc_auc": 0.6933225873691348,
+    "pr_auc": 0.36474079330793485,
+    "brier": 0.1626303277108662,
+    "log_loss": 0.49314650787108466
    },
    "features": [
     "L_0",
@@ -45,117 +65,37 @@
     "smoke_0",
     "smoke_near",
     "smoke_far"
-   ],
-   "test": {
-    "coin_flip": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.5093500225564747,
-     "balanced_acc": 0.5034281989318418
-    },
-    "rule_score": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6136274920196305,
-     "balanced_acc": 0.5795340440120906
-    },
-    "random_forest": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.712413294537909,
-     "balanced_acc": 0.6217313442546049
-    },
-    "grad_boost": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.7141182986511485,
-     "balanced_acc": 0.6074144031008947
-    },
-    "ensemble": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.7171127027621623,
-     "balanced_acc": 0.6164566817242905
-    }
-   },
-   "new_place": {
-    "mean_auc": 0.7216923076923079,
-    "per_camera": {
-     "alpine_top": 0.847,
-     "blue_village": 0.734,
-     "montreal_tower": 0.818,
-     "ottawa_f14w": 0.665,
-     "rigaud_base": 0.772,
-     "rigaud_summit": 0.793,
-     "spectacle_reef_w": 0.761,
-     "st_bruno": 0.757,
-     "stannard_nnw": 0.75,
-     "toledo_channel": 0.464,
-     "toledo_nw": 0.6,
-     "tremblant_sud": 0.675,
-     "white_shoal_wsw": 0.746
-    }
-   },
-   "top_features": [
-    [
-     "L_near",
-     0.1041
-    ],
-    [
-     "PWAT_0",
-     0.0502
-    ],
-    [
-     "low_horizon_mean",
-     0.0499
-    ],
-    [
-     "doy_cos",
-     0.0496
-    ],
-    [
-     "doy_sin",
-     0.0488
-    ],
-    [
-     "M_mid",
-     0.0474
-    ],
-    [
-     "RH2_0",
-     0.0446
-    ],
-    [
-     "H_far",
-     0.0407
-    ],
-    [
-     "T_far",
-     0.0376
-    ],
-    [
-     "M_far",
-     0.0353
-    ],
-    [
-     "T_near",
-     0.0347
-    ],
-    [
-     "rule_score",
-     0.0322
-    ]
    ]
   },
   {
    "lead_days": 1,
-   "rows": 12184,
-   "train_rows": 8663,
-   "test_rows": 3521,
-   "test_from": "2025-11-07",
+   "model_version": "20261223-0414-L1",
+   "feature_version": "gfs025-ray-v2-local-sunset",
+   "trained": "2026-12-23T04:14:47",
+   "rows": 11268,
+   "prevalence": 0.23029818956336529,
    "label_sources": {
-    "claude:claude-haiku-5-5": 12022,
-    "human:sheet": 162
+    "claude:claude-haiku-5-5": 11194,
+    "human:sheet": 74
+   },
+   "class_weight": null,
+   "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
+   "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
+   "oof_raw": {
+    "n": 10432,
+    "prevalence": 0.2289110429447853,
+    "roc_auc": 0.6767783732603011,
+    "pr_auc": 0.3412197466869463,
+    "brier": 0.16664559085680372,
+    "log_loss": 0.5038909055403246
+   },
+   "oof_calibrated": {
+    "n": 10432,
+    "prevalence": 0.2289110429447853,
+    "roc_auc": 0.6767783732603011,
+    "pr_auc": 0.3412197466869463,
+    "brier": 0.16485975029312794,
+    "log_loss": 0.49888437086130205
    },
    "features": [
     "L_0",
@@ -191,117 +131,37 @@
     "smoke_0",
     "smoke_near",
     "smoke_far"
-   ],
-   "test": {
-    "coin_flip": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.5093500225564747,
-     "balanced_acc": 0.5034281989318418
-    },
-    "rule_score": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6054335422910357,
-     "balanced_acc": 0.57350585826316
-    },
-    "random_forest": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6975668968539924,
-     "balanced_acc": 0.6044003102264294
-    },
-    "grad_boost": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6983157118900442,
-     "balanced_acc": 0.5914005901492836
-    },
-    "ensemble": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.7015872567474676,
-     "balanced_acc": 0.6028932637891967
-    }
-   },
-   "new_place": {
-    "mean_auc": 0.698923076923077,
-    "per_camera": {
-     "alpine_top": 0.821,
-     "blue_village": 0.744,
-     "montreal_tower": 0.78,
-     "ottawa_f14w": 0.624,
-     "rigaud_base": 0.756,
-     "rigaud_summit": 0.779,
-     "spectacle_reef_w": 0.709,
-     "st_bruno": 0.734,
-     "stannard_nnw": 0.726,
-     "toledo_channel": 0.461,
-     "toledo_nw": 0.58,
-     "tremblant_sud": 0.65,
-     "white_shoal_wsw": 0.722
-    }
-   },
-   "top_features": [
-    [
-     "L_near",
-     0.0845
-    ],
-    [
-     "doy_cos",
-     0.0541
-    ],
-    [
-     "PWAT_0",
-     0.0506
-    ],
-    [
-     "doy_sin",
-     0.0486
-    ],
-    [
-     "RH2_0",
-     0.0485
-    ],
-    [
-     "low_horizon_mean",
-     0.0475
-    ],
-    [
-     "H_far",
-     0.0436
-    ],
-    [
-     "T_mid",
-     0.0432
-    ],
-    [
-     "T_far",
-     0.0424
-    ],
-    [
-     "M_mid",
-     0.039
-    ],
-    [
-     "low_overhead",
-     0.0361
-    ],
-    [
-     "L_mid",
-     0.0349
-    ]
    ]
   },
   {
    "lead_days": 2,
-   "rows": 12182,
-   "train_rows": 8661,
-   "test_rows": 3521,
-   "test_from": "2025-11-07",
+   "model_version": "20261223-0414-L2",
+   "feature_version": "gfs025-ray-v2-local-sunset",
+   "trained": "2026-12-23T04:14:56",
+   "rows": 11266,
+   "prevalence": 0.2303390733179478,
    "label_sources": {
-    "claude:claude-haiku-5-5": 12020,
-    "human:sheet": 162
+    "claude:claude-haiku-5-5": 11192,
+    "human:sheet": 74
+   },
+   "class_weight": null,
+   "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
+   "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
+   "oof_raw": {
+    "n": 10429,
+    "prevalence": 0.22897689136062901,
+    "roc_auc": 0.6547960494342542,
+    "pr_auc": 0.3282718637100793,
+    "brier": 0.16924810318033603,
+    "log_loss": 0.5137778966599694
+   },
+   "oof_calibrated": {
+    "n": 10429,
+    "prevalence": 0.22897689136062901,
+    "roc_auc": 0.6547960494342542,
+    "pr_auc": 0.3282718637100793,
+    "brier": 0.16739428766726658,
+    "log_loss": 0.5081406869883168
    },
    "features": [
     "L_0",
@@ -337,106 +197,6 @@
     "smoke_0",
     "smoke_near",
     "smoke_far"
-   ],
-   "test": {
-    "coin_flip": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.5093500225564747,
-     "balanced_acc": 0.5034281989318418
-    },
-    "rule_score": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.5881664967440777,
-     "balanced_acc": 0.5539142545791356
-    },
-    "random_forest": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6855802920614049,
-     "balanced_acc": 0.5938509851658008
-    },
-    "grad_boost": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6792899461469518,
-     "balanced_acc": 0.5863157529796376
-    },
-    "ensemble": {
-     "n": 3521,
-     "pos_rate": 0.2519170690144845,
-     "auc": 0.6860100207245636,
-     "balanced_acc": 0.5893298458541029
-    }
-   },
-   "new_place": {
-    "mean_auc": 0.6850769230769231,
-    "per_camera": {
-     "alpine_top": 0.763,
-     "blue_village": 0.722,
-     "montreal_tower": 0.743,
-     "ottawa_f14w": 0.631,
-     "rigaud_base": 0.759,
-     "rigaud_summit": 0.768,
-     "spectacle_reef_w": 0.719,
-     "st_bruno": 0.715,
-     "stannard_nnw": 0.722,
-     "toledo_channel": 0.434,
-     "toledo_nw": 0.567,
-     "tremblant_sud": 0.664,
-     "white_shoal_wsw": 0.699
-    }
-   },
-   "top_features": [
-    [
-     "doy_cos",
-     0.0689
-    ],
-    [
-     "PWAT_0",
-     0.0545
-    ],
-    [
-     "low_horizon_mean",
-     0.0526
-    ],
-    [
-     "RH2_0",
-     0.052
-    ],
-    [
-     "doy_sin",
-     0.0505
-    ],
-    [
-     "L_mid",
-     0.0485
-    ],
-    [
-     "T_far",
-     0.0424
-    ],
-    [
-     "L_near",
-     0.0416
-    ],
-    [
-     "M_far",
-     0.0387
-    ],
-    [
-     "H_far",
-     0.0387
-    ],
-    [
-     "low_horizon_max",
-     0.0356
-    ],
-    [
-     "L_far",
-     0.0351
-    ]
    ]
   }
  ]

@@ -30,6 +30,8 @@ LAYERS = ["LCDC", "MCDC", "HCDC", "TCDC"]
 _grid_cache: dict = {}
 
 
+# bump when feature definitions or the weather timing change; saved with every model and forecast
+FEATURE_VERSION = "gfs025-ray-v1-regional-time"
 TREND_HOURS = -3
 TREND_KEYS = ["L_near", "L_mid", "M_mid", "H_mid", "T_near", "low_horizon_mean", "low_overhead", "canvas_100"]
 

@@ -62,7 +62,9 @@ Stage 2 - weather pipeline
 - [ ] if adopted: backtest + retrain/calibrate; keep GFS for distant ray samples
 - [x] sector sampling (several rays + spatial spread): no skill gain, but spread marks uncertain evenings -> confidence
 - [x] lake-effect / shoreline hypothesis: no winter penalty at the shore; open-water views under-forecast
-      Mar-Oct (view effect) - see reports/evaluation.md. next: open-water-toward-sunset feature
+      Mar-Oct (view effect) - see reports/evaluation.md.
+- [x] open water toward the sunset (Natural Earth lakes) as a feature: site+future 0.668 -> 0.690;
+      confounded with lighthouse cameras (documented)
 
 Stage 3 - ground truth + live verification
 - [x] version label sources, rubric, camera config, frame coverage; coverage check per evening

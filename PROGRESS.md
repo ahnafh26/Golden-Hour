@@ -15,14 +15,14 @@
 - analogs are built by hand: `python -m golden_hour.analogs` - re-run after the haiku labels are collected
 - live collector every 3 min around sunset, daily job at 10:47
 
-## results (honest evaluation, 2026-12-23 - reports/evaluation.md)
+## results (honest evaluation, v3 features, 2026-12-23 - reports/evaluation.md)
 - held-out, grouped, 7-day gap; 95% intervals from (site, week) block bootstrap; lead 0 unless noted
-- ROC-AUC: future dates 0.700 [0.687, 0.713]; unseen sites 0.709; unseen site + future 0.668 [0.642, 0.692]
-- by lead (rolling): 0.700 / 0.685 / 0.664; cloud rule ~0.60; prevalence baseline Brier 0.178
-- calibrated (platt, out of fold) Brier 0.163 = ~8% skill over always forecasting the typical rate
-- reserved human exam (83 evenings, one rater): AUC 0.76 - sanity check only
-- weakest: summer 0.62 (winter 0.75), toledo 0.65 (toledo_channel faces SW, misses summer sunsets)
-- the old "0.72" grouped by camera, letting same-site cameras leak; superseded
+- ROC-AUC: future dates 0.735 [0.722, 0.749]; unseen sites 0.727; unseen site + future 0.693 [0.665, 0.717]
+- by lead (rolling): 0.735 / 0.713 / 0.696; cloud rule ~0.60
+- calibrated (platt, out of fold) Brier 0.157 = ~12% skill over always forecasting the typical rate
+- reserved human exam (83 evenings, one rater): AUC 0.83 - sanity check only
+- v3 = v2 (local sunset timing) + open water toward the sunset (confounded with lighthouse cameras)
+- weakest: summer, toledo (toledo_channel faces SW, misses summer sunsets)
 
 ## findings
 - heavy wildfire smoke near the sun ray halves the chance of a good sunset (13% vs 26% with none, n=235)

@@ -52,19 +52,23 @@ First look carefully, then decide. Fill the scene fields from what you see in th
 best_frame = 0-based index), then give the verdict in `tier`.
 
 tier - the person this is for rates like this:
-- good: "I'd stop and take a photo." The sky has clear warm colour (orange, pink, red, gold, or soft
-  pink/lavender) that is strong or covers a good part of the sky; OR the sun itself is the show - a golden
-  sun lighting up the water or breaking through clouds with rays. Pretty or dramatic counts; it does not
-  have to be fiery. A bright glow behind a skyline with real colour in it counts.
-- okay: "Nice, nothing special." Some colour but limited - a thin pink/orange line along the horizon, a
-  faint pastel tint, or a bright blue-hour sky without real warm colour.
+- good: "I'd stop and take a photo." This person is generous - any of these is good, even if the rest of
+  the sky stays pale or the colour only lasts one frame:
+  * a strong orange / red / gold glow low over the horizon or the lake (it does not need to fill the sky)
+  * soft pink, peach or lavender colour on clouds
+  * the sun itself as the show: a golden sun glittering on the water, or breaking through clouds with rays
+  * a bright warm glow behind a skyline or treeline that a photographer would point a camera at
+  Ask: would someone who loves sunsets stop and take a photo at the best frame? If yes, it is good.
+- okay: "Nice, nothing special." Colour is there but weak - a faint, thin, washed-out tint at the horizon
+  that you would glance at and move on, or a bright blue-hour sky without real warm colour.
 - bad: "Wouldn't look twice." Grey, overcast or flat; a dark blue dusk with no warm colour; or only a
   small dim strip of colour under heavy dark cloud with most of the scene dark.
 - cant: you cannot judge the sky toward the sunset at all - too dark in every frame, fog/rain/dirt covering
   the lens, the camera facing away, or only artificial lights (ski-slope lights, snow guns, street lamps)
   making the picture look colourful. Set usable=false and pick unusable_reason.
 
-Be strict about good: about one evening in five is good. Partly blocked views are fine - rate the sky you
+When torn between okay and good, choose good if the warm colour or sun is the first thing you notice
+in the best frame. Partly blocked views are fine - rate the sky you
 can see. Ignore the foreground, lights on the ground and text overlays. Keep rationale to one short
 sentence naming what decided it."""
 
@@ -80,5 +84,14 @@ def clamp_label(d: dict) -> dict:
 
 
 def label_score(d: dict) -> float | None:
-    """The 0-1 score stored in the labels table (None when the evening can't be judged)."""
-    return TIER_SCORE.get(d["tier"]) if d.get("usable", True) else None
+    """The 0-1 score stored in the labels table (None when the evening can't be judged).
+
+    The verdict alone is coarse - the model was conservative about saying "good" - so the colour strength
+    and extent (0-4 each) break ties inside a tier: score = 0.3 * (tier + (intensity + extent) / 4) with
+    good=2, okay=1, bad=0, capped at 1. Training calls score >= 0.6 good, i.e. a "good" verdict, or "okay"
+    with strong widespread colour. Picked on the practice ratings (catch 93%, hit 52%, AUC 0.90).
+    """
+    if not d.get("usable", True) or d.get("tier") == "cant":
+        return None
+    base = {"good": 2, "okay": 1, "bad": 0}.get(d["tier"], 0)
+    return round(min(1.0, 0.3 * (base + (d.get("intensity", 0) + d.get("extent", 0)) / 4)), 3)

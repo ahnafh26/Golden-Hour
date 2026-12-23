@@ -193,5 +193,5 @@ cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
   a GFS-only fallback model (trained the same way) and says so in the forecast metadata.
 - numbers at the top of this file are for v4 features (v2/v3 runs are in git history).
 - **calibration check** (lead 0 rolling, platt): from ~0.25 up, observed matches forecast within ~1 point; below
-  that the forecast runs 3-4 points high (e.g. 0.17 forecast, 0.14 observed). So low numbers are slightly
-  pessimistic-in-reverse: a "17%" evening has been good about 14% of the time.
+  that the forecast runs 3-4 points high (e.g. 0.17 forecast, 0.14 observed), so low numbers are slightly
+  optimistic: a "17%" evening has been good about 14% of the time.

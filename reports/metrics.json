@@ -1,37 +1,38 @@
 {
- "generated": "2026-12-23T10:17:15",
+ "generated": "2026-12-23T12:02:06",
  "results": [
   {
    "lead_days": 0,
-   "model_version": "20261223-1016-L0",
+   "model_version": "20261223-1158-L0",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T10:16:40",
-   "rows": 11268,
-   "prevalence": 0.23029818956336529,
+   "trained": "2026-12-23T11:58:54",
+   "rows": 11282,
+   "prevalence": 0.23036695621343733,
    "label_sources": {
     "claude:claude-haiku-5-5": 11194,
-    "human:sheet": 74
+    "human:sheet": 74,
+    "auto:color-v1": 14
    },
    "class_weight": null,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
    "oof_raw": {
-    "n": 10432,
-    "prevalence": 0.2289110429447853,
-    "roc_auc": 0.7424740247732946,
-    "pr_auc": 0.4456511389101321,
-    "brier": 0.15472954519703,
-    "log_loss": 0.4738139051790399
+    "n": 10446,
+    "prevalence": 0.22898717212330078,
+    "roc_auc": 0.7423238146690442,
+    "pr_auc": 0.443113642017122,
+    "brier": 0.15497162621915236,
+    "log_loss": 0.4738707456433032
    },
    "oof_calibrated": {
-    "n": 10432,
-    "prevalence": 0.2289110429447853,
-    "roc_auc": 0.7424740247732946,
-    "pr_auc": 0.4456511389101321,
-    "brier": 0.1534817414327842,
-    "log_loss": 0.4688998541876171
+    "n": 10446,
+    "prevalence": 0.22898717212330078,
+    "roc_auc": 0.7423238146690442,
+    "pr_auc": 0.443113642017122,
+    "brier": 0.1536859336156995,
+    "log_loss": 0.4690018257377169
    },
    "features": [
     "L_0",
@@ -82,35 +83,36 @@
   },
   {
    "lead_days": 1,
-   "model_version": "20261223-1016-L1",
+   "model_version": "20261223-1200-L1",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T10:16:57",
-   "rows": 11268,
-   "prevalence": 0.23029818956336529,
+   "trained": "2026-12-23T12:00:29",
+   "rows": 11282,
+   "prevalence": 0.23036695621343733,
    "label_sources": {
     "claude:claude-haiku-5-5": 11194,
-    "human:sheet": 74
+    "human:sheet": 74,
+    "auto:color-v1": 14
    },
    "class_weight": null,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
    "oof_raw": {
-    "n": 10432,
-    "prevalence": 0.2289110429447853,
-    "roc_auc": 0.7206659697043147,
-    "pr_auc": 0.42412163327108976,
-    "brier": 0.1583396675400763,
-    "log_loss": 0.4834450881293696
+    "n": 10446,
+    "prevalence": 0.22898717212330078,
+    "roc_auc": 0.720470488500282,
+    "pr_auc": 0.4235194027865714,
+    "brier": 0.15848588704857852,
+    "log_loss": 0.4837656342109683
    },
    "oof_calibrated": {
-    "n": 10432,
-    "prevalence": 0.2289110429447853,
-    "roc_auc": 0.7206659697043147,
-    "pr_auc": 0.42412163327108976,
-    "brier": 0.15722012210465494,
-    "log_loss": 0.4792472049709694
+    "n": 10446,
+    "prevalence": 0.22898717212330078,
+    "roc_auc": 0.720470488500282,
+    "pr_auc": 0.4235194027865714,
+    "brier": 0.15731299943202523,
+    "log_loss": 0.4793728418374353
    },
    "features": [
     "L_0",
@@ -161,35 +163,36 @@
   },
   {
    "lead_days": 2,
-   "model_version": "20261223-1017-L2",
+   "model_version": "20261223-1201-L2",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T10:17:13",
-   "rows": 11266,
-   "prevalence": 0.2303390733179478,
+   "trained": "2026-12-23T12:01:54",
+   "rows": 11280,
+   "prevalence": 0.23040780141843972,
    "label_sources": {
     "claude:claude-haiku-5-5": 11192,
-    "human:sheet": 74
+    "human:sheet": 74,
+    "auto:color-v1": 14
    },
    "class_weight": null,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
    "oof_raw": {
-    "n": 10429,
-    "prevalence": 0.22897689136062901,
-    "roc_auc": 0.687527926912263,
-    "pr_auc": 0.3850240334500694,
-    "brier": 0.16366246778217464,
-    "log_loss": 0.5010945143697078
+    "n": 10443,
+    "prevalence": 0.22905295413195442,
+    "roc_auc": 0.6880939352347846,
+    "pr_auc": 0.38562889059692307,
+    "brier": 0.1636153395465362,
+    "log_loss": 0.5009020233218745
    },
    "oof_calibrated": {
-    "n": 10429,
-    "prevalence": 0.22897689136062901,
-    "roc_auc": 0.687527926912263,
-    "pr_auc": 0.3850240334500694,
-    "brier": 0.1625592642872142,
-    "log_loss": 0.4965046550021907
+    "n": 10443,
+    "prevalence": 0.22905295413195442,
+    "roc_auc": 0.6880939352347846,
+    "pr_auc": 0.38562889059692307,
+    "brier": 0.16251512450270603,
+    "log_loss": 0.496333113889083
    },
    "features": [
     "L_0",

@@ -279,3 +279,10 @@ def test_open_water_toward_sunset():
     from golden_hour.weather.water import water_fraction
     assert water_fraction(43.743, -81.72, date(2026, 6, 21)) > 0.9      # goderich looks west over lake huron
     assert water_fraction(45.42, -75.70, date(2026, 6, 21)) == 0.0      # ottawa: no big lake to the west
+
+
+def test_run_step_retries_interrupted_child(monkeypatch):
+    from golden_hour import publish as P
+    codes = iter([P.INTERRUPTED, 0])
+    monkeypatch.setattr(P.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": next(codes)})())
+    assert P.run_step("py", ["-m", "x"]).returncode == 0

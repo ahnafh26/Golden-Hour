@@ -13,7 +13,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from golden_hour.config import DATA_DIR  # noqa: E402
 from golden_hour.keepawake import keep_awake  # noqa: E402
-from golden_hour.publish import publish  # noqa: E402
+from golden_hour.publish import publish, run_step  # noqa: E402
 
 PY = sys.executable.replace("pythonw.exe", "python.exe")
 since = (date.today() - timedelta(days=10)).isoformat()
@@ -43,7 +43,7 @@ logging.basicConfig(filename=DATA_DIR / "daily.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 with keep_awake():
     for step in STEPS:
-        r = subprocess.run([PY, *step], cwd=REPO, capture_output=True, text=True)
+        r = run_step(PY, step)
         level = logging.INFO if r.returncode == 0 else logging.ERROR
         logging.log(level, "%s -> exit %d %s", " ".join(step), r.returncode,
                     (r.stderr or "")[-500:].replace("\n", " | "))

@@ -13,14 +13,14 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from golden_hour.config import DATA_DIR  # noqa: E402
 from golden_hour.keepawake import keep_awake  # noqa: E402
-from golden_hour.publish import publish  # noqa: E402
+from golden_hour.publish import publish, run_step  # noqa: E402
 
 PY = sys.executable.replace("pythonw.exe", "python.exe")
 logging.basicConfig(filename=DATA_DIR / "refresh.log", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 with keep_awake():
     ok = True
     for step in (["-m", "golden_hour.predict"], ["-m", "golden_hour.site"]):
-        r = subprocess.run([PY, *step], cwd=REPO, capture_output=True, text=True)
+        r = run_step(PY, step)
         logging.log(logging.INFO if r.returncode == 0 else logging.ERROR, "%s -> exit %d %s", " ".join(step),
                     r.returncode, (r.stderr or "")[-400:].replace("\n", " | "))
         if r.returncode != 0:

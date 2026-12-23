@@ -1,5 +1,6 @@
 {
- "generated": "2026-12-22T14:53",
+ "generated": "2026-12-23T03:28",
  "by_lead": {},
- "recent": []
+ "recent": [],
+ "rule": "earliest forecast per camera-evening and lead bucket; evenings on/before the model's training day excluded"
 }

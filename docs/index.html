@@ -438,6 +438,7 @@ function lookup(n, la, lo) {
   const ni = Math.round((la - g.lat0) / g.step), nj = Math.round((lo - g.lon0) / g.step), i = ni * g.nlon + nj;
   if (g.p[i] < 0) return null;
   return { p: g.p[i] / 100, hm: g.high_mid[i], ls: g.low_sun[i], lo: g.low_over[i], sm: g.smoke[i], ni, nj,
+           water: g.water ? g.water[i] : -1,
            cell: { lat: g.lat0 + ni * g.step, lon: g.lon0 + nj * g.step, km: DATA.resolution_km || 25 } };
 }
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
@@ -659,6 +660,7 @@ function render() {
   $("bar").innerHTML = "[" + bar.map((c, i) => (i === tick ? "|" : c === "█" ? `<b>${c}</b>` : c)).join("") + "]";
   $("meta").innerHTML = `${esc(staleText())} weather: ${esc(DATA.source || "noaa gfs")}, run ${esc(DATA.gfs_run.toLowerCase())}. `
     + `<b>effective resolution ~${f.cell.km} km</b>: this is the forecast for the weather cell around ${place.kind === "town" || !place.kind ? "the town centre" : "this point"}, not your exact spot. `
+    + (f.water >= 0 ? `view toward the sunset from the cell centre: <b>${f.water}% open water</b> in the first 50 km (from public lake maps; open-water views tend to see more colour). ` : "")
     + `<b>horizon visibility unknown</b>: trees, buildings and hills between you and the sunset aren't modelled.`;
   $("why").innerHTML = R.map(([k, v, frac, st2, t]) => `<span class="k">${k}</span><span class="v"><span class="${st2}">${blocks(frac, 10)}</span> ${v.padStart(4)}</span><span class="t">${t}</span>`).join("");
   renderSpots(n, f);

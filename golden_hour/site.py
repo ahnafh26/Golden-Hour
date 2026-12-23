@@ -13,7 +13,7 @@ from .config import DATA_DIR, REPO_DIR
 
 FORECAST_DIR = DATA_DIR / "forecast"
 DOCS = REPO_DIR / "docs"
-TYPICAL = 0.28  # share of evenings the labels call good - the baseline the page compares against
+TYPICAL = 0.25  # share of evenings the labels call good (haiku labels) - the baseline the page compares against
 
 
 def latest_forecast() -> dict:

@@ -27,6 +27,8 @@ STEPS = [
     ["-m", "golden_hour.sky", "score"],
     ["-m", "golden_hour.label.auto"],
     ["-m", "golden_hour.label.claude", "collect"],
+    # new evenings get a haiku label too: only unlabelled ones are sent, collected by tomorrow's run (~1 cent)
+    ["-m", "golden_hour.label.claude", "submit", "--n", "300"],
     ["-m", "golden_hour.weather.features"],
     ["-m", "golden_hour.model.train"],
     ["-m", "golden_hour.verify"],

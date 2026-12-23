@@ -28,14 +28,23 @@ def export(fc: dict) -> dict:
     for n in fc["nights"]:
         spots = [dict(name=s["name"], lat=s["lat"], lon=s["lon"], p=s["p_good"], sunset=s["sunset_local"])
                  for s in n["spots"] if s["p_good"] is not None]
-        nights.append(dict(date=n["date"], spots=spots, grid=n.get("grid")))
+        grid = dict(n["grid"]) if n.get("grid") else None
+        if grid:
+            grid.pop("rays", None)   # the side-view profiles go in rays.json, loaded only after a search
+        nights.append(dict(date=n["date"], spots=spots, grid=grid))
     return dict(generated=fc["generated"], gfs_run=fc["gfs_run"], typical=TYPICAL, nights=nights)
+
+
+def export_rays(fc: dict) -> dict:
+    return {n["date"]: n["grid"]["rays"] for n in fc["nights"] if n.get("grid", {}).get("rays")}
 
 
 def main():
     DOCS.mkdir(exist_ok=True)
+    fc = latest_forecast()
     out = DOCS / "data.json"
-    out.write_text(json.dumps(export(latest_forecast()), separators=(",", ":")), encoding="utf-8")
+    out.write_text(json.dumps(export(fc), separators=(",", ":")), encoding="utf-8")
+    (DOCS / "rays.json").write_text(json.dumps(export_rays(fc), separators=(",", ":")), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("")
     print(out, f"{out.stat().st_size / 1024:.0f} KB")
 

@@ -23,7 +23,9 @@ from .cameras import load_cameras
 from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
-from .weather.features import DISTANCES, TREND_HOURS, ray_features, ray_profile, smoke_features, trend_features
+from .weather import smoke
+from .weather.features import (DISTANCES, FEATURE_VERSION, local_ray_features, ray_profile, smoke_features,
+                               time_weights)
 
 log = logging.getLogger("predict")
 LOCAL = ZoneInfo("America/Toronto")
@@ -50,27 +52,76 @@ SPOTS = [  # (name, lat, lon) - places with an open view to the west/southwest/n
 GRID = dict(lat0=41.5, lon0=-91.0, step=0.25, nlat=37, nlon=69)
 
 
-def grid_forecast(grid, bundle, d: date, lead_days: int) -> dict:
-    """Chance of a good sunset + the main reasons, for every grid point. Values are ints to keep the json small."""
+OOD_MAX = 0.05            # refuse a point if more than this share of its ray falls outside the weather crop
+TRAIN_LEAD_HOURS = {0: 10, 1: 34, 2: 58}   # forecast hours the per-lead models were trained on (12Z runs)
+
+
+def _load(path) -> dict:
+    z = np.load(path)
+    return {k: z[k].astype(np.float32) for k in z.files}
+
+
+def fetch_grids(run_date: date, run_hour: int, sunsets: list[datetime]) -> dict:
+    """Every hourly valid time needed to bracket these sunsets, from one (already published) run."""
+    lo = min(sunsets).replace(minute=0, second=0, microsecond=0)
+    hi = max(sunsets).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    grids, t = {}, lo
+    while t <= hi:
+        fh = gfs.fhour_for(run_date, run_hour, t)
+        if 0 <= fh <= 120:
+            path = gfs.fetch(run_date, run_hour, fh)
+            if path is not None:
+                grids[t] = _load(path)
+            else:
+                log.warning("missing GFS %s %02dZ f%03d", run_date, run_hour, fh)
+        t += timedelta(hours=1)
+    return grids
+
+
+def local_profile(grids: dict, lat: float, lon: float, d: date) -> dict | None:
+    weights, _ = time_weights(sunset_utc(lat, lon, d), list(grids))
+    if not weights:
+        return None
+    parts = [ray_profile(grids[t], lat, lon, d) for t, _ in weights]
+    return {k: sum(pp[k] * w for pp, (_, w) in zip(parts, weights)) for k in parts[0]}
+
+
+def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, dict]:
+    """Chance + main reasons for every grid point at that point's own sunset. -1 marks a point we can't
+    forecast (no bracketing forecast hour, or its sunward ray leaves the weather crop)."""
     g = GRID
     lats = g["lat0"] + g["step"] * np.arange(g["nlat"])
     lons = g["lon0"] + g["step"] * np.arange(g["nlon"])
     rows, prof = [], {"L": [], "M": [], "H": []}
+    stats = {"time_interp": 0, "time_nearest": 0, "no_forecast_hour": 0, "out_of_domain": 0}
+    zeros = np.zeros(len(DISTANCES))
     for lat in lats:
         for lon in lons:
-            f = ray_features(grid, float(lat), float(lon), d)
-            f.update(smoke_features(float(lat), float(lon), d, lead_days))
+            f = local_ray_features(grids, float(lat), float(lon), d)
+            if f is None:
+                stats["no_forecast_hour"] += 1
+            elif f["ood_frac"] > OOD_MAX:
+                stats["out_of_domain"] += 1
+                f = None
+            else:
+                stats["time_" + f["time_status"]] += 1
+                f.update(smoke_features(float(lat), float(lon), d, lead_days))
             rows.append(f)
-            for k, v in ray_profile(grid, float(lat), float(lon), d).items():
-                prof[k].append(v)
-    X = np.array([[f[c] for c in bundle["features"]] for f in rows], dtype=float)
-    p = bundle["model"].predict_proba(X)[:, 1]
-    col = lambda k: [int(round(f[k])) if np.isfinite(f[k]) else -1 for f in rows]  # noqa: E731
+            pr = local_profile(grids, float(lat), float(lon), d) if f is not None else None
+            for k in prof:
+                prof[k].append(pr[k] if pr is not None else zeros)
+    ok = [i for i, f in enumerate(rows) if f is not None]
+    p = np.full(len(rows), -1.0)
+    if ok:
+        X = np.array([[rows[i][c] for c in bundle["features"]] for i in ok], dtype=float)
+        p[ok] = bundle["model"].predict_proba(X)[:, 1]
+    col = lambda k: [int(round(f[k])) if f is not None and np.isfinite(f[k]) else -1 for f in rows]  # noqa: E731
     # cloud along the sun ray, point-major then distance, packed as base64 bytes (0-100) to keep it small
     pack = lambda a: base64.b64encode(np.clip(np.round(np.array(a)), 0, 100).astype(np.uint8).tobytes()).decode()  # noqa: E731
     rays = {"dist": [int(x) for x in DISTANCES], **{k: pack(v) for k, v in prof.items()}}
-    return dict(**g, p=[int(round(x * 100)) for x in p], high_mid=col("canvas_100"),
-                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"), rays=rays)
+    out = dict(**g, p=[int(round(x * 100)) if x >= 0 else -1 for x in p], high_mid=col("canvas_100"),
+               low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"), rays=rays)
+    return out, stats
 
 
 def latest_cycle(now: datetime) -> tuple[date, int] | None:
@@ -100,60 +151,76 @@ def load_model(lead: int):
 
 def forecast(days: int = 3) -> dict:
     now = datetime.now(UTC)
-    cyc = latest_cycle(now)
+    cyc = latest_cycle(now)   # newest run whose files are already published, so nothing from the future
     if cyc is None:
         raise RuntimeError("no GFS cycle found")
     run_date, run_hour = cyc
+    run_dt = datetime(run_date.year, run_date.month, run_date.day, run_hour, tzinfo=UTC)
     today = now.astimezone(LOCAL).date()
-    out = {"generated": now.isoformat(timespec="minutes"), "gfs_run": f"{run_date} {run_hour:02d}Z", "nights": []}
+    out = {"generated": now.isoformat(timespec="minutes"), "gfs_run": f"{run_date} {run_hour:02d}Z",
+           "issued": now.isoformat(timespec="minutes"), "run": run_dt.isoformat(timespec="minutes"),
+           "source": "NOAA GFS 0.25 deg (~25 km)", "feature_version": FEATURE_VERSION, "nights": []}
+    g = GRID
+    pts = [(g["lat0"] + g["step"] * i, g["lon0"] + g["step"] * j) for i in range(g["nlat"]) for j in range(g["nlon"])]
     for k in range(days):
         d = today + timedelta(days=k)
-        valid = gfs.target_valid_time(d)
-        if valid < now - timedelta(hours=1):
-            continue  # tonight's sunset already passed
-        fh = gfs.fhour_for(run_date, run_hour, valid)
-        if fh < 0 or fh > 120:
+        lead_days = max(0, (d - today).days)
+        everyone = pts + [(la, lo) for _, la, lo in SPOTS] + [(c.lat, c.lon) for c in load_cameras()]
+        sunsets = [sunset_utc(la, lo, d) for la, lo in everyone]
+        if max(sunsets) < now - timedelta(minutes=30):
+            continue  # every sunset tonight has passed
+        grids = fetch_grids(run_date, run_hour, sunsets)
+        if not grids:
+            log.warning("no GFS hours for %s from run %s %02dZ", d, run_date, run_hour)
             continue
-        p = gfs.fetch(run_date, run_hour, fh)
-        if p is None:
-            log.warning("could not fetch GFS %s %02dZ f%03d", run_date, run_hour, fh)
-            continue
-        z = np.load(p)
-        grid = {kk: z[kk].astype(np.float32) for kk in z.files}
-        p3 = gfs.fetch(run_date, run_hour, fh + TREND_HOURS) if fh + TREND_HOURS >= 0 else None
-        grid3 = None
-        if p3 is not None:
-            z3 = np.load(p3)
-            grid3 = {kk: z3[kk].astype(np.float32) for kk in z3.files}
+        fhs = sorted(gfs.fhour_for(run_date, run_hour, t) for t in grids)
+        mid_fh = (fhs[0] + fhs[-1]) / 2
+        lead = min(TRAIN_LEAD_HOURS, key=lambda L: abs(TRAIN_LEAD_HOURS[L] - mid_fh))
+        bundle = load_model(lead)
+        smoke_day = d - timedelta(days=1 + lead_days)
+        smoke_ok = smoke.density_at(smoke_day, [45.0], [-79.0]) is not None
 
         def feats(lat, lon):
-            f = ray_features(grid, lat, lon, d)
-            f.update(trend_features(f, ray_features(grid3, lat, lon, d) if grid3 is not None else None))
-            f.update(smoke_features(lat, lon, d, max(0, (d - today).days)))
+            f = local_ray_features(grids, lat, lon, d)
+            if f is None or f["ood_frac"] > OOD_MAX:
+                return None
+            f.update(smoke_features(lat, lon, d, lead_days))
             return f
-        lead = int(np.clip(round((fh - 10) / 24), 0, 2))
-        bundle = load_model(lead)
+
+        def prob(f):
+            if bundle is None or f is None:
+                return None
+            return float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1])
+
         spots = []
         for name, lat, lon in SPOTS:
             f = feats(lat, lon)
-            prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1]) \
-                if bundle else None
+            pr = prob(f)
             ss = sunset_utc(lat, lon, d).astimezone(LOCAL)
             spots.append(dict(name=name, lat=lat, lon=lon, sunset_local=ss.strftime("%H:%M"),
-                              p_good=None if prob is None else round(prob, 3), rule_score=round(f["rule_score"], 3),
-                              high_mid_cloud=round(f["canvas_100"]), low_cloud_horizon=round(f["low_horizon_mean"]),
-                              low_cloud_overhead=round(f["low_overhead"])))
-        spots.sort(key=lambda s: -(s["p_good"] if s["p_good"] is not None else s["rule_score"]))
+                              p_good=None if pr is None else round(pr, 3),
+                              rule_score=None if f is None else round(f["rule_score"], 3),
+                              high_mid_cloud=None if f is None else round(f["canvas_100"]),
+                              low_cloud_horizon=None if f is None else round(f["low_horizon_mean"]),
+                              low_cloud_overhead=None if f is None else round(f["low_overhead"])))
+        spots.sort(key=lambda s: -(s["p_good"] if s["p_good"] is not None else -1))
         cams = []  # the webcams themselves, so the forecast can be checked against what they saw
         for cam in load_cameras():
             if bundle is None or not (cam.live or cam.archive):
                 continue
             f = feats(cam.lat, cam.lon)
-            prob = float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1])
-            cams.append(dict(cam_id=cam.id, p_good=round(prob, 3), rule_score=round(f["rule_score"], 3)))
-        night = {"date": str(d), "forecast_hour": fh, "model_lead": lead, "spots": spots, "cams": cams}
+            pr = prob(f)
+            if pr is not None:
+                cams.append(dict(cam_id=cam.id, p_good=round(pr, 3), rule_score=round(f["rule_score"], 3),
+                                 lead_hours=round(gfs.fhour_for(run_date, run_hour, sunset_utc(cam.lat, cam.lon, d)), 1)))
+        night = {"date": str(d), "forecast_hour": round(mid_fh), "model_lead": lead,
+                 "lead_hours": [fhs[0], fhs[-1]], "train_lead_hours": TRAIN_LEAD_HOURS[lead],
+                 "valid_times": [t.isoformat(timespec="minutes") for t in sorted(grids)],
+                 "model_version": bundle.get("model_version") if bundle else None,
+                 "smoke": f"NOAA HMS analysis {smoke_day}" if smoke_ok else "missing (shown as unknown)",
+                 "spots": spots, "cams": cams}
         if bundle is not None:
-            night["grid"] = grid_forecast(grid, bundle, d, max(0, (d - today).days))
+            night["grid"], night["coverage"] = grid_forecast(grids, bundle, d, lead_days)
         out["nights"].append(night)
     return out
 

@@ -323,7 +323,7 @@ h3::before { content: "── "; }
         <div class="src">source: <a href="https://www.ospo.noaa.gov/products/land/hms.html" target="_blank" rel="noopener">noaa hazard mapping system</a></div></div></li>
       <li><span class="no">04</span><div><b>learning from the past</b><p>a model trained on ~13,000 past evenings filmed by webcams around the great lakes, each matched with the forecast for that evening and rated good or not. the ratings come from an ai labeller checked against hand ratings.</p></div></li>
       <li><span class="no">05</span><div><b>the number</b><p>the chance of a sky worth stopping to photograph. it is calibrated on evenings the model never saw, so 30% means roughly 3 in 10 such evenings were good. a typical evening is about <span id="typTxt"></span>, and the forecast rarely goes above ~45%, so treat 35–45% as a good night, not a sure thing.</p></div></li>
-      <li><span class="no">06</span><div><b>confidence is separate</b><p>"confidence" is how settled the forecast is: lower when the sunset is days away, when neighbouring areas disagree, or when smoke data is missing. a rule of thumb, not yet verified. a low chance can still be a confident forecast.</p></div></li>
+      <li><span class="no">06</span><div><b>confidence is separate</b><p>"confidence" is how settled the forecast is: lower when the sunset is days away, when neighbouring areas disagree, when cloud varies a lot across the sunset sky (on past evenings that cut accuracy noticeably), or when smoke data is missing. it is a rule of thumb built on those checks, not a calibrated number. a low chance can still be a confident forecast.</p></div></li>
     </ol>
     <p class="honest">honest bit: sunsets are hard to forecast. tested on webcam sites and dates it never trained on, the model ranks a good evening above a dull one about two times in three (roc-auc 0.67, 95% interval 0.65–0.70), and its probabilities beat simply guessing the typical rate by a modest ~8% (brier skill). it can't see trees or buildings between you and the horizon. <a href="https://github.com/ahnafh26/Golden-Hour/blob/main/reports/evaluation.md" target="_blank" rel="noopener">full evaluation</a></p>
     <p class="foot" id="upd"></p>
@@ -607,6 +607,10 @@ function confidence(n, f) {
   const spread = ps.length ? Math.max(...ps) - Math.min(...ps) : 0;
   if (spread >= 15) { score += 1; why.push(`neighbouring areas range ${Math.min(...ps)}–${Math.max(...ps)}%`); }
   else why.push("neighbouring areas agree");
+  // sky varies across the sunset sector: tested on held-out evenings, skill drops when it does
+  const sq = g.spread_q ? g.spread_q[f.ni * g.nlon + f.nj] : -1;
+  if (sq === 3) { score += 1; why.push("cloud varies a lot across the sunset sky"); }
+  else if (sq >= 0 && sq <= 1) why.push("cloud is similar across the sunset sky");
   if (f.sm < 0) { score += 1; why.push("smoke data missing"); }
   return [score === 0 ? "higher" : score <= 1 ? "moderate" : "lower", why.join(" · ")];
 }
@@ -644,7 +648,7 @@ function render() {
   $("pctSub").textContent = `a typical evening is ${Math.round(typ * 100)}%. calibrated on held-out evenings.`;
   const [lvl, cwhy] = confidence(n, f);
   $("conf").textContent = lvl;
-  $("confWhy").textContent = `${cwhy}. a rule of thumb, separate from the chance.`;
+  $("confWhy").textContent = `${cwhy}. separate from the chance itself.`;
   const dir = DIRS[Math.round(st.az / 22.5) % 16];
   $("sunsetT").textContent = hm(st.set);
   $("facing").textContent = `face ${dir} (${Math.round(st.az)}°)`;

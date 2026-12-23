@@ -102,3 +102,18 @@ cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
 - **local sunset timing** (v2 features): no measurable skill change (paired dROC-AUC +0.0003
   [-0.005, +0.006]); kept because it is correct and matches production.
 - **class_weight="balanced"**: same AUC, worse Brier (0.169 vs 0.163) and over-forecasting; removed.
+- **lake-effect / shoreline hypothesis** (lead 0 rolling, raw model; shoreline = spectacle_reef, white_shoal,
+  stannard, toledo):
+
+  | group | n | ROC-AUC | observed good | mean forecast |
+  |---|---|---|---|---|
+  | inland, Mar-Oct | 4067 | 0.677 | 0.211 | 0.246 |
+  | inland, Nov-Feb | 1842 | 0.756 | 0.148 | 0.145 |
+  | shoreline, Mar-Oct | 1936 | 0.630 | 0.359 | 0.274 |
+  | shoreline, Nov-Feb | 1088 | 0.747 | 0.214 | 0.184 |
+
+  No sign that the lake-effect season (Nov-Feb) is worse at the shore. The shoreline problem is Mar-Oct: lower
+  ranking skill and under-forecasting (0.27 vs 0.36 observed). Shoreline cameras look over open water, so
+  they see more good sunsets for reasons the weather features can't know - a view/horizon effect, not an
+  atmosphere effect. Candidate next step: an "open water toward the sunset" feature from a reliable lake
+  polygon dataset, evaluated by leave-site-out. Until then the page says horizon visibility is unknown.

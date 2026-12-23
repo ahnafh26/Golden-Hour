@@ -15,10 +15,14 @@
 - analogs are built by hand: `python -m golden_hour.analogs` - re-run after the haiku labels are collected
 - live collector every 3 min around sunset, daily job at 10:47
 
-## results (auto colour labels only)
-- time split (test from nov 2025): ~0.61 AUC, coin 0.51, cloud rule 0.50-0.52
-- new place (leave one camera out): ~0.64-0.65 - this is the number that matters for the forecast spots
-- dropped lat/sunset_az: they were basically a camera id and inflated the time split (0.70) without helping new places
+## results (haiku labels, since 2026-12-22)
+- labels: 12,022 haiku + 162 hand ratings; ~25% of evenings good; 8% "can't tell" dropped
+- time split (test from nov 2025): AUC 0.72 (lead 0), 0.70 (lead 1), 0.69 (lead 2); cloud rule 0.61, coin 0.51
+- new place (leave one camera out): 0.72
+- with the old auto colour labels it was 0.61 / 0.65 and the cloud rule was no better than chance - the
+  colour labels favoured clear skies with a yellow glow; with haiku labels high cloud + clear low horizon
+  comes out best (44% good), which matches the physics
+- dropped lat/sunset_az: they were basically a camera id and inflated the time split
 
 ## findings
 - heavy wildfire smoke near the sun ray halves the chance of a good sunset (13% vs 26% with none, n=235)

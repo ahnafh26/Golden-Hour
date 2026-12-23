@@ -103,8 +103,8 @@ def _interp(grid, name, lat, lon):
             + di * (1 - dj) * a[i0 + 1, j0] + di * dj * a[i0 + 1, j0 + 1])
 
 
-def ray_features(grid, lat: float, lon: float, local_date: date) -> dict:
-    az = sunset_azimuth(lat, local_date)
+def ray_features(grid, lat: float, lon: float, local_date: date, az_offset: float = 0.0) -> dict:
+    az = sunset_azimuth(lat, local_date) + az_offset
     pts = np.array([destination(lat, lon, az, d) for d in DISTANCES])
     s = {n: _interp(grid, n, pts[:, 0], pts[:, 1]) for n in LAYERS + ["RH2", "PWAT"]}
     glat, glon = grid["lat"], grid["lon"]

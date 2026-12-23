@@ -27,13 +27,11 @@ from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
-from sklearn.isotonic import IsotonicRegression
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
 
 from ..config import REPO_DIR
 from .data import feature_cols, load_dataset, reserved_exam
-from .ensemble import Ensemble
+from .ensemble import Calibrator, Ensemble
 
 log = logging.getLogger("evaluate")
 REPORT_JSON = REPO_DIR / "reports" / "evaluation.json"
@@ -45,17 +43,17 @@ EPS = 1e-4
 
 # ---------------------------------------------------------------- models
 
-def make_model(class_weight="balanced", seed=0):
+def make_model(class_weight=None, seed=0):
     from .train import make_gb, make_rf
     return Ensemble([make_rf(class_weight=class_weight, seed=seed), make_gb(seed=seed)])
 
 
-def fit_predict(train: pd.DataFrame, test: pd.DataFrame, cols, class_weight="balanced") -> np.ndarray:
+def fit_predict(train: pd.DataFrame, test: pd.DataFrame, cols, class_weight=None) -> np.ndarray:
     m = make_model(class_weight).fit(train[cols].values, train["good"].values)
     return m.predict_proba(test[cols].values)[:, 1]
 
 
-def inner_oof(train: pd.DataFrame, cols, class_weight="balanced", k=3) -> tuple[np.ndarray, np.ndarray]:
+def inner_oof(train: pd.DataFrame, cols, class_weight=None, k=3) -> tuple[np.ndarray, np.ndarray]:
     """Out-of-fold predictions inside a training window: chronological chunks, each predicted by a model
     trained only on the chunks before it (with the same gap). Used to fit calibration and pick thresholds."""
     dates = np.sort(train["local_date"].unique())
@@ -69,28 +67,6 @@ def inner_oof(train: pd.DataFrame, cols, class_weight="balanced", k=3) -> tuple[
             continue
         ps.append(fit_predict(tr, te, cols, class_weight)); ys.append(te["good"].values)
     return (np.concatenate(ps), np.concatenate(ys)) if ps else (np.array([]), np.array([]))
-
-
-class Calibrator:
-    def __init__(self, kind: str):
-        self.kind = kind
-
-    def fit(self, p, y):
-        if self.kind == "isotonic":
-            self.m = IsotonicRegression(out_of_bounds="clip", y_min=EPS, y_max=1 - EPS).fit(p, y)
-        else:
-            self.m = LogisticRegression(C=1e6).fit(_logit(p)[:, None], y)
-        return self
-
-    def predict(self, p):
-        if self.kind == "isotonic":
-            return self.m.predict(p)
-        return self.m.predict_proba(_logit(p)[:, None])[:, 1]
-
-
-def _logit(p):
-    p = np.clip(p, EPS, 1 - EPS)
-    return np.log(p / (1 - p))
 
 
 def best_threshold(p, y) -> float:
@@ -175,7 +151,7 @@ def quarters(df: pd.DataFrame, start: str = FIRST_TEST) -> list[tuple[str, str]]
     return out
 
 
-def rolling(df: pd.DataFrame, cols, class_weights=("balanced",), calibrate=True) -> pd.DataFrame:
+def rolling(df: pd.DataFrame, cols, class_weights=(None,), calibrate=True) -> pd.DataFrame:
     """Held-out predictions for every quarter from FIRST_TEST on (one row per test evening)."""
     rows = []
     for lo, hi in quarters(df):
@@ -208,7 +184,7 @@ def leave_site_out(df: pd.DataFrame, cols) -> pd.DataFrame:
             continue
         out = te[["cam_id", "site", "local_date", "season", "good", "rule_score"]].copy()
         out["prevalence"] = tr["good"].mean()
-        out["raw_bal"] = fit_predict(tr, te, cols)
+        out["raw_none"] = fit_predict(tr, te, cols)
         rows.append(out)
     return pd.concat(rows, ignore_index=True)
 
@@ -225,7 +201,7 @@ def site_future(df: pd.DataFrame, cols, n_quarters=4) -> pd.DataFrame:
                 continue
             out = te[["cam_id", "site", "local_date", "season", "good", "rule_score"]].copy()
             out["prevalence"] = tr["good"].mean()
-            out["raw_bal"] = fit_predict(tr, te, cols)
+            out["raw_none"] = fit_predict(tr, te, cols)
             rows.append(out)
     return pd.concat(rows, ignore_index=True)
 
@@ -290,16 +266,16 @@ def run(leads=(0, 1, 2), n_boot=300, full_lead0=True) -> dict:
         cols = feature_cols(df)
         log.info("lead %d: %d rows, %d sites, prevalence %.3f", lead, len(df), df["site"].nunique(), df["good"].mean())
         full = full_lead0 and lead == 0
-        roll = rolling(df, cols, class_weights=("balanced", None) if full else ("balanced",))
+        roll = rolling(df, cols, class_weights=("balanced", None) if full else (None,))
         pcols = [c for c in roll.columns if c.split("_")[0] in ("raw", "isotonic", "platt")]
         entry = {"rows": int(len(df)), "label_sources": df["labeler"].value_counts().to_dict(),
                  "rolling_origin": summarise(roll, pcols, n_boot),
-                 "by_season": breakdown(roll, "raw_bal", "season"), "by_site": breakdown(roll, "raw_bal", "site")}
+                 "by_season": breakdown(roll, "platt_none", "season"), "by_site": breakdown(roll, "platt_none", "site")}
         if full:
-            entry["leave_site_out"] = summarise(leave_site_out(df, cols), ["raw_bal"], n_boot)
-            entry["site_and_future"] = summarise(site_future(df, cols), ["raw_bal"], n_boot)
+            entry["leave_site_out"] = summarise(leave_site_out(df, cols), ["raw_none"], n_boot)
+            entry["site_and_future"] = summarise(site_future(df, cols), ["raw_none"], n_boot)
             vp, vy = inner_oof(df, cols)
-            entry["human_exam"] = human_exam(lead, cols, Calibrator("isotonic").fit(vp, vy) if len(vp) else None)
+            entry["human_exam"] = human_exam(lead, cols, Calibrator("platt").fit(vp, vy) if len(vp) else None)
         report["leads"][str(lead)] = entry
     return report
 

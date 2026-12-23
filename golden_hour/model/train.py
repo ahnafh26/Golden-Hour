@@ -39,14 +39,14 @@ GOOD_GRADE = 0.6
 AUTO_GOOD_PCT = 0.75
 
 
-def make_rf():
+def make_rf(class_weight="balanced", seed=0):
     return RandomForestClassifier(n_estimators=300, min_samples_leaf=5, max_features=0.5, n_jobs=-1,
-                                  random_state=0, class_weight="balanced")
+                                  random_state=seed, class_weight=class_weight)
 
 
-def make_gb():
+def make_gb(seed=0):
     return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
-                                          l2_regularization=1.0, random_state=0)
+                                          l2_regularization=1.0, random_state=seed)
 
 
 def load_labels() -> pd.DataFrame:

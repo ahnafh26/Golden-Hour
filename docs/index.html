@@ -437,6 +437,14 @@ function lookup(n, la, lo) {
   const g = n.grid; if (!g || !inGrid(g, la, lo)) return null;
   const ni = Math.round((la - g.lat0) / g.step), nj = Math.round((lo - g.lon0) / g.step), i = ni * g.nlon + nj;
   if (g.p[i] < 0) return null;
+  const fg = n.fine;   // ~5 km points over southern ontario when the hrrr near field was used
+  if (fg && inGrid(fg, la, lo)) {
+    const fr = Math.round((la - fg.lat0) / fg.step), fc = Math.round((lo - fg.lon0) / fg.step), fi = fr * fg.nlon + fc;
+    if (fg.p[fi] >= 0) {
+      return { p: fg.p[fi] / 100, hm: fg.high_mid[fi], ls: fg.low_sun[fi], lo: fg.low_over[fi], sm: fg.smoke[fi], ni, nj,
+               water: fg.water[fi], fine: true, cell: { lat: fg.lat0 + fr * fg.step, lon: fg.lon0 + fc * fg.step, km: 5 } };
+    }
+  }
   return { p: g.p[i] / 100, hm: g.high_mid[i], ls: g.low_sun[i], lo: g.low_over[i], sm: g.smoke[i], ni, nj,
            water: g.water ? g.water[i] : -1,
            cell: { lat: g.lat0 + ni * g.step, lon: g.lon0 + nj * g.step, km: DATA.resolution_km || 25 } };
@@ -659,13 +667,15 @@ function render() {
   const N = 30, tick = Math.round(typ * N), bar = blocks(f.p, N).split("");
   $("bar").innerHTML = "[" + bar.map((c, i) => (i === tick ? "|" : c === "█" ? `<b>${c}</b>` : c)).join("") + "]";
   $("meta").innerHTML = `${esc(staleText())} weather: ${esc(DATA.source || "noaa gfs")}, run ${esc(DATA.gfs_run.toLowerCase())}. `
-    + `<b>effective resolution ~${f.cell.km} km</b>: this is the forecast for the weather cell around ${place.kind === "town" || !place.kind ? "the town centre" : place.kind === "address" ? "this address" : "this point"}; the sunset time and direction are exact for the spot, the cloud forecast is not street-level. `
+    + (f.fine ? `<b>effective resolution ~5 km</b>: cloud within ~150 km comes from noaa hrrr (3 km grid), farther toward the sunset from gfs (25 km). `
+              : `<b>effective resolution ~${f.cell.km} km</b>: `)
+    + `this is the forecast for the weather point around ${place.kind === "town" || !place.kind ? "the town centre" : place.kind === "address" ? "this address" : "this point"}; the sunset time and direction are exact for the spot, the cloud forecast is not street-level. `
     + (f.water >= 0 ? `view toward the sunset from the cell centre: <b>${f.water}% open water</b> in the first 50 km (from public lake maps; open-water views tend to see more colour). ` : "")
     + `<b>horizon visibility unknown</b>: trees, buildings and hills between you and the sunset aren't modelled.`;
   $("why").innerHTML = R.map(([k, v, frac, st2, t]) => `<span class="k">${k}</span><span class="v"><span class="${st2}">${blocks(frac, 10)}</span> ${v.padStart(4)}</span><span class="t">${t}</span>`).join("");
   renderSpots(n, f);
   const body = `date: ${n.date}
-weather cell centre: ${f.cell.lat.toFixed(2)}, ${f.cell.lon.toFixed(2)} (~25 km cell, not an exact location)
+weather point: ${f.cell.lat.toFixed(2)}, ${f.cell.lon.toFixed(2)} (~${f.cell.km} km grid point, not an exact location)
 forecast: ${Math.round(f.p * 100)}% (version ${DATA.version || "?"})
 
 what did you see? (delete the rest)

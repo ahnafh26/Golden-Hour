@@ -1,61 +1,104 @@
 # evaluation
 
-generated 2026-12-23T03:13:56 - 100 draws over (site, ISO week) blocks; train/test gap 7 days.
+generated 2026-12-23T04:15:37 - 300 draws over (site, ISO week) blocks; train/test gap 7 days.
 All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap intervals.
 
-## lead 0 (12100 labelled evenings)
+## lead 0 (11268 labelled evenings)
 
-### rolling origin - n 9519, prevalence 0.246, sites 10
-
-| predictor | ROC-AUC | PR-AUC | Brier | log loss |
-|---|---|---|---|---|
-| prevalence (baseline) | 0.461 [0.443, 0.476] | 0.228 [0.214, 0.246] | 0.186 [0.180, 0.193] | 0.559 [0.546, 0.575] |
-| cloud rule (baseline) | 0.603 [0.592, 0.618] | 0.330 [0.312, 0.351] | 0.235 [0.225, 0.244] | 1.211 [1.151, 1.268] |
-| raw_bal | 0.695 [0.685, 0.708] | 0.379 [0.362, 0.403] | 0.177 [0.172, 0.181] | 0.522 [0.512, 0.534] |
-| isotonic_bal | 0.689 [0.678, 0.703] | 0.371 [0.353, 0.395] | 0.170 [0.166, 0.176] | 0.511 [0.499, 0.527] |
-| platt_bal | 0.693 [0.682, 0.706] | 0.377 [0.360, 0.400] | 0.170 [0.166, 0.176] | 0.510 [0.499, 0.523] |
-| raw_none | 0.696 [0.685, 0.709] | 0.380 [0.364, 0.403] | 0.170 [0.166, 0.176] | 0.509 [0.497, 0.525] |
-| isotonic_none | 0.691 [0.680, 0.704] | 0.372 [0.359, 0.392] | 0.171 [0.166, 0.176] | 0.513 [0.500, 0.528] |
-| platt_none | 0.694 [0.683, 0.707] | 0.379 [0.363, 0.402] | 0.170 [0.165, 0.176] | 0.510 [0.499, 0.523] |
-
-### leave site out - n 12100, prevalence 0.246, sites 10
+### rolling origin - n 8933, prevalence 0.231, sites 10
 
 | predictor | ROC-AUC | PR-AUC | Brier | log loss |
 |---|---|---|---|---|
-| prevalence (baseline) | 0.379 [0.365, 0.396] | 0.197 [0.189, 0.208] | 0.187 [0.182, 0.192] | 0.562 [0.551, 0.573] |
-| cloud rule (baseline) | 0.604 [0.594, 0.614] | 0.331 [0.311, 0.348] | 0.234 [0.226, 0.242] | 1.207 [1.167, 1.259] |
-| raw_bal | 0.707 [0.696, 0.719] | 0.399 [0.379, 0.418] | 0.173 [0.170, 0.177] | 0.514 [0.506, 0.523] |
+| prevalence (baseline) | 0.475 [0.456, 0.494] | 0.220 [0.207, 0.234] | 0.178 [0.172, 0.184] | 0.541 [0.529, 0.554] |
+| cloud rule (baseline) | 0.605 [0.589, 0.622] | 0.313 [0.295, 0.338] | 0.224 [0.216, 0.232] | 1.115 [1.065, 1.168] |
+| raw_bal | 0.700 [0.687, 0.713] | 0.362 [0.343, 0.384] | 0.169 [0.165, 0.174] | 0.506 [0.494, 0.517] |
+| isotonic_bal | 0.691 [0.678, 0.705] | 0.347 [0.329, 0.367] | 0.164 [0.159, 0.169] | 0.499 [0.485, 0.512] |
+| platt_bal | 0.696 [0.684, 0.709] | 0.358 [0.338, 0.379] | 0.163 [0.158, 0.168] | 0.494 [0.480, 0.506] |
+| raw_none | 0.700 [0.687, 0.713] | 0.363 [0.344, 0.384] | 0.163 [0.158, 0.168] | 0.494 [0.479, 0.507] |
+| isotonic_none | 0.694 [0.681, 0.707] | 0.353 [0.334, 0.372] | 0.164 [0.158, 0.169] | 0.498 [0.484, 0.510] |
+| platt_none | 0.697 [0.683, 0.710] | 0.359 [0.339, 0.380] | 0.163 [0.158, 0.168] | 0.494 [0.481, 0.505] |
 
-### site and future - n 3009, prevalence 0.264, sites 9
+### leave site out - n 11268, prevalence 0.230, sites 10
 
 | predictor | ROC-AUC | PR-AUC | Brier | log loss |
 |---|---|---|---|---|
-| prevalence (baseline) | 0.368 [0.344, 0.394] | 0.205 [0.187, 0.227] | 0.197 [0.189, 0.208] | 0.583 [0.566, 0.608] |
-| cloud rule (baseline) | 0.609 [0.585, 0.637] | 0.362 [0.340, 0.399] | 0.246 [0.229, 0.260] | 1.289 [1.163, 1.385] |
-| raw_bal | 0.674 [0.653, 0.696] | 0.383 [0.354, 0.416] | 0.186 [0.179, 0.194] | 0.548 [0.530, 0.570] |
+| prevalence (baseline) | 0.394 [0.380, 0.409] | 0.189 [0.179, 0.199] | 0.179 [0.174, 0.184] | 0.544 [0.533, 0.555] |
+| cloud rule (baseline) | 0.605 [0.591, 0.618] | 0.315 [0.296, 0.334] | 0.223 [0.215, 0.231] | 1.116 [1.065, 1.165] |
+| raw_none | 0.709 [0.697, 0.722] | 0.398 [0.378, 0.421] | 0.160 [0.156, 0.165] | 0.485 [0.474, 0.497] |
+
+### site and future - n 2804, prevalence 0.249, sites 9
+
+| predictor | ROC-AUC | PR-AUC | Brier | log loss |
+|---|---|---|---|---|
+| prevalence (baseline) | 0.392 [0.362, 0.422] | 0.198 [0.180, 0.220] | 0.189 [0.178, 0.200] | 0.566 [0.542, 0.591] |
+| cloud rule (baseline) | 0.611 [0.585, 0.640] | 0.347 [0.311, 0.389] | 0.237 [0.221, 0.254] | 1.200 [1.083, 1.306] |
+| raw_none | 0.668 [0.642, 0.692] | 0.366 [0.331, 0.402] | 0.178 [0.167, 0.189] | 0.536 [0.507, 0.564] |
 
 ### reserved human exam
 
 ```
 {
  "raw": {
-  "n": 84,
-  "prevalence": 0.25,
-  "roc_auc": 0.781557067271353,
-  "pr_auc": 0.5487442173864112,
-  "brier": 0.15655995023682967,
-  "log_loss": 0.46865730615192785
+  "n": 83,
+  "prevalence": 0.25301204819277107,
+  "roc_auc": 0.7580645161290323,
+  "pr_auc": 0.5204284119348999,
+  "brier": 0.1585023991931994,
+  "log_loss": 0.4713676621487317
  },
  "calibrated": {
-  "n": 84,
-  "prevalence": 0.25,
-  "roc_auc": 0.7853363567649282,
-  "pr_auc": 0.5184229169523287,
-  "brier": 0.1563665935773403,
-  "log_loss": 0.46583040737943276
+  "n": 83,
+  "prevalence": 0.25301204819277107,
+  "roc_auc": 0.7580645161290323,
+  "pr_auc": 0.5204284119348999,
+  "brier": 0.16077138400462587,
+  "log_loss": 0.48175642183316697
  },
  "note": "small sample (one rater); treat as a sanity check, not a headline number"
 }
 ```
 
+## lead 1 (11268 labelled evenings)
+
+### rolling origin - n 8933, prevalence 0.231, sites 10
+
+| predictor | ROC-AUC | PR-AUC | Brier | log loss |
+|---|---|---|---|---|
+| prevalence (baseline) | 0.475 [0.456, 0.494] | 0.220 [0.207, 0.234] | 0.178 [0.172, 0.184] | 0.541 [0.529, 0.554] |
+| cloud rule (baseline) | 0.602 [0.588, 0.617] | 0.313 [0.295, 0.336] | 0.226 [0.218, 0.234] | 1.138 [1.081, 1.190] |
+| raw_none | 0.685 [0.671, 0.702] | 0.354 [0.334, 0.375] | 0.165 [0.159, 0.170] | 0.499 [0.483, 0.512] |
+| isotonic_none | 0.680 [0.666, 0.696] | 0.342 [0.322, 0.362] | 0.165 [0.160, 0.170] | 0.499 [0.486, 0.511] |
+| platt_none | 0.682 [0.668, 0.698] | 0.351 [0.330, 0.371] | 0.165 [0.159, 0.170] | 0.499 [0.485, 0.511] |
+
+## lead 2 (11266 labelled evenings)
+
+### rolling origin - n 8933, prevalence 0.231, sites 10
+
+| predictor | ROC-AUC | PR-AUC | Brier | log loss |
+|---|---|---|---|---|
+| prevalence (baseline) | 0.475 [0.456, 0.494] | 0.220 [0.207, 0.234] | 0.178 [0.172, 0.184] | 0.541 [0.529, 0.554] |
+| cloud rule (baseline) | 0.587 [0.571, 0.603] | 0.300 [0.280, 0.321] | 0.230 [0.220, 0.237] | 1.169 [1.113, 1.220] |
+| raw_none | 0.664 [0.649, 0.679] | 0.344 [0.324, 0.367] | 0.168 [0.162, 0.173] | 0.510 [0.496, 0.524] |
+| isotonic_none | 0.658 [0.642, 0.672] | 0.335 [0.316, 0.355] | 0.168 [0.163, 0.173] | 0.513 [0.500, 0.527] |
+| platt_none | 0.660 [0.645, 0.675] | 0.343 [0.323, 0.365] | 0.168 [0.162, 0.173] | 0.510 [0.498, 0.522] |
+
 cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
+
+## investigations (2026-12-23)
+
+- **weak sites.** Lead 0 rolling ROC-AUC by site ranges from 0.65 (toledo) and 0.66 (ottawa_farm) to 0.78
+  (white_shoal). At toledo it's one camera: toledo_channel 0.56 vs toledo_nw 0.72 (same site, same weather).
+  toledo_channel faces 235 deg; in summer the sun sets ~60-70 deg off its axis, so it doesn't see the sunset
+  sky. Across all fixed (non-panorama) cameras, evenings with the sunset >50 deg off-axis score 0.64 and are
+  labelled good only 8.8% of the time (vs ~30% when facing the sunset), i.e. those labels mostly reflect the
+  view, not the sky. Removing them from training did not change skill on valid evenings (0.709 vs 0.709,
+  Brier 0.1718 vs 0.1724), so nothing is excluded; the finding is documented here instead.
+- **season.** Summer is weakest (0.62) vs winter 0.75; plausibly convective / fast-changing cloud the GFS
+  handles poorly. Not addressed yet.
+- **frame coverage.** Evenings with no frame within 15 min of sunset are excluded (model/data.py).
+- **sector sampling** (rays at +/-20 deg): no skill gain (paired dROC-AUC -0.0002 [-0.005, +0.004]), but
+  the spread across the sector marks uncertain evenings: AUC 0.73 in the lowest-spread quartile vs 0.68 in
+  the highest, Brier 0.159 vs 0.169. Used for the page's confidence indicator, not as a model input.
+- **local sunset timing** (v2 features): no measurable skill change (paired dROC-AUC +0.0003
+  [-0.005, +0.006]); kept because it is correct and matches production.
+- **class_weight="balanced"**: same AUC, worse Brier (0.169 vs 0.163) and over-forecasting; removed.

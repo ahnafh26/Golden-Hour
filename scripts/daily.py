@@ -13,6 +13,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from golden_hour.config import DATA_DIR  # noqa: E402
 from golden_hour.keepawake import keep_awake  # noqa: E402
+from golden_hour.publish import publish  # noqa: E402
 
 PY = sys.executable.replace("pythonw.exe", "python.exe")
 since = (date.today() - timedelta(days=10)).isoformat()
@@ -21,8 +22,9 @@ STEPS = [
     ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "0"],
     ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "1"],
     ["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", "2"],
-    *[["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", str(L), "--offset-hours", "-3"]
-      for L in (0, 1, 2)],
+    # hours either side of the network valid time, so features use each camera's own sunset (features.TIME_OFFSETS)
+    *[["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", str(L), "--offset-hours", str(o)]
+      for L in (0, 1, 2) for o in (-3, -1, 1)],
     ["-m", "golden_hour.weather.smoke", "--start", since],
     ["-m", "golden_hour.sky", "score"],
     ["-m", "golden_hour.label.auto"],
@@ -35,19 +37,6 @@ STEPS = [
     ["-m", "golden_hour.predict"],
     ["-m", "golden_hour.site"],
 ]
-
-
-def publish():
-    """Push the refreshed forecast page and metrics so GitHub Pages picks them up."""
-    def git(*a):
-        return subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True)
-    git("add", "docs", "reports")
-    if git("diff", "--cached", "--quiet").returncode == 0:
-        return
-    today = date.today()
-    git("commit", "-m", f"forecast for {today:%b} {today.day}".lower())
-    r = git("push")
-    logging.log(logging.INFO if r.returncode == 0 else logging.ERROR, "publish -> %s", r.stderr.strip()[-300:])
 
 
 logging.basicConfig(filename=DATA_DIR / "daily.log", level=logging.INFO,

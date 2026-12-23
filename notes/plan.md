@@ -60,24 +60,25 @@ Stage 2 - weather pipeline
 - [ ] sector sampling (several rays + spatial spread) as features / uncertainty; test lake-effect hypothesis
 
 Stage 3 - ground truth + live verification
-- [ ] version label sources, rubric, camera config, frame coverage; coverage check per evening
+- [~] version label sources, rubric, camera config, frame coverage; coverage check per evening
+      (coverage done: label/coverage.py; 'missed' evenings excluded - see model/data.py)
 - [ ] more human ratings across seasons/regions; second rater subset for disagreement
-- [ ] archive predictions before sunset; evaluate against later observations by fixed lead buckets,
-      excluding evenings used in training
+- [x] archive predictions before sunset; evaluate against later observations by fixed lead buckets,
+      excluding evenings used in training (verify.py; forecasts already archived per issue time)
 
 Stage 4 - refresh + publish
-- [ ] separate inference (several times a day, esp. after new runs) from retraining/backfill
+- [x] separate inference (several times a day, esp. after new runs) from retraining/backfill
 - [x] validate outputs; publish data + profiles atomically with one version id; stale/incomplete flags
 
 Stage 5 - interface
-- [ ] above the fold: location (+ refine pin), explicit date, outlook, calibrated probability, separate
+- [x] above the fold: location (+ refine pin), explicit date, outlook, calibrated probability, separate
       confidence, sunset time + direction, viewing window (estimate), last update + weather resolution
-- [ ] town-centre vs exact pin; coverage boundary messages; "horizon visibility unknown"
-- [ ] readable type for explanations, mono for numbers; fewer animations on critical numbers
-- [ ] analogues described as weather analogues from other places, with how photos were picked
-- [ ] nearby spots: distance setting, straight-line labels, map links, no trips for trivial differences
-- [ ] accessibility: keyboard suggestions/spots, focus, ARIA, reduced motion, loading/empty/denied/offline/stale
-- [ ] before/after screenshots (desktop + mobile)
+- [x] town-centre vs exact pin; coverage boundary messages; "horizon visibility unknown"
+- [x] readable type for explanations, mono for numbers; fewer animations on critical numbers
+- [x] analogues described as weather analogues from other places, with how photos were picked
+- [x] nearby spots: distance setting, straight-line labels, map links, no trips for trivial differences
+- [x] accessibility: keyboard suggestions/spots, focus, ARIA, reduced motion, loading/empty/denied/offline/stale
+- [x] before/after screenshots (desktop + mobile)
 
 ## findings so far (2026-12-23)
 - quick evaluation, lead 0 (reports/evaluation.md): ROC-AUC rolling 0.695 [0.685, 0.708], leave-site-out
@@ -95,3 +96,9 @@ Stage 5 - interface
 - precision below the ~25 km GFS cell: no ground truth at street level; the page shows the cell, not the pin.
 - horizon obstruction (trees/buildings): no reliable data - page must say "horizon visibility unknown".
 - one human rater: inter-rater agreement unknown until a second person rates the subset.
+
+## later findings
+- frame coverage: 7.8k full / 7.2k sparse / 2.8k missed camera-evenings; GLERL hourly cams (white shoal,
+  spectacle reef, stannard, toledo) have no 'full' evenings. Missed evenings labelled good 45% vs 20%.
+- live site bug found: docs/analogs/*.jpg were gitignored, so the analogue photos 404'd; fixed.
+- screenshots: notes/screenshots/before-* and after-* (desktop 1440x900, mobile 390x844).

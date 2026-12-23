@@ -19,7 +19,7 @@ from .config import DATA_DIR, REPO_DIR
 FORECAST_DIR = DATA_DIR / "forecast"
 DOCS = REPO_DIR / "docs"
 TYPICAL = 0.25  # share of evenings the labels call good (haiku labels) - the baseline the page compares against
-NIGHT_META = ("lead_hours", "train_lead_hours", "model_lead", "model_version", "valid_times", "smoke", "coverage")
+NIGHT_META = ("lead_hours", "train_lead_hours", "model_lead", "model_version", "valid_times", "smoke", "hrrr", "coverage")
 
 
 class InvalidForecast(ValueError):

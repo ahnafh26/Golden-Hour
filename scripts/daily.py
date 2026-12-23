@@ -25,6 +25,9 @@ STEPS = [
     # hours either side of the network valid time, so features use each camera's own sunset (features.TIME_OFFSETS)
     *[["-m", "golden_hour.weather.gfs", "--start", since, "--lead-days", str(L), "--offset-hours", str(o)]
       for L in (0, 1, 2) for o in (-3, -1, 1)],
+    # hrrr 3 km near field (same day + next day), same hours around sunset as gfs
+    *[["-m", "golden_hour.weather.hrrr", "--start", since, "--lead-days", str(L), "--offset-hours", str(o)]
+      for L in (0, 1) for o in (0, -1, 1)],
     ["-m", "golden_hour.weather.smoke", "--start", since],
     ["-m", "golden_hour.sky", "score"],
     ["-m", "golden_hour.label.auto"],

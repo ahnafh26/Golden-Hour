@@ -286,3 +286,19 @@ def test_run_step_retries_interrupted_child(monkeypatch):
     codes = iter([P.INTERRUPTED, 0])
     monkeypatch.setattr(P.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": next(codes)})())
     assert P.run_step("py", ["-m", "x"]).returncode == 0
+
+
+def test_hrrr_unavailable_means_explicit_fallback(monkeypatch):
+    from golden_hour import predict as P
+    monkeypatch.setattr(P, "latest_hrrr_cycle", lambda now, max_fh: None)
+    grids, note = P.fetch_hrrr([_t(21, 40), _t(22, 10)], _t(15))
+    assert grids == {} and note == "unavailable"
+    assert P.latest_hrrr_cycle.__code__ is not None
+
+
+def test_hrrr_samples_outside_crop_are_nan():
+    from golden_hour.weather import hrrr
+    if not hrrr.GRID_FILE.exists():
+        pytest.skip("no hrrr grid downloaded")
+    v = hrrr._sample(np.ones_like(hrrr.grid()["lat"]), [43.65, 56.0], [-79.38, -87.6])
+    assert v[0] == 1 and np.isnan(v[1])     # toronto inside, fort severn outside -> NaN, not clamped

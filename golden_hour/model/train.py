@@ -91,6 +91,14 @@ def train_lead(lead: int) -> dict | None:
             # validation-only diagnostics of the calibrator (not a test score - see reports/evaluation.md)
             "oof_raw": point_metrics(vy, vp), "oof_calibrated": point_metrics(vy, cal.predict(vp))}
     joblib.dump({"model": Calibrated(model, cal), "features": cols, **meta}, MODEL_DIR / f"lead{lead}.joblib")
+    hr = [c for c in cols if c.startswith("hr_")]
+    if hr:   # explicit fallback for when hrrr isn't available at forecast time: same recipe, gfs-only columns
+        gcols = [c for c in cols if c not in hr]
+        gp, gy = inner_oof(df, gcols, class_weight=None)
+        gmodel = make_model(class_weight=None).fit(df[gcols].values, df["good"].values)
+        joblib.dump({"model": Calibrated(gmodel, Calibrator("platt").fit(gp, gy)), "features": gcols,
+                     **{**meta, "model_version": version + "-gfs", "fallback_for": version}},
+                    MODEL_DIR / f"lead{lead}_gfs.joblib")
     log.info("lead %d: %s, %d rows, oof brier raw %.4f -> calibrated %.4f", lead, version, len(df),
              meta["oof_raw"]["brier"], meta["oof_calibrated"]["brier"])
     return {**meta, "features": cols}

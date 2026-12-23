@@ -25,6 +25,7 @@ from .sun import sunset_utc
 from .weather import gfs
 from .weather import smoke
 from .weather.sector import sector_cols
+from .weather import hrrr
 from .weather.water import water_fraction
 from .weather.features import (DISTANCES, FEATURE_VERSION, local_ray_features, ray_profile, smoke_features,
                                time_weights)
@@ -92,7 +93,7 @@ def local_profile(grids: dict, lat: float, lon: float, d: date) -> dict | None:
     return {k: sum(pp[k] * w for pp, (_, w) in zip(parts, weights)) for k in parts[0]}
 
 
-def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, dict]:
+def grid_forecast(grids: dict, bundle, d: date, lead_days: int, hgrids: dict | None = None) -> tuple[dict, dict]:
     """Chance + main reasons for every grid point at that point's own sunset. -1 marks a point we can't
     forecast (no bracketing forecast hour, or its sunward ray leaves the weather crop)."""
     g = GRID
@@ -113,6 +114,8 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, d
                 stats["time_" + f["time_status"]] += 1
                 f.update(smoke_features(float(lat), float(lon), d, lead_days))
                 f["water_50km"] = water_fraction(float(lat), float(lon), d)
+                if hgrids:
+                    f.update(hrrr.local_near_features(hgrids, float(lat), float(lon), d))
                 sc = sector_cols(grids, float(lat), float(lon), d)
                 f["sector_spread"] = (sc["sec_range_low_horizon_mean"] + sc["sec_range_canvas_100"]) if sc else np.nan
             rows.append(f)
@@ -150,7 +153,47 @@ def latest_cycle(now: datetime) -> tuple[date, int] | None:
     return None
 
 
-def load_model(lead: int):
+def latest_hrrr_cycle(now: datetime, max_fh: int) -> tuple[date, int] | None:
+    """Newest 00/06/12/18Z HRRR run already published that reaches max_fh (those runs go out 48 h)."""
+    if max_fh > 48:
+        return None
+    t = now.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+    for back in range(0, 30):
+        c = t - timedelta(hours=back)
+        if c.hour % 6:
+            continue
+        r = http.request("HEAD", hrrr.url(c.date(), c.hour, 48) + ".idx")
+        if r is not None and r.ok:
+            return c.date(), c.hour
+    return None
+
+
+def fetch_hrrr(sunsets: list[datetime], now: datetime) -> tuple[dict, str]:
+    """{valid_time: cropped hrrr grid} bracketing these sunsets, plus a note for the forecast metadata."""
+    lo = min(sunsets).replace(minute=0, second=0, microsecond=0)
+    hi = max(sunsets).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    cyc = latest_hrrr_cycle(now, 48)
+    if cyc is None:
+        return {}, "unavailable"
+    run_date, run_hour = cyc
+    run_dt = datetime(run_date.year, run_date.month, run_date.day, run_hour, tzinfo=UTC)
+    grids, t = {}, lo
+    while t <= hi:
+        fh = int(round((t - run_dt).total_seconds() / 3600))
+        if not 0 <= fh <= 48:
+            return {}, f"run {run_date} {run_hour:02d}Z doesn't reach this evening"
+        p = hrrr.fetch(run_date, run_hour, fh)
+        if p is None:
+            return {}, f"run {run_date} {run_hour:02d}Z f{fh:02d} missing"
+        z = np.load(p)
+        grids[t] = {k: z[k] for k in z.files}
+        t += timedelta(hours=1)
+    return grids, f"NOAA HRRR 3 km, run {run_date} {run_hour:02d}Z"
+
+
+def load_model(lead: int, gfs_only: bool = False):
+    if gfs_only and (DATA_DIR / "models" / f"lead{lead}_gfs.joblib").exists():
+        return joblib.load(DATA_DIR / "models" / f"lead{lead}_gfs.joblib")
     p = DATA_DIR / "models" / f"lead{lead}.joblib"
     if not p.exists():
         for alt in (0, 1, 2):  # fall back to any trained model
@@ -188,7 +231,11 @@ def forecast(days: int = 3) -> dict:
         fhs = sorted(gfs.fhour_for(run_date, run_hour, t) for t in grids)
         mid_fh = (fhs[0] + fhs[-1]) / 2
         lead = min(TRAIN_LEAD_HOURS, key=lambda L: abs(TRAIN_LEAD_HOURS[L] - mid_fh))
-        bundle = load_model(lead)
+        hg, hrrr_note = ({}, "not used beyond 48 h") if lead == 2 else fetch_hrrr(sunsets, now)
+        use_hr = bool(hg)
+        bundle = load_model(lead, gfs_only=(lead != 2 and not use_hr))
+        if lead != 2 and not use_hr:
+            hrrr_note += " - using the gfs-only fallback model"
         smoke_day = d - timedelta(days=1 + lead_days)
         smoke_ok = smoke.density_at(smoke_day, [45.0], [-79.0]) is not None
 
@@ -198,6 +245,8 @@ def forecast(days: int = 3) -> dict:
                 return None
             f.update(smoke_features(lat, lon, d, lead_days))
             f["water_50km"] = water_fraction(lat, lon, d)
+            if use_hr:
+                f.update(hrrr.local_near_features(hg, lat, lon, d))
             return f
 
         def prob(f):
@@ -231,9 +280,10 @@ def forecast(days: int = 3) -> dict:
                  "valid_times": [t.isoformat(timespec="minutes") for t in sorted(grids)],
                  "model_version": bundle.get("model_version") if bundle else None,
                  "smoke": f"NOAA HMS analysis {smoke_day}" if smoke_ok else "missing (shown as unknown)",
+                 "hrrr": hrrr_note,
                  "spots": spots, "cams": cams}
         if bundle is not None:
-            night["grid"], night["coverage"] = grid_forecast(grids, bundle, d, lead_days)
+            night["grid"], night["coverage"] = grid_forecast(grids, bundle, d, lead_days, hg if use_hr else None)
         out["nights"].append(night)
     return out
 

@@ -15,14 +15,14 @@
 - analogs are built by hand: `python -m golden_hour.analogs` - re-run after the haiku labels are collected
 - live collector every 3 min around sunset, daily job at 10:47
 
-## results (haiku labels, since 2026-12-22)
-- labels: 12,022 haiku + 162 hand ratings; ~25% of evenings good; 8% "can't tell" dropped
-- time split (test from nov 2025): AUC 0.72 (lead 0), 0.70 (lead 1), 0.69 (lead 2); cloud rule 0.61, coin 0.51
-- new place (leave one camera out): 0.72
-- with the old auto colour labels it was 0.61 / 0.65 and the cloud rule was no better than chance - the
-  colour labels favoured clear skies with a yellow glow; with haiku labels high cloud + clear low horizon
-  comes out best (44% good), which matches the physics
-- dropped lat/sunset_az: they were basically a camera id and inflated the time split
+## results (honest evaluation, 2026-12-23 - reports/evaluation.md)
+- held-out, grouped, 7-day gap; 95% intervals from (site, week) block bootstrap; lead 0 unless noted
+- ROC-AUC: future dates 0.700 [0.687, 0.713]; unseen sites 0.709; unseen site + future 0.668 [0.642, 0.692]
+- by lead (rolling): 0.700 / 0.685 / 0.664; cloud rule ~0.60; prevalence baseline Brier 0.178
+- calibrated (platt, out of fold) Brier 0.163 = ~8% skill over always forecasting the typical rate
+- reserved human exam (83 evenings, one rater): AUC 0.76 - sanity check only
+- weakest: summer 0.62 (winter 0.75), toledo 0.65 (toledo_channel faces SW, misses summer sunsets)
+- the old "0.72" grouped by camera, letting same-site cameras leak; superseded
 
 ## findings
 - heavy wildfire smoke near the sun ray halves the chance of a good sunset (13% vs 26% with none, n=235)

@@ -46,7 +46,7 @@ Stage 1 - correctness + measurement (do first)
       grouped bootstrap CIs (blocks = site x week); prevalence + cloud-rule baselines; by lead/season/site
 - [x] reserve the human exam set: never in training, calibration, thresholds; report on it separately
 - [x] calibration: out-of-fold isotonic/Platt on the final ensemble; compare class_weight balanced vs none
-- [ ] per-location sunset time: interpolate forecast hours around each location's own sunset, same code
+- [x] per-location sunset time: interpolate forecast hours around each location's own sunset, same code
       for training and production; download the missing historical hours (T-1, T+1)
 - [x] production uses only runs published by issue time; record issue time, run, valid time, lead hours,
       source model, feature version, model version, fallbacks in every forecast
@@ -55,9 +55,13 @@ Stage 1 - correctness + measurement (do first)
       calibration isolation, forecast/profile version consistency
 
 Stage 2 - weather pipeline
-- [ ] evaluate HRDPS (Ontario) / HRRR (where covered): fields, archive, latency, licence (research notes)
+- [x] evaluate HRDPS (Ontario) / HRRR (where covered): see notes/research/apps-and-data.md
+      HRDPS: total cloud only (no layers), ~30-day archive -> not usable for training as-is.
+      HRRR: native L/M/H cloud + smoke, AWS archive from 2014, covers Ontario to ~52N -> best candidate.
+      NEEDS A DECISION: backfill is ~20+ GB of downloads (lead 0 only) before any backtest.
 - [ ] if adopted: backtest + retrain/calibrate; keep GFS for distant ray samples
-- [ ] sector sampling (several rays + spatial spread) as features / uncertainty; test lake-effect hypothesis
+- [x] sector sampling (several rays + spatial spread): no skill gain, but spread marks uncertain evenings -> confidence
+- [ ] lake-effect / shoreline hypothesis: not tested yet
 
 Stage 3 - ground truth + live verification
 - [~] version label sources, rubric, camera config, frame coverage; coverage check per evening
@@ -102,3 +106,12 @@ Stage 5 - interface
   spectacle reef, stannard, toledo) have no 'full' evenings. Missed evenings labelled good 45% vs 20%.
 - live site bug found: docs/analogs/*.jpg were gitignored, so the analogue photos 404'd; fixed.
 - screenshots: notes/screenshots/before-* and after-* (desktop 1440x900, mobile 390x844).
+
+## overnight summary (2026-12-23)
+- stage 1 done: grouped evaluation + CIs + baselines, calibration, reserved exam, local sunset timing
+  (no measurable skill change), lead/run/version metadata, OOD flags, tests (20 passing)
+- stage 3: frame coverage + 'missed' exclusion; live verify by lead bucket; optional public report link
+- stage 4: refresh task (06:20/12:40/15:10) separate from daily retrain; atomic versioned publish + stale notice
+- stage 5: new above-the-fold layout, confidence separate from chance, resolution/horizon honesty, pin refine,
+  nearby-spot noise rule, accessibility, analogue wording; before/after screenshots in notes/screenshots
+- open: HRRR backfill decision, second human rater, lake-effect test, summer weakness, toledo_channel view

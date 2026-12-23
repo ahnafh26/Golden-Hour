@@ -61,12 +61,14 @@ Stage 2 - weather pipeline
       NEEDS A DECISION: backfill is ~20+ GB of downloads (lead 0 only) before any backtest.
 - [ ] if adopted: backtest + retrain/calibrate; keep GFS for distant ray samples
 - [x] sector sampling (several rays + spatial spread): no skill gain, but spread marks uncertain evenings -> confidence
-- [ ] lake-effect / shoreline hypothesis: not tested yet
+- [x] lake-effect / shoreline hypothesis: no winter penalty at the shore; open-water views under-forecast
+      Mar-Oct (view effect) - see reports/evaluation.md. next: open-water-toward-sunset feature
 
 Stage 3 - ground truth + live verification
-- [~] version label sources, rubric, camera config, frame coverage; coverage check per evening
+- [x] version label sources, rubric, camera config, frame coverage; coverage check per evening
       (coverage done: label/coverage.py; 'missed' evenings excluded - see model/data.py)
-- [ ] more human ratings across seasons/regions; second rater subset for disagreement
+- [~] more human ratings across seasons/regions; second rater subset for disagreement
+      tooling ready: `calibrate --second-rater` (50 evenings) + `label.agreement` (kappa). needs a person.
 - [x] archive predictions before sunset; evaluate against later observations by fixed lead buckets,
       excluding evenings used in training (verify.py; forecasts already archived per issue time)
 
@@ -115,3 +117,8 @@ Stage 5 - interface
 - stage 5: new above-the-fold layout, confidence separate from chance, resolution/horizon honesty, pin refine,
   nearby-spot noise rule, accessibility, analogue wording; before/after screenshots in notes/screenshots
 - open: HRRR backfill decision, second human rater, lake-effect test, summer weakness, toledo_channel view
+- versions: reports/versions.json (rubric hash, cameras.yaml hash, label sources/rubric versions, frame
+  coverage, model versions); models carry rubric_version + cameras_version; new AI labels store the rubric
+  hash and the example evenings used. Existing haiku labels predate this: rubric round 2 per git history.
+- colourful sky vs scenic foreground / camera processing: the rubric tells the labeller to judge the sky
+  only and ignore foreground and lights; not separately measured (would need a foreground-only check).

@@ -1,14 +1,15 @@
 {
- "generated": "2026-12-22T14:52:56",
+ "generated": "2026-12-22T20:04:05",
  "results": [
   {
    "lead_days": 0,
-   "rows": 13159,
-   "train_rows": 9267,
-   "test_rows": 3892,
-   "test_from": "2025-11-05",
+   "rows": 12184,
+   "train_rows": 8663,
+   "test_rows": 3521,
+   "test_from": "2025-11-07",
    "label_sources": {
-    "auto:color-v1": 13159
+    "claude:claude-haiku-5-5": 12022,
+    "human:sheet": 162
    },
    "features": [
     "L_0",
@@ -47,113 +48,114 @@
    ],
    "test": {
     "coin_flip": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.5086180076579141,
-     "balanced_acc": 0.5091349810835535
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.5093500225564747,
+     "balanced_acc": 0.5034281989318418
     },
     "rule_score": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.5181798753555307,
-     "balanced_acc": 0.5028863457649565
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6136274920196305,
+     "balanced_acc": 0.5795340440120906
     },
     "random_forest": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.605174301033376,
-     "balanced_acc": 0.5695384558299903
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.712413294537909,
+     "balanced_acc": 0.6217313442546049
     },
     "grad_boost": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.612240139686291,
-     "balanced_acc": 0.5646784061377482
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.7141182986511485,
+     "balanced_acc": 0.6074144031008947
     },
     "ensemble": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6099551456873213,
-     "balanced_acc": 0.5679796864051331
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.7171127027621623,
+     "balanced_acc": 0.6164566817242905
     }
    },
    "new_place": {
-    "mean_auc": 0.6496923076923077,
+    "mean_auc": 0.7216923076923079,
     "per_camera": {
-     "alpine_top": 0.698,
-     "blue_village": 0.452,
-     "montreal_tower": 0.437,
-     "ottawa_f14w": 0.672,
-     "rigaud_base": 0.487,
-     "rigaud_summit": 0.675,
-     "spectacle_reef_w": 0.772,
-     "st_bruno": 0.721,
-     "stannard_nnw": 0.818,
-     "toledo_channel": 0.759,
-     "toledo_nw": 0.59,
-     "tremblant_sud": 0.608,
-     "white_shoal_wsw": 0.757
+     "alpine_top": 0.847,
+     "blue_village": 0.734,
+     "montreal_tower": 0.818,
+     "ottawa_f14w": 0.665,
+     "rigaud_base": 0.772,
+     "rigaud_summit": 0.793,
+     "spectacle_reef_w": 0.761,
+     "st_bruno": 0.757,
+     "stannard_nnw": 0.75,
+     "toledo_channel": 0.464,
+     "toledo_nw": 0.6,
+     "tremblant_sud": 0.675,
+     "white_shoal_wsw": 0.746
     }
    },
    "top_features": [
     [
+     "L_near",
+     0.1041
+    ],
+    [
      "PWAT_0",
-     0.0795
-    ],
-    [
-     "doy_cos",
-     0.063
-    ],
-    [
-     "RH2_0",
-     0.0595
-    ],
-    [
-     "T_near",
-     0.057
+     0.0502
     ],
     [
      "low_horizon_mean",
-     0.0527
+     0.0499
+    ],
+    [
+     "doy_cos",
+     0.0496
     ],
     [
      "doy_sin",
-     0.0522
+     0.0488
     ],
     [
-     "L_near",
-     0.0462
+     "M_mid",
+     0.0474
     ],
     [
-     "T_mid",
-     0.0391
-    ],
-    [
-     "M_far",
-     0.0358
+     "RH2_0",
+     0.0446
     ],
     [
      "H_far",
-     0.035
+     0.0407
     ],
     [
      "T_far",
-     0.035
+     0.0376
     ],
     [
-     "low_horizon_max",
-     0.0338
+     "M_far",
+     0.0353
+    ],
+    [
+     "T_near",
+     0.0347
+    ],
+    [
+     "rule_score",
+     0.0322
     ]
    ]
   },
   {
    "lead_days": 1,
-   "rows": 13159,
-   "train_rows": 9267,
-   "test_rows": 3892,
-   "test_from": "2025-11-05",
+   "rows": 12184,
+   "train_rows": 8663,
+   "test_rows": 3521,
+   "test_from": "2025-11-07",
    "label_sources": {
-    "auto:color-v1": 13159
+    "claude:claude-haiku-5-5": 12022,
+    "human:sheet": 162
    },
    "features": [
     "L_0",
@@ -192,113 +194,114 @@
    ],
    "test": {
     "coin_flip": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.5086180076579141,
-     "balanced_acc": 0.5091349810835535
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.5093500225564747,
+     "balanced_acc": 0.5034281989318418
     },
     "rule_score": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.5034429217097443,
-     "balanced_acc": 0.5021920529517792
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6054335422910357,
+     "balanced_acc": 0.57350585826316
     },
     "random_forest": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6153862208921485,
-     "balanced_acc": 0.5730099198958775
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6975668968539924,
+     "balanced_acc": 0.6044003102264294
     },
     "grad_boost": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6069319750026044,
-     "balanced_acc": 0.5638139295260685
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6983157118900442,
+     "balanced_acc": 0.5914005901492836
     },
     "ensemble": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6143363973552654,
-     "balanced_acc": 0.5681498702036355
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.7015872567474676,
+     "balanced_acc": 0.6028932637891967
     }
    },
    "new_place": {
-    "mean_auc": 0.6456923076923076,
+    "mean_auc": 0.698923076923077,
     "per_camera": {
-     "alpine_top": 0.711,
-     "blue_village": 0.465,
-     "montreal_tower": 0.423,
-     "ottawa_f14w": 0.658,
-     "rigaud_base": 0.475,
-     "rigaud_summit": 0.666,
-     "spectacle_reef_w": 0.79,
-     "st_bruno": 0.719,
-     "stannard_nnw": 0.819,
-     "toledo_channel": 0.746,
-     "toledo_nw": 0.564,
-     "tremblant_sud": 0.608,
-     "white_shoal_wsw": 0.75
+     "alpine_top": 0.821,
+     "blue_village": 0.744,
+     "montreal_tower": 0.78,
+     "ottawa_f14w": 0.624,
+     "rigaud_base": 0.756,
+     "rigaud_summit": 0.779,
+     "spectacle_reef_w": 0.709,
+     "st_bruno": 0.734,
+     "stannard_nnw": 0.726,
+     "toledo_channel": 0.461,
+     "toledo_nw": 0.58,
+     "tremblant_sud": 0.65,
+     "white_shoal_wsw": 0.722
     }
    },
    "top_features": [
     [
-     "PWAT_0",
-     0.0745
+     "L_near",
+     0.0845
     ],
     [
      "doy_cos",
-     0.0618
+     0.0541
     ],
     [
-     "RH2_0",
-     0.0559
-    ],
-    [
-     "low_horizon_mean",
-     0.0533
+     "PWAT_0",
+     0.0506
     ],
     [
      "doy_sin",
-     0.0533
+     0.0486
     ],
     [
-     "low_horizon_max",
-     0.0459
+     "RH2_0",
+     0.0485
     ],
     [
-     "T_near",
-     0.0454
-    ],
-    [
-     "T_far",
-     0.039
+     "low_horizon_mean",
+     0.0475
     ],
     [
      "H_far",
-     0.0389
+     0.0436
     ],
     [
-     "M_far",
-     0.0374
+     "T_mid",
+     0.0432
     ],
     [
-     "L_far",
-     0.0355
+     "T_far",
+     0.0424
     ],
     [
-     "L_near",
-     0.0353
+     "M_mid",
+     0.039
+    ],
+    [
+     "low_overhead",
+     0.0361
+    ],
+    [
+     "L_mid",
+     0.0349
     ]
    ]
   },
   {
    "lead_days": 2,
-   "rows": 13157,
-   "train_rows": 9265,
-   "test_rows": 3892,
-   "test_from": "2025-11-05",
+   "rows": 12182,
+   "train_rows": 8661,
+   "test_rows": 3521,
+   "test_from": "2025-11-07",
    "label_sources": {
-    "auto:color-v1": 13157
+    "claude:claude-haiku-5-5": 12020,
+    "human:sheet": 162
    },
    "features": [
     "L_0",
@@ -337,102 +340,102 @@
    ],
    "test": {
     "coin_flip": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.5086180076579141,
-     "balanced_acc": 0.5091349810835535
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.5093500225564747,
+     "balanced_acc": 0.5034281989318418
     },
     "rule_score": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.49955723670033236,
-     "balanced_acc": 0.4936903553951475
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.5881664967440777,
+     "balanced_acc": 0.5539142545791356
     },
     "random_forest": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6057997354123587,
-     "balanced_acc": 0.5612069420718611
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6855802920614049,
+     "balanced_acc": 0.5938509851658008
     },
     "grad_boost": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6001610145665914,
-     "balanced_acc": 0.5612069420718611
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6792899461469518,
+     "balanced_acc": 0.5863157529796376
     },
     "ensemble": {
-     "n": 3892,
-     "pos_rate": 0.24511819116135664,
-     "auc": 0.6057965243972925,
-     "balanced_acc": 0.5619012348850385
+     "n": 3521,
+     "pos_rate": 0.2519170690144845,
+     "auc": 0.6860100207245636,
+     "balanced_acc": 0.5893298458541029
     }
    },
    "new_place": {
-    "mean_auc": 0.6380769230769231,
+    "mean_auc": 0.6850769230769231,
     "per_camera": {
-     "alpine_top": 0.678,
-     "blue_village": 0.479,
-     "montreal_tower": 0.431,
-     "ottawa_f14w": 0.66,
-     "rigaud_base": 0.483,
-     "rigaud_summit": 0.673,
-     "spectacle_reef_w": 0.741,
-     "st_bruno": 0.7,
-     "stannard_nnw": 0.794,
-     "toledo_channel": 0.723,
-     "toledo_nw": 0.569,
-     "tremblant_sud": 0.64,
-     "white_shoal_wsw": 0.724
+     "alpine_top": 0.763,
+     "blue_village": 0.722,
+     "montreal_tower": 0.743,
+     "ottawa_f14w": 0.631,
+     "rigaud_base": 0.759,
+     "rigaud_summit": 0.768,
+     "spectacle_reef_w": 0.719,
+     "st_bruno": 0.715,
+     "stannard_nnw": 0.722,
+     "toledo_channel": 0.434,
+     "toledo_nw": 0.567,
+     "tremblant_sud": 0.664,
+     "white_shoal_wsw": 0.699
     }
    },
    "top_features": [
     [
-     "PWAT_0",
-     0.0744
-    ],
-    [
      "doy_cos",
-     0.0612
+     0.0689
     ],
     [
-     "T_near",
-     0.0595
-    ],
-    [
-     "RH2_0",
-     0.0554
-    ],
-    [
-     "doy_sin",
-     0.0518
-    ],
-    [
-     "T_0",
-     0.0465
+     "PWAT_0",
+     0.0545
     ],
     [
      "low_horizon_mean",
-     0.0464
+     0.0526
     ],
     [
-     "M_far",
-     0.0378
+     "RH2_0",
+     0.052
     ],
     [
-     "H_far",
-     0.0365
+     "doy_sin",
+     0.0505
     ],
     [
      "L_mid",
-     0.0358
+     0.0485
     ],
     [
      "T_far",
+     0.0424
+    ],
+    [
+     "L_near",
+     0.0416
+    ],
+    [
+     "M_far",
+     0.0387
+    ],
+    [
+     "H_far",
+     0.0387
+    ],
+    [
+     "low_horizon_max",
      0.0356
     ],
     [
      "L_far",
-     0.0347
+     0.0351
     ]
    ]
   }

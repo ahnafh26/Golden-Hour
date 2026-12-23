@@ -1,0 +1,83 @@
+# trustworthy forecast plan
+
+Working plan for making Golden Hour a trustworthy, location-specific forecast. Stages run in order:
+correctness and measurement first, then the weather pipeline, then the UI. Tick items off as they land.
+
+## baseline findings (2026-12-23, before any of this work)
+
+Timing
+- every location uses one network-wide valid time: `gfs.target_valid_time` = sunset at (45.5N, 79W) + 30 min,
+  rounded to the hour. Cameras' real sunset is -53..+70 min off it (p5 -43, p95 +45); 28% of camera-evenings
+  are more than 30 min off. On the site grid the offset is -66..+79 min depending on season and longitude.
+- training uses 12Z runs only (fh ~10 h for lead 0). Production takes the newest cycle and maps forecast hour
+  to a model with `round((fh - 10) / 24)`. Lead hours, run and valid time aren't recorded per forecast.
+
+Space
+- the site grid is 0.25 deg (~25 km), the native GFS spacing; the page bilinearly interpolates the
+  probability between grid points, which implies more precision than the weather has.
+- `features._interp` clamps samples outside the GFS crop silently (0.2% of grid ray samples in June).
+- one narrow ray per location; no sector, no spatial spread.
+- no terrain or horizon model. The page doesn't say horizon visibility is unknown.
+
+Evaluation (`model/train.py`)
+- one time split (last 20%) + leave-one-camera-out with GB. Cameras at the same site (rigaud base/summit,
+  toledo nw/channel, blue mountain x2) are separate groups, so site-level leakage is possible.
+- metrics: ROC-AUC and a balanced accuracy whose threshold is picked from the test prevalence (leaks test info).
+- no PR-AUC, Brier, log loss, reliability, confidence intervals, prevalence baseline, or calibration.
+- RF uses class_weight="balanced", which distorts predict_proba; the page shows raw predict_proba as a
+  "% chance".
+- human:sheet labels (incl. the 85-evening exam set) are mixed into training.
+
+Ground truth
+- labels: 12,022 claude-haiku + 162 human:sheet; rubric/labeller version is implicit (model name only).
+- frame coverage isn't checked: an evening with frames only at -30/0/+30 min (hourly / 30-min cams) is
+  rated the same as one with full 10-min coverage.
+
+Refresh / publish
+- one daily run at 10:47; forecast built from whatever cycle is newest. data.json and rays.json are written
+  separately (no shared version id). No staleness flag on the page. Missing smoke shows "n/a" on the page
+  but goes into the model as NaN (handled by GB, RF imputes?) - check.
+
+## plan
+
+Stage 1 - correctness + measurement (do first)
+- [ ] evaluation module: rolling-origin by month, leave-site-out (site field), site+future combined;
+      ROC-AUC, PR-AUC, Brier, log loss, reliability bins, precision/recall at validation-chosen thresholds;
+      grouped bootstrap CIs (blocks = site x week); prevalence + cloud-rule baselines; by lead/season/site
+- [ ] reserve the human exam set: never in training, calibration, thresholds; report on it separately
+- [ ] calibration: out-of-fold isotonic/Platt on the final ensemble; compare class_weight balanced vs none
+- [ ] per-location sunset time: interpolate forecast hours around each location's own sunset, same code
+      for training and production; download the missing historical hours (T-1, T+1)
+- [ ] production uses only runs published by issue time; record issue time, run, valid time, lead hours,
+      source model, feature version, model version, fallbacks in every forecast
+- [ ] out-of-domain samples flagged (not clamped silently); missing smoke = unknown
+- [ ] tests: sunset timing, DST, lead-hour selection, site/date isolation, coverage edges, missing data,
+      calibration isolation, forecast/profile version consistency
+
+Stage 2 - weather pipeline
+- [ ] evaluate HRDPS (Ontario) / HRRR (where covered): fields, archive, latency, licence (research notes)
+- [ ] if adopted: backtest + retrain/calibrate; keep GFS for distant ray samples
+- [ ] sector sampling (several rays + spatial spread) as features / uncertainty; test lake-effect hypothesis
+
+Stage 3 - ground truth + live verification
+- [ ] version label sources, rubric, camera config, frame coverage; coverage check per evening
+- [ ] more human ratings across seasons/regions; second rater subset for disagreement
+- [ ] archive predictions before sunset; evaluate against later observations by fixed lead buckets,
+      excluding evenings used in training
+
+Stage 4 - refresh + publish
+- [ ] separate inference (several times a day, esp. after new runs) from retraining/backfill
+- [ ] validate outputs; publish data + profiles atomically with one version id; stale/incomplete flags
+
+Stage 5 - interface
+- [ ] above the fold: location (+ refine pin), explicit date, outlook, calibrated probability, separate
+      confidence, sunset time + direction, viewing window (estimate), last update + weather resolution
+- [ ] town-centre vs exact pin; coverage boundary messages; "horizon visibility unknown"
+- [ ] readable type for explanations, mono for numbers; fewer animations on critical numbers
+- [ ] analogues described as weather analogues from other places, with how photos were picked
+- [ ] nearby spots: distance setting, straight-line labels, map links, no trips for trivial differences
+- [ ] accessibility: keyboard suggestions/spots, focus, ARIA, reduced motion, loading/empty/denied/offline/stale
+- [ ] before/after screenshots (desktop + mobile)
+
+## what can't be validated
+- (fill in as found)

@@ -41,9 +41,10 @@ def _table() -> pd.DataFrame:
 
 
 def _best_frame(cam_id: str, local_date: str):
+    """The usable frame closest to just after sunset (most colourful picks night shots lit by ski-slope lights)."""
     return db.conn().execute(
         "SELECT f.path FROM frames f JOIN frame_quality q USING (cam_id, utc) "
-        "WHERE f.cam_id=? AND f.local_date=? AND q.usable=1 ORDER BY q.colorfulness DESC LIMIT 1",
+        "WHERE f.cam_id=? AND f.local_date=? AND q.usable=1 ORDER BY ABS(f.offset_min - 5) LIMIT 1",
         (cam_id, local_date)).fetchone()
 
 

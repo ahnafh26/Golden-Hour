@@ -34,6 +34,27 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 | cloud rule (baseline) | 0.611 [0.585, 0.640] | 0.347 [0.311, 0.389] | 0.237 [0.221, 0.254] | 1.200 [1.083, 1.306] |
 | raw_none | 0.713 [0.685, 0.738] | 0.446 [0.399, 0.493] | 0.169 [0.159, 0.179] | 0.517 [0.488, 0.547] |
 
+### calibrated model (platt): reliability on held-out evenings
+
+equal-count bins; a well-calibrated forecast has observed close to forecast.
+
+| forecast (mean) | observed | evenings |
+|---|---|---|
+| 0.03 | 0.02 | 894 |
+| 0.08 | 0.05 | 894 |
+| 0.13 | 0.10 | 894 |
+| 0.17 | 0.14 | 893 |
+| 0.21 | 0.17 | 893 |
+| 0.25 | 0.25 | 893 |
+| 0.30 | 0.31 | 893 |
+| 0.34 | 0.34 | 893 |
+| 0.40 | 0.40 | 893 |
+| 0.52 | 0.52 | 893 |
+
+at the threshold picked on each training window's own validation data (median 0.22, max F1): precision 0.36, recall 0.80 (4639 evenings called good). never tuned on the test evenings.
+
+Brier skill vs the training-window prevalence: 13.6%
+
 ### reserved human exam
 
 ```
@@ -70,6 +91,27 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 | isotonic_none | 0.721 [0.706, 0.737] | 0.422 [0.395, 0.448] | 0.158 [0.153, 0.163] | 0.482 [0.469, 0.495] |
 | platt_none | 0.725 [0.710, 0.741] | 0.431 [0.404, 0.459] | 0.157 [0.152, 0.162] | 0.480 [0.467, 0.491] |
 
+### calibrated model (platt): reliability on held-out evenings
+
+equal-count bins; a well-calibrated forecast has observed close to forecast.
+
+| forecast (mean) | observed | evenings |
+|---|---|---|
+| 0.04 | 0.02 | 894 |
+| 0.09 | 0.06 | 894 |
+| 0.14 | 0.13 | 894 |
+| 0.18 | 0.17 | 893 |
+| 0.21 | 0.21 | 893 |
+| 0.25 | 0.24 | 893 |
+| 0.28 | 0.29 | 893 |
+| 0.32 | 0.31 | 893 |
+| 0.37 | 0.39 | 893 |
+| 0.48 | 0.49 | 893 |
+
+at the threshold picked on each training window's own validation data (median 0.20, max F1): precision 0.33, recall 0.82 (5159 evenings called good). never tuned on the test evenings.
+
+Brier skill vs the training-window prevalence: 11.5%
+
 ## lead 2 (11266 labelled evenings)
 
 ### rolling origin - n 8933, prevalence 0.231, sites 10
@@ -81,6 +123,27 @@ All numbers are on held-out evenings. Brackets are 95% grouped-bootstrap interva
 | raw_none | 0.696 [0.680, 0.712] | 0.402 [0.375, 0.430] | 0.162 [0.156, 0.168] | 0.497 [0.483, 0.513] |
 | isotonic_none | 0.690 [0.674, 0.705] | 0.392 [0.366, 0.419] | 0.164 [0.158, 0.169] | 0.503 [0.490, 0.516] |
 | platt_none | 0.694 [0.678, 0.710] | 0.401 [0.374, 0.428] | 0.163 [0.158, 0.168] | 0.498 [0.485, 0.510] |
+
+### calibrated model (platt): reliability on held-out evenings
+
+equal-count bins; a well-calibrated forecast has observed close to forecast.
+
+| forecast (mean) | observed | evenings |
+|---|---|---|
+| 0.07 | 0.05 | 894 |
+| 0.13 | 0.10 | 894 |
+| 0.17 | 0.16 | 894 |
+| 0.20 | 0.15 | 893 |
+| 0.22 | 0.21 | 893 |
+| 0.25 | 0.25 | 893 |
+| 0.27 | 0.26 | 893 |
+| 0.30 | 0.29 | 893 |
+| 0.34 | 0.36 | 893 |
+| 0.42 | 0.48 | 893 |
+
+at the threshold picked on each training window's own validation data (median 0.19, max F1): precision 0.30, recall 0.83 (5691 evenings called good). never tuned on the test evenings.
+
+Brier skill vs the training-window prevalence: 8.5%
 
 cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
 
@@ -129,3 +192,6 @@ cloud rule Brier/log loss are not meaningful (it is a score, not a probability).
   0.169. Biggest seasonal gain in summer (0.62 -> 0.69). If HRRR is unavailable at forecast time the site uses
   a GFS-only fallback model (trained the same way) and says so in the forecast metadata.
 - numbers at the top of this file are for v4 features (v2/v3 runs are in git history).
+- **calibration check** (lead 0 rolling, platt): from ~0.25 up, observed matches forecast within ~1 point; below
+  that the forecast runs 3-4 points high (e.g. 0.17 forecast, 0.14 observed). So low numbers are slightly
+  pessimistic-in-reverse: a "17%" evening has been good about 14% of the time.

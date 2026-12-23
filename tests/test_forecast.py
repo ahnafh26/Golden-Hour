@@ -164,9 +164,26 @@ def test_reserved_exam_is_excluded(monkeypatch):
                            "labeler": ["claude:x", "human:sheet"], "score": [0.8, 0.8], "good": [1, 1], "src_rank": [1, 0]})
     monkeypatch.setattr(data.pd, "read_csv", lambda *a, **k: feats)
     import golden_hour.model.train as T
+    import golden_hour.label.coverage as C
     monkeypatch.setattr(T, "load_labels", lambda: labels)
+    monkeypatch.setattr(C, "coverage_table", lambda: pd.DataFrame(
+        {"cam_id": ["cam", "cam"], "local_date": ["2025-01-01", "2025-01-02"], "coverage": ["full", "full"]}))
     df = data.load_dataset(0)
     assert list(df["local_date"]) == ["2025-01-01"]
+
+
+def test_missed_coverage_is_excluded(monkeypatch):
+    from golden_hour.model import data
+    import golden_hour.model.train as T
+    import golden_hour.label.coverage as C
+    monkeypatch.setattr(data, "reserved_exam", lambda: set())
+    feats = pd.DataFrame({"cam_id": ["cam"] * 3, "local_date": ["2025-01-01", "2025-01-02", "2025-01-03"], "x": [1, 2, 3]})
+    labels = feats[["cam_id", "local_date"]].assign(labeler="claude:x", score=0.8, good=1, src_rank=1)
+    monkeypatch.setattr(data.pd, "read_csv", lambda *a, **k: feats)
+    monkeypatch.setattr(T, "load_labels", lambda: labels)
+    monkeypatch.setattr(C, "coverage_table", lambda: pd.DataFrame(
+        {"cam_id": ["cam", "cam"], "local_date": ["2025-01-01", "2025-01-02"], "coverage": ["full", "missed"]}))
+    assert list(data.load_dataset(0)["local_date"]) == ["2025-01-01"]   # missed and unknown coverage dropped
 
 
 # ---------------------------------------------------------------- calibration isolation

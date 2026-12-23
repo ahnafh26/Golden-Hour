@@ -84,7 +84,7 @@ def train_lead(lead: int) -> dict | None:
             "trained": trained.isoformat(timespec="seconds"), "rows": int(len(df)),
             "prevalence": float(df["good"].mean()), "label_sources": df["labeler"].value_counts().to_dict(),
             "class_weight": None, "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
-            "excluded": "reserved human exam evenings",
+            "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
             # validation-only diagnostics of the calibrator (not a test score - see reports/evaluation.md)
             "oof_raw": point_metrics(vy, vp), "oof_calibrated": point_metrics(vy, cal.predict(vp))}
     joblib.dump({"model": Calibrated(model, cal), "features": cols, **meta}, MODEL_DIR / f"lead{lead}.joblib")

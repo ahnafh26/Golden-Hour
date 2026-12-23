@@ -32,6 +32,7 @@ MODEL = "claude-haiku-5-5"   # cheap enough to label every evening; graded again
 BATCH_FILE = DATA_DIR / "claude_batches.json"
 REQUESTS_PER_BATCH = 150   # keeps each batch far below the 256 MB limit
 IMG_WIDTH = 800            # colour judgement doesn't need more; keeps image tokens down
+EFFORT = "medium"          # low under-called good evenings on the practice set
 N_EXAMPLES = 2             # rated example evenings per tier shown before each evening
 
 
@@ -100,7 +101,7 @@ def _params(cam, local_date: str, model: str) -> dict | None:
     return dict(
         model=model, max_tokens=8000, system=RUBRIC,
         messages=[{"role": "user", "content": content}],
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": JSON_SCHEMA}},
+        output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": JSON_SCHEMA}},
     )
 
 
@@ -166,6 +167,18 @@ def label_rated(split: str, model: str, workers: int = 4):
     log.info("labelled %d/%d", done, len(nights))
 
 
+def rescore(model: str):
+    """Recompute stored scores from the saved label json after the score formula changes (no API calls)."""
+    con = db.conn()
+    rows = con.execute("SELECT cam_id, local_date, json FROM labels WHERE labeler=?", (f"claude:{model}",)).fetchall()
+    for r in rows:
+        lab = clamp_label(json.loads(r["json"]))
+        con.execute("UPDATE labels SET usable=?, score=? WHERE cam_id=? AND local_date=? AND labeler=?",
+                    (int(lab["usable"]), label_score(lab), r["cam_id"], r["local_date"], f"claude:{model}"))
+    con.commit()
+    log.info("rescored %d labels", len(rows))
+
+
 def _cid(cam_id: str, d: str) -> str:
     return f"{cam_id}__{d}"
 
@@ -222,6 +235,7 @@ def main():
     o = sub.add_parser("one"); o.add_argument("cam"); o.add_argument("date")
     s = sub.add_parser("submit"); s.add_argument("--n", type=int, default=300)
     sub.add_parser("collect")
+    sub.add_parser("rescore", help="recompute scores from stored labels after the formula changes")
     rt = sub.add_parser("rated", help="label the hand-rated evenings, then run golden_hour.label.grade")
     rt.add_argument("--split", default="practice", choices=["practice", "exam"])
     ap.add_argument("--model", default=MODEL)
@@ -229,6 +243,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if a.cmd == "one":
         print(json.dumps(label_one(a.cam, a.date, a.model), indent=1))
+    elif a.cmd == "rescore":
+        rescore(a.model)
     elif a.cmd == "rated":
         label_rated(a.split, a.model)
     elif a.cmd == "submit":

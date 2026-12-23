@@ -70,7 +70,7 @@ def validate(data: dict, rays: dict):
         if not g:
             raise InvalidForecast(f"{n['date']}: no grid")
         cells = g["nlat"] * g["nlon"]
-        for k in ("p", "high_mid", "low_sun", "low_over", "smoke"):
+        for k in ("p", "high_mid", "low_sun", "low_over", "smoke") + (("spread_q",) if "spread_q" in g else ()):
             if len(g[k]) != cells:
                 raise InvalidForecast(f"{n['date']}: {k} has {len(g[k])} cells, expected {cells}")
         if not any(v >= 0 for v in g["p"]):

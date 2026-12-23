@@ -24,6 +24,7 @@ from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
 from .weather import smoke
+from .weather.sector import sector_cols
 from .weather.features import (DISTANCES, FEATURE_VERSION, local_ray_features, ray_profile, smoke_features,
                                time_weights)
 
@@ -54,6 +55,10 @@ GRID = dict(lat0=41.5, lon0=-91.0, step=0.25, nlat=37, nlon=69)
 
 OOD_MAX = 0.05            # refuse a point if more than this share of its ray falls outside the weather crop
 TRAIN_LEAD_HOURS = {0: 10, 1: 34, 2: 58}   # forecast hours the per-lead models were trained on (12Z runs)
+# how much the sky differs across rays at -20/0/+20 deg (low cloud toward sun + high/mid canvas ranges).
+# Quartile edges from training evenings; on held-out evenings AUC fell 0.73 -> 0.68 from the lowest to the
+# highest quartile and Brier rose 0.159 -> 0.169, so it feeds the page's confidence indicator.
+SPREAD_EDGES = [9.0, 20.9, 37.1]
 
 
 def _load(path) -> dict:
@@ -106,6 +111,8 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, d
             else:
                 stats["time_" + f["time_status"]] += 1
                 f.update(smoke_features(float(lat), float(lon), d, lead_days))
+                sc = sector_cols(grids, float(lat), float(lon), d)
+                f["sector_spread"] = (sc["sec_range_low_horizon_mean"] + sc["sec_range_canvas_100"]) if sc else np.nan
             rows.append(f)
             pr = local_profile(grids, float(lat), float(lon), d) if f is not None else None
             for k in prof:
@@ -120,7 +127,9 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int) -> tuple[dict, d
     pack = lambda a: base64.b64encode(np.clip(np.round(np.array(a)), 0, 100).astype(np.uint8).tobytes()).decode()  # noqa: E731
     rays = {"dist": [int(x) for x in DISTANCES], **{k: pack(v) for k, v in prof.items()}}
     out = dict(**g, p=[int(round(x * 100)) if x >= 0 else -1 for x in p], high_mid=col("canvas_100"),
-               low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"), rays=rays)
+               low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"),
+               spread_q=[int(np.searchsorted(SPREAD_EDGES, f["sector_spread"])) if f is not None and np.isfinite(f.get("sector_spread", np.nan)) else -1
+                         for f in rows], rays=rays)
     return out, stats
 
 

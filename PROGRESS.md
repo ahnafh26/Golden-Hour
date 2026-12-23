@@ -27,9 +27,12 @@
   - tiers good/okay/bad; ~1 in 5 good; my own repeat consistency 12/15 (80%) = realistic ceiling
   - practice split (80) for tuning the rubric, exam split (85) graded once
 - auto colour labels vs my ratings (exam): catch 62%, hit 50%, AUC 0.77 - the bar haiku has to beat
-- haiku labeller ready (6 rated examples cached up front, low effort, 800px frames); needs ANTHROPIC_API_KEY
-  - `python -m golden_hour.label.claude rated --split practice` then `python -m golden_hour.label.grade --split practice`
-  - all evenings via batch ~$10
+- haiku labeller (claude-haiku-5-5, medium effort, 6 rated examples uploaded once + cached, 800px frames)
+  - round 1 (strict wording, low effort): never said good - catch 0%
+  - round 2 (generous about sun on water / low glow, medium effort, score = verdict + colour strength/extent):
+    practice catch 100% hit 52% AUC 0.91
+  - EXAM (85 untouched evenings): catch 76%, hit 73%, agreement 87%, AUC 0.94 vs auto 62% / 50% / 75% / 0.77
+  - ~$0.0004 per evening; all 13.6k submitted as batches, the daily job's `label.claude collect` ingests them
 
 ## todo
 - hand label ~300 nights (`python -m golden_hour.label.ui`) - biggest lever

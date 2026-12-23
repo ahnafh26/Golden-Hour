@@ -265,3 +265,11 @@ def test_ai_labels_record_rubric_version(monkeypatch):
     claude._store("cam", "2025-01-02", "claude-haiku-5-5", {"usable": True, "tier": "good", "intensity": 3, "extent": 2,
                                                              "clarity": 3})
     assert stored["json"]["rubric_version"].startswith("rubric-") and stored["json"]["examples"] == ["cam/2025-01-01"]
+
+
+def test_kappa_known_values():
+    from golden_hour.label.agreement import cohen_kappa, weighted_kappa
+    assert cohen_kappa([1, 1, 0, 0], [1, 1, 0, 0]) == 1.0
+    assert abs(cohen_kappa([1, 0, 1, 0], [1, 1, 0, 0])) < 1e-9          # chance-level agreement
+    assert weighted_kappa([0, 1, 2], [0, 1, 2]) == 1.0
+    assert weighted_kappa([0, 0, 2, 2], [0, 1, 2, 1]) > weighted_kappa([0, 0, 2, 2], [2, 1, 0, 1])

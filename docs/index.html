@@ -381,12 +381,14 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "nume
 const plus = (iso, k) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + k)).toISOString().slice(0, 10); };
 const dayName = (iso) => iso === today() ? "tonight" : iso === plus(today(), 1) ? "tomorrow" : new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" }).format(new Date(iso + "T12:00Z")).toLowerCase();
 const inGrid = (g, la, lo) => la >= g.lat0 && la <= g.lat0 + g.step * (g.nlat - 1) && lo >= g.lon0 && lo <= g.lon0 + g.step * (g.nlon - 1);
+// the forecast for the ~25 km weather cell a location falls in. No interpolation between cells: the
+// weather data can't tell two streets apart, so the page shouldn't pretend to. p < 0 = not forecastable.
 function lookup(n, la, lo) {
   const g = n.grid; if (!g || !inGrid(g, la, lo)) return null;
-  const fi = (la - g.lat0) / g.step, fj = (lo - g.lon0) / g.step, i0 = Math.min(Math.floor(fi), g.nlat - 2), j0 = Math.min(Math.floor(fj), g.nlon - 2), di = fi - i0, dj = fj - j0;
-  const at = (a, i, j) => a[i * g.nlon + j], ni = Math.round(fi), nj = Math.round(fj);
-  const p = (1 - di) * (1 - dj) * at(g.p, i0, j0) + (1 - di) * dj * at(g.p, i0, j0 + 1) + di * (1 - dj) * at(g.p, i0 + 1, j0) + di * dj * at(g.p, i0 + 1, j0 + 1);
-  return { p: p / 100, hm: at(g.high_mid, ni, nj), ls: at(g.low_sun, ni, nj), lo: at(g.low_over, ni, nj), sm: at(g.smoke, ni, nj) };
+  const ni = Math.round((la - g.lat0) / g.step), nj = Math.round((lo - g.lon0) / g.step), i = ni * g.nlon + nj;
+  if (g.p[i] < 0) return null;
+  return { p: g.p[i] / 100, hm: g.high_mid[i], ls: g.low_sun[i], lo: g.low_over[i], sm: g.smoke[i],
+           cell: { lat: g.lat0 + ni * g.step, lon: g.lon0 + nj * g.step, km: Math.round(g.step * 111) } };
 }
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const tier = (p) => p >= 0.45 ? "great" : p >= 0.35 ? "good" : p >= 0.24 ? "average" : "poor";
@@ -427,7 +429,7 @@ let RAYS = null, ANALOGS = null, extrasLoaded = false;
 const rayCache = {};
 const lazy = (url) => fetch(url, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
 function profileAt(n, la, lo) {
-  const r = RAYS && RAYS[n.date], g = n.grid;
+  const r = RAYS && RAYS.version === DATA.version && RAYS.nights && RAYS.nights[n.date], g = n.grid;
   if (!r || !g) return null;
   if (!rayCache[n.date]) rayCache[n.date] = Object.fromEntries(["L", "M", "H"].map((k) => [k, Uint8Array.from(atob(r[k]), (c) => c.charCodeAt(0))]));
   const ni = Math.round((la - g.lat0) / g.step), nj = Math.round((lo - g.lon0) / g.step), D = r.dist.length, o = (ni * g.nlon + nj) * D;
@@ -511,6 +513,13 @@ function drawAnalogs(f) {
 $("lightbox").onclick = () => $("lightbox").classList.remove("on");
 addEventListener("keydown", (e) => { if (e.key === "Escape") $("lightbox").classList.remove("on"); });
 
+/* ---------- freshness ---------- */
+function ageHours() { return (Date.now() - Date.parse(DATA.issued || DATA.generated)) / 36e5; }
+function staleText() {
+  const h = ageHours(), when = new Date(Date.parse(DATA.issued || DATA.generated)).toLocaleString("en-CA", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).toLowerCase();
+  return h > 30 ? `stale: last updated ${when} (${Math.round(h)} h ago), newer forecasts failed.` : `updated ${when}.`;
+}
+
 /* ---------- screens ---------- */
 const col = $("col");
 function swap(tpl, after) {
@@ -564,7 +573,7 @@ function render() {
   let near = list.filter((s) => s.d <= 250); $("spotsT").textContent = near.length >= 3 ? "best spots nearby" : "best spots in ontario";
   if (near.length < 3) near = list;
   $("spots").innerHTML = near.sort((a, b) => b.p - a.p).slice(0, 5).map((s) => `<li data-n="${esc(s.name)}" data-la="${s.lat}" data-lo="${s.lon}"><span>${esc(s.name.toLowerCase())}</span><span>${Math.round(s.p * 100)}%</span><span>${Math.round(s.d)} km</span></li>`).join("");
-  $("upd").textContent = `forecast from the ${DATA.gfs_run} gfs run. a forecast, not a promise.`;
+  $("upd").textContent = `${staleText()} forecast from the ${DATA.gfs_run} gfs run (${DATA.source || "noaa gfs"}). a forecast, not a promise.`;
   const dirName = dirs[Math.round(st.az / 22.5) % 16];
   $("gfsRun").textContent = DATA.gfs_run.toLowerCase();
   $("azTxt").textContent = `${dirName}, ${Math.round(st.az)}°`;
@@ -572,7 +581,7 @@ function render() {
   drawDiagram(profileAt(n, place.lat, place.lon), dirName);
   drawAnalogs(f);
   if (!RAYS || !ANALOGS) {   // fetched once, after the first search
-    Promise.all([RAYS || lazy("rays.json"), ANALOGS || lazy("analogs.json")]).then(([r, a]) => {
+    Promise.all([RAYS || lazy(`rays.json?v=${encodeURIComponent(DATA.version || "")}`), ANALOGS || lazy("analogs.json")]).then(([r, a]) => {
       RAYS = r; ANALOGS = a; extrasLoaded = true;
       if (place && $("dsvg")) { drawDiagram(profileAt(nights[nightIdx], place.lat, place.lon), dirName); drawAnalogs(lookup(nights[nightIdx], place.lat, place.lon)); }
     });

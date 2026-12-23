@@ -59,7 +59,8 @@ Stage 2 - weather pipeline
       HRDPS: total cloud only (no layers), ~30-day archive -> not usable for training as-is.
       HRRR: native L/M/H cloud + smoke, AWS archive from 2014, covers Ontario to ~52N -> best candidate.
       NEEDS A DECISION: backfill is ~20+ GB of downloads (lead 0 only) before any backtest.
-- [ ] if adopted: backtest + retrain/calibrate; keep GFS for distant ray samples
+- [x] HRRR adopted (user ok'd the download): backtest site+future 0.693 -> 0.713; retrained + calibrated;
+      GFS kept for the distant ray; gfs-only fallback model; 5 km site grid over southern ontario
 - [x] sector sampling (several rays + spatial spread): no skill gain, but spread marks uncertain evenings -> confidence
 - [x] lake-effect / shoreline hypothesis: no winter penalty at the shore; open-water views under-forecast
       Mar-Oct (view effect) - see reports/evaluation.md.

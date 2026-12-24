@@ -315,3 +315,29 @@ def test_report_regeneration_keeps_investigations(tmp_path, monkeypatch):
     E.write_markdown(rep)
     out = md.read_text(encoding="utf-8")
     assert "a finding" in out and "reliability" in out
+
+
+def _try_lock_in_child(path):
+    import subprocess
+    from pathlib import Path
+    import sys
+    code = ("import sys; from golden_hour.joblock import pipeline_lock, Busy\n"
+            "try:\n    with pipeline_lock(wait=False, path=sys.argv[1]): sys.exit(0)\n"
+            "except Busy:\n    sys.exit(3)\n")
+    return subprocess.run([sys.executable, "-c", code, str(path)], cwd=Path(__file__).resolve().parent.parent).returncode
+
+
+def test_pipeline_lock_is_exclusive_and_released(tmp_path):
+    from golden_hour.joblock import pipeline_lock
+    p = tmp_path / "pipeline.lock"
+    with pipeline_lock(wait=False, path=p):
+        assert _try_lock_in_child(p) == 3       # a second job is refused while the first runs
+    assert _try_lock_in_child(p) == 0           # and gets it once the first is done
+
+
+def test_save_model_leaves_no_partial_file(tmp_path):
+    from golden_hour.model.train import save_model
+    import joblib
+    out = tmp_path / "lead0.joblib"
+    save_model({"a": 1}, out)
+    assert joblib.load(out) == {"a": 1} and not list(tmp_path.glob("*.tmp"))

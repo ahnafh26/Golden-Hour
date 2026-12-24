@@ -12,6 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from golden_hour.config import DATA_DIR  # noqa: E402
+from golden_hour.joblock import pipeline_lock  # noqa: E402
 from golden_hour.keepawake import keep_awake  # noqa: E402
 from golden_hour.publish import publish, run_step  # noqa: E402
 
@@ -44,7 +45,7 @@ STEPS = [
 
 logging.basicConfig(filename=DATA_DIR / "daily.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
-with keep_awake():
+with pipeline_lock(wait=True), keep_awake():   # waits for a running refresh to finish
     for step in STEPS:
         r = run_step(PY, step)
         level = logging.INFO if r.returncode == 0 else logging.ERROR

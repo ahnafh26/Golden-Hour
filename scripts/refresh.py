@@ -12,11 +12,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from golden_hour.config import DATA_DIR  # noqa: E402
+from golden_hour.joblock import Busy, pipeline_lock  # noqa: E402
 from golden_hour.keepawake import keep_awake  # noqa: E402
 from golden_hour.publish import publish, run_step  # noqa: E402
 
 PY = sys.executable.replace("pythonw.exe", "python.exe")
 logging.basicConfig(filename=DATA_DIR / "refresh.log", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+try:
+    lock = pipeline_lock(wait=False)
+    lock.__enter__()   # held until this process exits
+except Busy:
+    logging.info("daily job is running, skipping this refresh (it publishes its own forecast)")
+    sys.exit(0)
 with keep_awake():
     ok = True
     for step in (["-m", "golden_hour.predict"], ["-m", "golden_hour.site"]):

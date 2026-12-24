@@ -54,3 +54,9 @@
 - gfs before 2021-03-22 has no low/mid/high cloud, so training starts 2021-03-23
 - eccodes decoding isn't thread safe (lock in gfs.py)
 - laptop sleeping kills long jobs - keepawake.py helps but lid closed still sleeps
+
+dec 24
+- laptop slept through the 6:20 refresh and the 10:47 daily run; on wake at 2:04 pm windows started both at once.
+  added a pipeline lock (golden_hour/joblock.py): the daily job waits for a running refresh, a refresh skips
+  while the daily job runs. the OS drops the lock if a job crashes, so it can't get stuck.
+- model files are now written to a temp file and renamed, so a forecast never loads a half-written model.

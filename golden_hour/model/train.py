@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 from datetime import datetime
 
 import joblib
@@ -44,6 +45,13 @@ def make_rf(class_weight=None, seed=0):
 def make_gb(seed=0):
     return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
                                           l2_regularization=1.0, random_state=seed)
+
+
+def save_model(obj, path):
+    """Write then rename, so a forecast run never loads a half-written model."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    joblib.dump(obj, tmp)
+    os.replace(tmp, path)
 
 
 def load_labels() -> pd.DataFrame:
@@ -90,15 +98,15 @@ def train_lead(lead: int) -> dict | None:
             "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset",
             # validation-only diagnostics of the calibrator (not a test score - see reports/evaluation.md)
             "oof_raw": point_metrics(vy, vp), "oof_calibrated": point_metrics(vy, cal.predict(vp))}
-    joblib.dump({"model": Calibrated(model, cal), "features": cols, **meta}, MODEL_DIR / f"lead{lead}.joblib")
+    save_model({"model": Calibrated(model, cal), "features": cols, **meta}, MODEL_DIR / f"lead{lead}.joblib")
     hr = [c for c in cols if c.startswith("hr_")]
     if hr:   # explicit fallback for when hrrr isn't available at forecast time: same recipe, gfs-only columns
         gcols = [c for c in cols if c not in hr]
         gp, gy = inner_oof(df, gcols, class_weight=None)
         gmodel = make_model(class_weight=None).fit(df[gcols].values, df["good"].values)
-        joblib.dump({"model": Calibrated(gmodel, Calibrator("platt").fit(gp, gy)), "features": gcols,
-                     **{**meta, "model_version": version + "-gfs", "fallback_for": version}},
-                    MODEL_DIR / f"lead{lead}_gfs.joblib")
+        save_model({"model": Calibrated(gmodel, Calibrator("platt").fit(gp, gy)), "features": gcols,
+                    **{**meta, "model_version": version + "-gfs", "fallback_for": version}},
+                   MODEL_DIR / f"lead{lead}_gfs.joblib")
     log.info("lead %d: %s, %d rows, oof brier raw %.4f -> calibrated %.4f", lead, version, len(df),
              meta["oof_raw"]["brier"], meta["oof_calibrated"]["brier"])
     return {**meta, "features": cols}

@@ -90,16 +90,6 @@ button { font: inherit; color: inherit; }
 .credit { position: absolute; right: 16px; top: 12px; margin: 0; font-size: 11.5px; color: rgba(255,255,255,.62); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .covmsg { font-size: 18px; font-weight: 300; max-width: 30em; }
 
-/* sky toward the sunset strip */
-.cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(78px, 1fr); gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -6px; padding: 0 6px; }
-.cells::-webkit-scrollbar { display: none; }
-.cell { text-align: center; padding: 14px 4px 12px; border-radius: 16px; }
-.cell.you { background: var(--panel2); border: 1px solid var(--line); }
-.cell .d { font-size: 13px; color: var(--mute); }
-.cell .lo { font-size: 11px; color: var(--cool); height: 15px; margin-top: 2px; }
-.cell svg { width: 36px; height: 36px; margin: 2px auto 4px; display: block; }
-.cell .v { font-size: 21px; font-weight: 400; }
-.cell .v small { font-size: 12px; color: var(--mute); margin-left: 1px; }
 .skel { color: var(--dim); font-size: 14px; padding: 26px 4px; }
 
 /* days */
@@ -148,25 +138,14 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
 .lower .wide { grid-column: 1 / -1; }
 .lower > * { min-width: 0; }
-.why { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: center; }
-.why .k { font-size: 13.5px; color: var(--mute); white-space: nowrap; }
-.meter { display: flex; align-items: center; gap: 10px; }
-.meter .tr { flex: 0 0 110px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
-.meter .tr i { display: block; height: 100%; border-radius: 6px; }
-.meter .good i { background: var(--good); } .meter .ok i { background: var(--ok); } .meter .bad i { background: var(--bad); }
-.meter .val { width: 46px; font-size: 13.5px; }
-.meter .txt { font-size: 13.5px; color: #d8d1c8; }
 .xs-wrap { overflow-x: auto; margin: 0 -4px; padding: 2px 4px 6px; }
-.xs { display: grid; grid-template-columns: 74px repeat(var(--n), minmax(40px, 1fr)) 44px; gap: 4px; min-width: 640px; align-items: stretch; }
+.xs { display: grid; grid-template-columns: 64px repeat(var(--n), minmax(26px, 1fr)) 40px; gap: 4px; min-width: 520px; align-items: stretch; }
 .xs .rl { font-size: 12.5px; color: var(--mute); display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
-.xs .rl small { color: var(--dim); font-size: 11px; }
-.xs .rl { position: sticky; left: -4px; z-index: 1; background: #232120; padding-left: 4px; }
 .xs .hd { font-size: 11.5px; color: var(--mute); text-align: center; padding-bottom: 2px; }
 .xs .hd.you { color: var(--text); font-weight: 500; }
-.xs .c { height: 40px; border-radius: 8px; display: grid; place-items: center; font-size: 12.5px; color: var(--dim); background: rgba(255,255,255,.03);
+.xs .c { height: 34px; border-radius: 8px; background: rgba(255,255,255,.03);
   opacity: 0; transform: scale(.92); transition: opacity .35s ease, transform .35s ease; }
 .xs.in .c { opacity: 1; transform: none; }
-.xs .c.hot { color: #1b1714; font-weight: 600; } .xs .c.warm { color: var(--text); }
 .xs .sun { grid-column: -2; grid-row: 2 / span 4; display: grid; place-items: center; }
 .xs .sun i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle, #fff1cc 0 30%, #ffb35c 55%, rgba(255,122,80,0) 72%); box-shadow: 0 0 26px rgba(255,170,80,.55); }
 .xs .lt { height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; }
@@ -175,6 +154,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .xs .lt.x { background: rgba(239,139,126,.22); color: #ffb3a8; font-weight: 600; }
 .xs .span { grid-column: var(--a) / var(--b); font-size: 11.5px; color: var(--mute); text-align: center; border-top: 1px solid var(--line2); padding-top: 5px; margin-top: 2px; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px; color: var(--mute); margin-top: 12px; }
+.legend .lv i { margin-left: 6px; } .legend .lv i:first-child { margin-left: 0; }
 .legend .ramp { display: inline-block; width: 90px; height: 8px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.04), #b9aee8); vertical-align: middle; margin: 0 6px; }
 .legend i { display: inline-block; width: 18px; height: 8px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
 .caption { font-size: 14px; color: #d8d1c8; margin: 12px 0 0; }
@@ -236,6 +216,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
   .rail a.ic { width: 56px; height: 46px; }
   .content { padding: 18px 16px 24px; }
   .pill .lbl { display: none; } .pill { padding: 12px 14px; }
+  .xs .rl { position: sticky; left: -4px; z-index: 1; background: #252321; padding-left: 4px; }
   .locb .lbl { display: none; } .search .locb { padding: 10px 12px; }
   .hero { flex-direction: column; min-height: 0; }
   .hero-in { padding: 54px 22px 20px; }
@@ -244,8 +225,6 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
   .days { gap: 8px; } .day { padding: 14px 4px; } .day svg { width: 36px; height: 36px; } .day .p { font-size: 22px; }
   .lower { grid-template-columns: 1fr; }
   .acc, .steps { grid-template-columns: 1fr; }
-  .why { grid-template-columns: 1fr; gap: 4px; } .why .k { margin-top: 10px; }
-  .meter { flex-wrap: wrap; } .meter .txt { flex-basis: 100%; }
   .why3 b { font-size: 16px; }
   :root { --pad: 18px; }
 }
@@ -332,11 +311,11 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
         <p class="hnote" id="pctSub"></p>
         <p class="credit" id="credit"></p>
       </section>
-      <section class="card strip" aria-labelledby="stripT">
-        <h3 id="stripT">The sky toward the sunset <small id="stripSub"></small></h3>
-        <div class="cells" id="cells"><p class="skel">Loading the cloud profile…</p></div>
-      </section>
       <div class="days" id="days" role="tablist" aria-label="Forecast day"></div>
+      <section class="card" id="diagram"><h3>Clouds toward the sunset <small id="xsSub"></small></h3>
+        <div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud cover from your spot to 700 km toward the sunset, described below" aria-describedby="dcap"></div></div>
+        <div class="legend"><span class="lv"><i style="background:rgba(169,155,224,.05)"></i>Clear <i style="background:rgba(169,155,224,.3)"></i>Some <i style="background:rgba(169,155,224,.6)"></i>Lots <i style="background:rgba(169,155,224,.92)"></i>Overcast</span><span><i style="background:linear-gradient(90deg, rgba(244,163,67,.35), rgba(255,207,138,.55))"></i>Sunlight reaches this far</span><span><i style="background:rgba(239,139,126,.3)"></i>Low cloud blocks it</span></div>
+        <p class="caption" id="dcap"></p></section>
       </div>
 
       <aside class="side">
@@ -354,11 +333,6 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
     </div>
 
     <div class="lower">
-      <section class="card wide" id="diagram"><h3>Cloud cross-section <small id="xsSub">you → 700 km toward the sunset</small></h3>
-        <div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud cover from your spot to 700 km toward the sunset, described below" aria-describedby="dcap"></div></div>
-        <div class="legend"><span>Cloud cover <span class="ramp"></span> 0 → 100%</span><span><i style="background:linear-gradient(90deg, rgba(244,163,67,.35), rgba(255,207,138,.55))"></i>Sunlight reaches this far</span><span><i style="background:rgba(239,139,126,.3)"></i>Low cloud blocks it</span></div>
-        <p class="caption" id="dcap"></p></section>
-      <section class="card wide"><h3>Why</h3><div class="why" id="why"></div></section>
       <section class="card wide"><h3>Past evenings with weather like this <small>other places, not your view</small></h3><div id="analogs"><p class="note">Loading past evenings…</p></div></section>
     </div>
     <div class="lower" id="info"></div>
@@ -509,19 +483,6 @@ function profileAt(n, la, lo) {
   const b = rayCache[n.date], cut = (a) => Array.from(a.subarray(o, o + D));
   return { dist: r.dist, L: cut(b.L), M: cut(b.M), H: cut(b.H) };
 }
-function drawStrip(prof, dir) {
-  const box = $("cells"); if (!box) return;
-  $("stripSub").textContent = `looking ${dir.toUpperCase()}`;
-  if (!prof) { box.innerHTML = `<p class="skel">${extrasLoaded ? "The cloud profile isn't available right now." : "Loading the cloud profile…"}</p>`; return; }
-  const want = [0, 50, 100, 150, 200, 300, 450, 700], used = new Set();
-  const pick = want.map((w) => { let bi = 0; prof.dist.forEach((d, i) => { if (Math.abs(d - w) < Math.abs(prof.dist[bi] - w)) bi = i; }); return bi; }).filter((i) => !used.has(i) && used.add(i));
-  box.innerHTML = pick.map((i) => {
-    const L = prof.L[i], up = Math.max(prof.M[i], prof.H[i]), d = prof.dist[i];
-    const ic = L >= 60 ? "overcast" : up >= 60 ? "high" : up >= 20 ? "partly" : L >= 30 ? "cloud" : "clear";
-    return `<div class="cell${d === 0 ? " you" : ""}" role="group" aria-label="${d ? d + " km" : "Overhead"}: high and mid cloud ${up}%, low cloud ${L}%">
-      <div class="d">${d ? d + " km" : "You"}</div><div class="lo">${L >= 20 ? "low " + L + "%" : ""}</div>${ICON[ic]}<div class="v">${up}<small>%</small></div></div>`;
-  }).join("");
-}
 function drawDiagram(prof, dir) {
   const box = $("xs");
   if (!box) return;
@@ -532,17 +493,18 @@ function drawDiagram(prof, dir) {
   D.forEach((d, i) => { if (d >= 50 && prof.L[i] >= 60 && (block === null || d > block)) block = d; });
   const lit = block === null;
   const COL = { H: [207, 195, 255], M: [169, 155, 224], L: [124, 133, 151] };
+  // four levels, not exact numbers: past ~150 km this comes from a 25 km model, so 94% vs 100% means nothing
+  const LEVEL = [[10, "clear", 0.05], [35, "some", 0.3], [70, "lots", 0.6], [101, "overcast", 0.92]];
   const cell = (k, v) => {
-    const [r, g, b] = COL[k], a = 0.06 + 0.86 * (v / 100);
-    const cls = v >= 55 ? "c hot" : v >= 15 ? "c warm" : "c";
-    return `<div class="${cls}" style="background:rgba(${r},${g},${b},${a.toFixed(2)})">${v}</div>`;
+    const [r, g, b] = COL[k], [, word, a] = LEVEL.find(([hi]) => v < hi);
+    return `<div class="c" style="background:rgba(${r},${g},${b},${a})" title="${{ H: "High", M: "Mid", L: "Low" }[k]} cloud: ${word}"></div>`;
   };
-  $("xsSub").textContent = `you → 700 km, looking ${dir.toUpperCase()} toward the sunset`;
+  $("xsSub").textContent = `looking ${dir.toUpperCase()}, out to 700 km`;
   box.style.setProperty("--n", n);
   let h = `<div class="rl"></div>` + D.map((d) => `<div class="hd${d === 0 ? " you" : ""}">${d ? d : "You"}</div>`).join("") + `<div class="hd">sun</div>`;
-  const rows = [["H", "High", "6–12 km"], ["M", "Mid", "2–6 km"], ["L", "Low", "below 2 km"]];
-  rows.forEach(([k, name, alt], ri) => {
-    h += `<div class="rl">${name}<small>${alt}</small></div>` + D.map((d, i) => cell(k, prof[k][i])).join("");
+  const rows = [["H", "High"], ["M", "Mid"], ["L", "Low"]];
+  rows.forEach(([k, name], ri) => {
+    h += `<div class="rl">${name}</div>` + D.map((d, i) => cell(k, prof[k][i])).join("");
     if (ri === 0) h += `<div class="sun" aria-hidden="true"><i></i></div>`;
   });
   h += `<div class="rl">Sunlight</div>` + D.map((d) => {
@@ -710,7 +672,7 @@ function render() {
   if (!f) {
     $("verdict").textContent = "No forecast here";
     $("headline").innerHTML = '<span class="covmsg">This spot is outside the forecast area, or its view toward the sunset runs off the edge of the weather data. Try a point further south or east.</span>';
-    ["pct", "pctSub", "conf", "confWhy", "why", "why3", "range", "meta"].forEach((id) => { $(id).textContent = ""; });
+    ["pct", "pctSub", "conf", "confWhy", "why3", "range", "meta"].forEach((id) => { $(id).textContent = ""; });
     setHero("grey", place.name);
     return;
   }
@@ -736,7 +698,6 @@ function render() {
     <span class="lab" style="left:${X(typ * 100)}">typical ${Math.round(typ * 100)}%</span>`;
   $("why3").innerHTML = `<div><b>${f.hm}%</b><span>High/mid cloud</span></div><div><b>${100 - f.ls}%</b><span>Clear toward sun</span></div><div><b>${["None", "Light", "Medium", "Heavy"][f.sm] || "n/a"}</b><span>Smoke</span></div>`;
 
-  $("why").innerHTML = R.map(([k, v, frac, s2, t]) => `<span class="k">${k}</span><span class="meter"><span class="tr ${s2}"><i style="width:${Math.round(Math.max(0.04, Math.min(1, frac)) * 100)}%"></i></span><span class="val">${v}</span><span class="txt">${cap(t)}</span></span>`).join("");
   $("meta").innerHTML = `${esc(staleText())} Weather: ${esc(DATA.source || "NOAA GFS")}, run ${esc(DATA.gfs_run)}. `
     + (f.fine ? `<b>Effective resolution ~5 km</b>: cloud within ~150 km comes from NOAA HRRR (3 km grid), farther toward the sunset from GFS (25 km). `
               : `<b>Effective resolution ~${f.cell.km} km</b>. `)
@@ -755,13 +716,13 @@ photo link (optional):`;
   $("report").href = `https://github.com/ahnafh26/Golden-Hour/issues/new?labels=sunset-report&title=${encodeURIComponent(`sunset report ${n.date}`)}&body=${encodeURIComponent(body)}`;
   $("report").title = "Opens a public GitHub issue with the date, the weather cell (not your exact spot) and the forecast number. Nothing is sent unless you submit it.";
   const prof = profileAt(n, place.lat, place.lon);
-  drawStrip(prof, dir); drawDiagram(prof, dir); drawAnalogs(f);
+  drawDiagram(prof, dir); drawAnalogs(f);
   if (!RAYS || !ANALOGS) {   // fetched once, after the first search
     Promise.all([RAYS || lazy(`rays.json?v=${encodeURIComponent(DATA.version || "")}`), ANALOGS || lazy("analogs.json")]).then(([r, a]) => {
       RAYS = r; ANALOGS = a; extrasLoaded = true;
-      if (!place || !$("cells")) return;
+      if (!place || !$("xs")) return;
       const nn = nights[nightIdx], ff = lookup(nn, place.lat, place.lon), pr = profileAt(nn, place.lat, place.lon);
-      drawStrip(pr, dir); if (ff) { drawDiagram(pr, dir); drawAnalogs(ff); }
+      if (ff) { drawDiagram(pr, dir); drawAnalogs(ff); }
     });
   }
 }

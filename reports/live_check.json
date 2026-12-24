@@ -1,21 +1,76 @@
 {
- "generated": "2026-12-23T12:02",
+ "generated": "2026-12-24T15:29",
  "by_lead": {
   "0-24h": {
-   "n": 14,
-   "observed_good_rate": 0.2857142857142857,
-   "mean_forecast": 0.2057142857142857,
-   "brier": 0.1919128571428572,
-   "roc_auc": 0.6625,
-   "rule_auc": 0.8624999999999999,
+   "n": 21,
+   "observed_good_rate": 0.23809523809523808,
+   "mean_forecast": 0.1301904761904762,
+   "brier": 0.14199085714285714,
+   "roc_auc": 0.93125,
+   "rule_auc": 0.94375,
+   "note": "too few evenings to say much yet"
+  },
+  "24-48h": {
+   "n": 9,
+   "observed_good_rate": 0.0,
+   "mean_forecast": 0.1912222222222222,
+   "brier": 0.04728211111111111,
    "note": "too few evenings to say much yet"
   }
  },
  "recent": [
   {
    "cam": "blue_village",
-   "date": "2026-12-22",
-   "p": 0.285,
+   "date": "2026-12-23",
+   "p": 0.053,
+   "good": 0
+  },
+  {
+   "cam": "alpine_top",
+   "date": "2026-12-23",
+   "p": 0.037,
+   "good": 0
+  },
+  {
+   "cam": "rigaud_summit",
+   "date": "2026-12-23",
+   "p": 0.076,
+   "good": 0
+  },
+  {
+   "cam": "rigaud_base",
+   "date": "2026-12-23",
+   "p": 0.075,
+   "good": 0
+  },
+  {
+   "cam": "st_bruno",
+   "date": "2026-12-23",
+   "p": 0.056,
+   "good": 0
+  },
+  {
+   "cam": "tremblant_sud",
+   "date": "2026-12-23",
+   "p": 0.021,
+   "good": 0
+  },
+  {
+   "cam": "stannard_nnw",
+   "date": "2026-12-23",
+   "p": 0.029,
+   "good": 0
+  },
+  {
+   "cam": "toledo_nw",
+   "date": "2026-12-23",
+   "p": 0.044,
+   "good": 0
+  },
+  {
+   "cam": "toledo_channel",
+   "date": "2026-12-23",
+   "p": 0.044,
    "good": 0
   },
   {
@@ -34,7 +89,7 @@
    "cam": "rigaud_base",
    "date": "2026-12-22",
    "p": 0.28,
-   "good": 0
+   "good": 1
   },
   {
    "cam": "st_bruno",
@@ -88,12 +143,6 @@
    "cam": "keweenaw_allsky",
    "date": "2026-12-22",
    "p": 0.051,
-   "good": 0
-  },
-  {
-   "cam": "sarnia_402_front",
-   "date": "2026-12-22",
-   "p": 0.296,
    "good": 0
   }
  ],

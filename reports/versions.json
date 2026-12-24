@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T12:01:59",
+ "generated": "2026-12-24T15:28:35",
  "rubric_version": "rubric-8359945e",
  "cameras_version": "cams-d3b34dbcd6",
  "feature_version": "gfs025-ray-v4-hrrr",
@@ -10,71 +10,72 @@
    "rubric_versions": {}
   },
   "claude:claude-haiku-5-5": {
-   "n": 13606,
-   "usable": 12581,
+   "n": 13620,
+   "usable": 12593,
    "rubric_versions": {
-    "unversioned (rubric round 2, 2026-12-22)": 13606
+    "unversioned (rubric round 2, 2026-12-22)": 13606,
+    "rubric-8359945e": 14
    }
   },
   "auto:color-v1": {
-   "n": 13708,
-   "usable": 13616,
+   "n": 13717,
+   "usable": 13625,
    "rubric_versions": {}
   }
  },
  "frame_coverage": {
-  "full": 7819,
-  "sparse": 7229,
+  "full": 7825,
+  "sparse": 7232,
   "missed": 2796
  },
  "models": {
   "lead0": {
-   "model_version": "20261223-1158-L0",
+   "model_version": "20261224-1525-L0",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T11:58:54",
-   "rows": 11282,
+   "trained": "2026-12-24T15:25:47",
+   "rows": 11289,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset"
   },
   "lead0_gfs": {
-   "model_version": "20261223-1158-L0-gfs",
+   "model_version": "20261224-1525-L0-gfs",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T11:58:54",
-   "rows": 11282,
+   "trained": "2026-12-24T15:25:47",
+   "rows": 11289,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset"
   },
   "lead1": {
-   "model_version": "20261223-1200-L1",
+   "model_version": "20261224-1527-L1",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T12:00:29",
-   "rows": 11282,
+   "trained": "2026-12-24T15:27:14",
+   "rows": 11289,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset"
   },
   "lead1_gfs": {
-   "model_version": "20261223-1200-L1-gfs",
+   "model_version": "20261224-1527-L1-gfs",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T12:00:29",
-   "rows": 11282,
+   "trained": "2026-12-24T15:27:14",
+   "rows": 11289,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset"
   },
   "lead2": {
-   "model_version": "20261223-1201-L2",
+   "model_version": "20261224-1528-L2",
    "feature_version": "gfs025-ray-v4-hrrr",
    "rubric_version": "rubric-8359945e",
    "cameras_version": "cams-d3b34dbcd6",
-   "trained": "2026-12-23T12:01:54",
-   "rows": 11280,
+   "trained": "2026-12-24T15:28:29",
+   "rows": 11287,
    "calibration": "platt on out-of-fold predictions (3 chronological chunks, 7-day gap)",
    "excluded": "reserved human exam evenings; evenings with no frame within 15 min of sunset"
   }

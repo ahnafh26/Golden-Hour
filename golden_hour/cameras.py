@@ -49,7 +49,8 @@ _FIELDS = set(Camera.__dataclass_fields__) - {"extra"}
 
 
 def load_cameras(path=CAMERAS_FILE) -> list[Camera]:
-    raw = yaml.safe_load(open(path, encoding="utf-8"))["cameras"]
+    with open(path, encoding="utf-8") as f:
+        raw = yaml.safe_load(f)["cameras"]
     cams = []
     for c in raw:
         known = {k: v for k, v in c.items() if k in _FIELDS}

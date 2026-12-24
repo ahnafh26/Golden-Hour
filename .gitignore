@@ -12,5 +12,6 @@ data/
 *.idx
 !docs/img/*.jpg
 !docs/analogs/*.jpg
+!docs/hero/*.jpg
 # before/after screenshots of the site
 !notes/screenshots/*.png

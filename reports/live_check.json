@@ -1,47 +1,123 @@
 {
- "generated": "2026-12-25T11:59",
+ "generated": "2026-12-26T15:07",
  "by_lead": {
   "0-24h": {
-   "n": 36,
-   "observed_good_rate": 0.1388888888888889,
-   "mean_forecast": 0.119,
-   "brier": 0.09183816666666665,
-   "roc_auc": 0.9064516129032258,
-   "rule_auc": 0.9709677419354839,
+   "n": 47,
+   "observed_good_rate": 0.14893617021276595,
+   "mean_forecast": 0.16599999999999998,
+   "brier": 0.11474519148936171,
+   "roc_auc": 0.7714285714285715,
+   "rule_auc": 0.8875,
    "note": "too few evenings to say much yet"
   },
   "24-48h": {
-   "n": 24,
-   "observed_good_rate": 0.0,
-   "mean_forecast": 0.14908333333333332,
-   "brier": 0.030625999999999997,
+   "n": 35,
+   "observed_good_rate": 0.05714285714285714,
+   "mean_forecast": 0.18582857142857143,
+   "brier": 0.06799091428571429,
+   "roc_auc": 0.7348484848484849,
+   "rule_auc": 0.7803030303030303,
    "note": "too few evenings to say much yet"
   },
   "48-72h": {
-   "n": 14,
-   "observed_good_rate": 0.0,
-   "mean_forecast": 0.15250000000000002,
-   "brier": 0.032210357142857145,
+   "n": 25,
+   "observed_good_rate": 0.08,
+   "mean_forecast": 0.19384,
+   "brier": 0.08237576,
+   "roc_auc": 0.7282608695652174,
+   "rule_auc": 0.5652173913043479,
    "note": "too few evenings to say much yet"
   }
  },
  "recent": [
   {
    "cam": "blue_village",
-   "date": "2026-12-24",
-   "p": 0.165,
+   "date": "2026-12-25",
+   "p": 0.102,
+   "good": 1
+  },
+  {
+   "cam": "alpine_top",
+   "date": "2026-12-25",
+   "p": 0.116,
+   "good": 0
+  },
+  {
+   "cam": "rigaud_summit",
+   "date": "2026-12-25",
+   "p": 0.356,
+   "good": 0
+  },
+  {
+   "cam": "rigaud_base",
+   "date": "2026-12-25",
+   "p": 0.361,
+   "good": 0
+  },
+  {
+   "cam": "st_bruno",
+   "date": "2026-12-25",
+   "p": 0.352,
+   "good": 0
+  },
+  {
+   "cam": "tremblant_sud",
+   "date": "2026-12-25",
+   "p": 0.058,
+   "good": 0
+  },
+  {
+   "cam": "spectacle_reef_w",
+   "date": "2026-12-25",
+   "p": 0.247,
+   "good": 0
+  },
+  {
+   "cam": "white_shoal_wsw",
+   "date": "2026-12-25",
+   "p": 0.143,
+   "good": 0
+  },
+  {
+   "cam": "stannard_nnw",
+   "date": "2026-12-25",
+   "p": 0.398,
+   "good": 0
+  },
+  {
+   "cam": "toledo_nw",
+   "date": "2026-12-25",
+   "p": 0.537,
+   "good": 0
+  },
+  {
+   "cam": "toledo_channel",
+   "date": "2026-12-25",
+   "p": 0.537,
+   "good": 1
+  },
+  {
+   "cam": "wasaga_sunset",
+   "date": "2026-12-25",
+   "p": 0.087,
+   "good": 0
+  },
+  {
+   "cam": "keweenaw_allsky",
+   "date": "2026-12-25",
+   "p": 0.221,
+   "good": 0
+  },
+  {
+   "cam": "sarnia_402_front",
+   "date": "2026-12-25",
+   "p": 0.389,
    "good": 0
   },
   {
    "cam": "alpine_top",
    "date": "2026-12-24",
    "p": 0.181,
-   "good": 0
-  },
-  {
-   "cam": "rigaud_summit",
-   "date": "2026-12-24",
-   "p": 0.021,
    "good": 0
   },
   {
@@ -105,12 +181,6 @@
    "good": 0
   },
   {
-   "cam": "sarnia_402_front",
-   "date": "2026-12-24",
-   "p": 0.2,
-   "good": 0
-  },
-  {
    "cam": "blue_village",
    "date": "2026-12-23",
    "p": 0.053,
@@ -138,72 +208,6 @@
    "cam": "tremblant_sud",
    "date": "2026-12-23",
    "p": 0.021,
-   "good": 0
-  },
-  {
-   "cam": "spectacle_reef_w",
-   "date": "2026-12-23",
-   "p": 0.016,
-   "good": 0
-  },
-  {
-   "cam": "white_shoal_wsw",
-   "date": "2026-12-23",
-   "p": 0.027,
-   "good": 0
-  },
-  {
-   "cam": "stannard_nnw",
-   "date": "2026-12-23",
-   "p": 0.029,
-   "good": 0
-  },
-  {
-   "cam": "toledo_nw",
-   "date": "2026-12-23",
-   "p": 0.044,
-   "good": 0
-  },
-  {
-   "cam": "toledo_channel",
-   "date": "2026-12-23",
-   "p": 0.044,
-   "good": 0
-  },
-  {
-   "cam": "alpine_top",
-   "date": "2026-12-22",
-   "p": 0.181,
-   "good": 0
-  },
-  {
-   "cam": "rigaud_summit",
-   "date": "2026-12-22",
-   "p": 0.216,
-   "good": 1
-  },
-  {
-   "cam": "rigaud_base",
-   "date": "2026-12-22",
-   "p": 0.28,
-   "good": 1
-  },
-  {
-   "cam": "st_bruno",
-   "date": "2026-12-22",
-   "p": 0.277,
-   "good": 1
-  },
-  {
-   "cam": "tremblant_sud",
-   "date": "2026-12-22",
-   "p": 0.19,
-   "good": 1
-  },
-  {
-   "cam": "spectacle_reef_w",
-   "date": "2026-12-22",
-   "p": 0.099,
    "good": 0
   }
  ],

@@ -1,0 +1,30 @@
+{
+ "generated": "2026-12-26T02:33",
+ "by_lead_day": {
+  "0": {
+   "n": 0,
+   "good": 0,
+   "dates": 0,
+   "ours": null,
+   "sunsethue": null,
+   "diff_ci": null
+  },
+  "1": {
+   "n": 0,
+   "good": 0,
+   "dates": 0,
+   "ours": null,
+   "sunsethue": null,
+   "diff_ci": null
+  },
+  "2": {
+   "n": 0,
+   "good": 0,
+   "dates": 0,
+   "ours": null,
+   "sunsethue": null,
+   "diff_ci": null
+  }
+ },
+ "credit": "Comparison forecasts from [Sunsethue](https://sunsethue.com/), used for non-commercial comparison."
+}

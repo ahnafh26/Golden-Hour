@@ -74,6 +74,9 @@ Stage 3 - ground truth + live verification
       tooling ready: `calibrate --second-rater` (50 evenings) + `label.agreement` (kappa). needs a person.
 - [x] archive predictions before sunset; evaluate against later observations by fixed lead buckets,
       excluding evenings used in training (verify.py; forecasts already archived per issue time)
+- [~] head-to-head with Sunsethue on the same camera-evenings (sunsethue.py, started 2026-12-26).
+      fetched right after our daily forecast, paired within 2 h, scored by AUC with a bootstrap over
+      evenings -> reports/sunsethue_benchmark.md. needs ~4 weeks of evenings before it means anything.
 
 Stage 4 - refresh + publish
 - [x] separate inference (several times a day, esp. after new runs) from retraining/backfill

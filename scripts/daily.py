@@ -39,6 +39,9 @@ STEPS = [
     ["-m", "golden_hour.model.train"],
     ["-m", "golden_hour.verify"],
     ["-m", "golden_hour.predict"],
+    # right after our forecast, so the two are paired as made at the same moment (~240 of 1000 free credits)
+    ["-m", "golden_hour.sunsethue", "fetch"],
+    ["-m", "golden_hour.sunsethue", "report"],
     ["-m", "golden_hour.site"],
 ]
 

@@ -60,3 +60,15 @@ dec 24
   added a pipeline lock (golden_hour/joblock.py): the daily job waits for a running refresh, a refresh skips
   while the daily job runs. the OS drops the lock if a job crashes, so it can't get stuck.
 - model files are now written to a temp file and renamed, so a forecast never loads a half-written model.
+
+dec 26
+- started a head-to-head with sunsethue (free api key in .env as SUNSETHUE_API_KEY). the daily job asks it for
+  the next 3 sunsets at all 16 cameras right after our forecast (240 of 1000 free credits), pairs the two
+  forecasts made within 2 h of each other, and scores both on the same webcam evenings once labelled.
+  report: reports/sunsethue_benchmark.md (empty until evenings get labels).
+- terms: personal non-commercial use, credit sunsethue wherever its data appears. only the api, no scraping.
+- the api's /usage endpoint 500s with the key in the header (works as ?key=); /forecast is fine with the header.
+- can't be validated: their score is a quality index, not a probability, so only ranking (auc) is compared,
+  not calibration. labels are ours, not their definition of a good sunset. our cameras are mostly over water
+  in the great lakes, and it'll be winter-only for months. their own accuracy page (59% "mostly right") is
+  self-reported user ratings and isn't comparable to auc.

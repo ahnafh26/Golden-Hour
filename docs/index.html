@@ -201,6 +201,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .acc b { display: block; font-size: 30px; font-weight: 300; } .acc span { font-size: 12.5px; color: var(--mute); }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: s; }
 .steps li { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 13.5px; color: var(--mute); }
+.steps li:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
 .steps li b { display: block; color: var(--text); font-weight: 500; font-size: 14.5px; margin-bottom: 4px; }
 .steps li b::before { counter-increment: s; content: "0" counter(s) "  "; color: var(--sun); font-weight: 400; }
 .src { font-size: 12px; margin-top: 6px; }
@@ -238,7 +239,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 @media (max-width: 1120px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-  .steps { grid-template-columns: 1fr 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; } .steps li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; margin: 0; border-radius: 0; border: 0; min-height: 100vh; box-shadow: none; padding-bottom: 76px; }
@@ -387,13 +388,14 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
       <div><b>0.73</b><span>tomorrow · 0.71–0.74</span></div>
       <div><b>0.70</b><span>in 2 days · 0.68–0.71</span></div>
     </div>
-    <p class="note" style="margin-top:0">ROC-AUC is how often the model ranks a good evening above a dull one: 0.5 is a coin flip, a hand-written cloud rule scores 0.61. All numbers are on evenings the model never trained on, scored against AI grades of webcam photos (83 hand-rated evenings gave 0.81). On webcams <i>and</i> dates it never saw, the score is 0.71 (0.69–0.74). The percentages are calibrated: from about 25% upward they match how often those evenings turned out good to within a point; below that they run 3–4 points high. Its probabilities beat always guessing the typical rate by ~14% (Brier skill). Sunsets are hard to forecast; this is a nudge, not a promise.</p>
+    <p class="note" style="margin-top:0">ROC-AUC is how often the model ranks a good evening above a dull one: 0.5 is a coin flip, a hand-written cloud rule scores 0.61. All numbers are on evenings the model never trained on, scored against AI grades of webcam photos (83 hand-rated evenings gave 0.81). On webcams <i>and</i> dates it never saw, the score is 0.71 (0.69–0.74). The percentages are calibrated: from about 25% upward they match how often those evenings turned out good to within a point; below that they run 3–4 points high. A satellite update in the last hour lifts tonight's score to 0.77 (0.75 on webcams and dates it never saw). Its probabilities beat always guessing the typical rate by ~14% (Brier skill). Sunsets are hard to forecast; this is a nudge, not a promise.</p>
   </section>
   <section class="card wide" id="how"><h3>How this forecast works</h3>
     <ol class="steps">
-      <li><b>The weather forecast</b>Cloud at three heights (low, mid, high) from NOAA's GFS (~25 km grid) out to 700 km toward the sun, plus NOAA's HRRR model (3 km) for the first ~150 km tonight and tomorrow.<div class="src"><a href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast" target="_blank" rel="noopener">NOAA GFS</a> · <a href="https://rapidrefresh.noaa.gov/hrrr/" target="_blank" rel="noopener">NOAA HRRR</a> · run <span class="gfsRun"></span></div></li>
+      <li><b>The weather forecast</b>Cloud at three heights (low, mid, high) from NOAA's GFS (~25 km grid) out to 700 km toward the sun, plus NOAA's HRRR model (3 km) for the first ~150 km tonight and tomorrow.<div class="src"><a href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast" target="_blank" rel="noopener">NOAA GFS</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">ECCC HRDPS</a> · <a href="https://rapidrefresh.noaa.gov/hrrr/" target="_blank" rel="noopener">NOAA HRRR</a> · run <span class="gfsRun"></span></div></li>
       <li><b>The line toward the sun</b>Colour depends on the clouds between you and the sun, not just above you, so the forecast is sampled along the exact direction the sun sets from your spot.</li>
       <li><b>Wildfire smoke and lakes</b>Light smoke can deepen reds, heavy smoke washes them out (NOAA HMS). Open water toward the sunset tends to mean more colour.</li>
+      <li><b>A last look from space</b>About an hour before your sunset, cloud tops seen by NOAA's GOES satellite are added and tonight's chance is recalculated.</li>
       <li><b>Learning from the past</b>A model trained on 11,000+ camera-evenings filmed by webcams around the Great Lakes, each matched with the forecast for that evening and graded by an AI labeller checked against hand ratings.</li>
       <li><b>The number</b>The chance of a sky worth stopping to photograph. A typical evening is about <span class="typTxt"></span>, so 40% is well above average and still misses more often than it hits.</li>
       <li><b>Confidence is separate</b>How settled the forecast is: lower when the sunset is days away, neighbouring areas disagree, cloud varies across the sunset sky, or smoke data is missing, or when Canada's HRDPS model disagrees with NOAA about tonight's cloud. A low chance can still be a confident forecast.</li>

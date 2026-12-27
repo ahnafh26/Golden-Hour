@@ -19,7 +19,7 @@ from .config import DATA_DIR, REPO_DIR
 FORECAST_DIR = DATA_DIR / "forecast"
 DOCS = REPO_DIR / "docs"
 TYPICAL = 0.25  # share of evenings the labels call good (haiku labels) - the baseline the page compares against
-NIGHT_META = ("lead_hours", "train_lead_hours", "model_lead", "model_version", "valid_times", "smoke", "hrrr", "coverage")
+NIGHT_META = ("lead_hours", "train_lead_hours", "model_lead", "model_version", "valid_times", "smoke", "hrrr", "hrdps", "coverage")
 
 
 class InvalidForecast(ValueError):
@@ -70,7 +70,7 @@ def validate(data: dict, rays: dict):
         if not g:
             raise InvalidForecast(f"{n['date']}: no grid")
         cells = g["nlat"] * g["nlon"]
-        for k in ("p", "high_mid", "low_sun", "low_over", "smoke") + tuple(k for k in ("spread_q", "water") if k in g):
+        for k in ("p", "high_mid", "low_sun", "low_over", "smoke") + tuple(k for k in ("spread_q", "water", "ca_q") if k in g):
             if len(g[k]) != cells:
                 raise InvalidForecast(f"{n['date']}: {k} has {len(g[k])} cells, expected {cells}")
         if not any(v >= 0 for v in g["p"]):

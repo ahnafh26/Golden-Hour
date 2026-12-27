@@ -18,14 +18,14 @@ from zoneinfo import ZoneInfo
 import joblib
 import numpy as np
 
-from . import http
+from . import http, nowcast
 from .cameras import load_cameras
 from .config import DATA_DIR
 from .sun import sunset_utc
 from .weather import gfs
 from .weather import smoke
 from .weather.sector import sector_cols
-from .weather import hrrr
+from .weather import hrdps, hrrr
 from .weather.water import water_fraction
 from .weather.features import (DISTANCES, FEATURE_VERSION, local_ray_features, ray_profile, smoke_features,
                                time_weights)
@@ -97,7 +97,15 @@ def local_profile(grids: dict, lat: float, lon: float, d: date) -> dict | None:
     return {k: sum(pp[k] * w for pp, (_, w) in zip(parts, weights)) for k in parts[0]}
 
 
-def grid_forecast(grids: dict, bundle, d: date, lead_days: int, hgrids: dict | None = None) -> tuple[dict, dict]:
+def _keep(keep: dict | None, name: str, pts, rows, p, features):
+    """Remember tonight's model inputs so nowcast.py can add the satellite without redoing the forecast."""
+    if keep is not None:
+        X = np.array([[np.nan] * len(features) if f is None else [f[c] for c in features] for f in rows], dtype=np.float32)
+        keep[name] = dict(lat=[float(a) for a, _ in pts], lon=[float(b) for _, b in pts], X=X, p=np.asarray(p, float))
+
+
+def grid_forecast(grids: dict, bundle, d: date, lead_days: int, hgrids: dict | None = None,
+                  ca_grids: dict | None = None, keep: dict | None = None) -> tuple[dict, dict]:
     """Chance + main reasons for every grid point at that point's own sunset. -1 marks a point we can't
     forecast (no bracketing forecast hour, or its sunward ray leaves the weather crop)."""
     g = GRID
@@ -121,6 +129,8 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int, hgrids: dict | N
                 if hgrids:
                     f.update(hrrr.local_near_features(hgrids, float(lat), float(lon), d))
                 sc = sector_cols(grids, float(lat), float(lon), d)
+                if ca_grids:
+                    f["ca_q"] = hrdps.agreement(hrdps.gap(hrdps.features(ca_grids, float(lat), float(lon), d), f))
                 f["sector_spread"] = (sc["sec_range_low_horizon_mean"] + sc["sec_range_canvas_100"]) if sc else np.nan
             rows.append(f)
             pr = local_profile(grids, float(lat), float(lon), d) if f is not None else None
@@ -138,12 +148,14 @@ def grid_forecast(grids: dict, bundle, d: date, lead_days: int, hgrids: dict | N
     out = dict(**g, p=[int(round(x * 100)) if x >= 0 else -1 for x in p], high_mid=col("canvas_100"),
                low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"),
                water=[int(round(100 * f["water_50km"])) if f is not None else -1 for f in rows],
+               **({"ca_q": [f["ca_q"] if f is not None else -1 for f in rows]} if ca_grids else {}),
                spread_q=[int(np.searchsorted(SPREAD_EDGES, f["sector_spread"])) if f is not None and np.isfinite(f.get("sector_spread", np.nan)) else -1
                          for f in rows], rays=rays)
+    _keep(keep, "grid", [(a, b) for a in lats for b in lons], rows, p, bundle["features"])
     return out, stats
 
 
-def fine_forecast(grids: dict, hgrids: dict, bundle, d: date, lead_days: int) -> dict:
+def fine_forecast(grids: dict, hgrids: dict, bundle, d: date, lead_days: int, keep: dict | None = None) -> dict:
     """Chance + reasons on FINE_GRID (no cloud profiles or sector spread - the page takes those from the
     25 km cell). -1 marks points that can't be forecast."""
     g = FINE_GRID
@@ -165,6 +177,8 @@ def fine_forecast(grids: dict, hgrids: dict, bundle, d: date, lead_days: int) ->
         X = np.array([[rows[k][c] for c in bundle["features"]] for k in ok], dtype=float)
         p[ok] = bundle["model"].predict_proba(X)[:, 1]
     col = lambda k: [int(round(f[k])) if f is not None and np.isfinite(f[k]) else -1 for f in rows]  # noqa: E731
+    _keep(keep, "fine", [(g["lat0"] + g["step"] * i, g["lon0"] + g["step"] * j) for i in range(g["nlat"]) for j in range(g["nlon"])],
+          rows, p, bundle["features"])
     return dict(**g, p=[int(round(x * 100)) if x >= 0 else -1 for x in p], high_mid=col("canvas_100"),
                 low_sun=col("low_horizon_mean"), low_over=col("low_overhead"), smoke=col("smoke_near"),
                 water=[int(round(100 * f["water_50km"])) if f is not None else -1 for f in rows],
@@ -286,10 +300,12 @@ def forecast(days: int = 3) -> dict:
                 return None
             return float(bundle["model"].predict_proba(np.array([[f[c] for c in bundle["features"]]]))[0, 1])
 
-        spots = []
+        keep = {} if k == 0 and bundle is not None else None   # tonight only, for the last-hour satellite update
+        spots, spot_f = [], []
         for name, lat, lon in SPOTS:
             f = feats(lat, lon)
             pr = prob(f)
+            spot_f.append((f, pr))
             ss = sunset_utc(lat, lon, d).astimezone(LOCAL)
             spots.append(dict(name=name, lat=lat, lon=lon, sunset_local=ss.strftime("%H:%M"),
                               p_good=None if pr is None else round(pr, 3),
@@ -298,6 +314,11 @@ def forecast(days: int = 3) -> dict:
                               low_cloud_horizon=None if f is None else round(f["low_horizon_mean"]),
                               low_cloud_overhead=None if f is None else round(f["low_overhead"])))
         spots.sort(key=lambda s: -(s["p_good"] if s["p_good"] is not None else -1))
+        if keep is not None:
+            _keep(keep, "spots", [(a, b) for _, a, b in SPOTS], [f for f, _ in spot_f],
+                  [-1 if q is None else q for _, q in spot_f], bundle["features"])
+            keep["spots"]["names"] = [s[0] for s in SPOTS]
+        cam_f = []
         cams = []  # the webcams themselves, so the forecast can be checked against what they saw
         for cam in load_cameras():
             if bundle is None or not (cam.live or cam.archive):
@@ -305,6 +326,7 @@ def forecast(days: int = 3) -> dict:
             f = feats(cam.lat, cam.lon)
             pr = prob(f)
             if pr is not None:
+                cam_f.append((cam, f, pr))
                 cams.append(dict(cam_id=cam.id, p_good=round(pr, 3), rule_score=round(f["rule_score"], 3),
                                  lead_hours=round(gfs.fhour_for(run_date, run_hour, sunset_utc(cam.lat, cam.lon, d)), 1)))
         night = {"date": str(d), "forecast_hour": round(mid_fh), "model_lead": lead,
@@ -315,9 +337,15 @@ def forecast(days: int = 3) -> dict:
                  "hrrr": hrrr_note,
                  "spots": spots, "cams": cams}
         if bundle is not None:
-            night["grid"], night["coverage"] = grid_forecast(grids, bundle, d, lead_days, hg if use_hr else None)
+            # canada's model as a second opinion, tonight only (that's what reports/hrdps_test.json tested)
+            ca, night["hrdps"] = hrdps.latest(now, sunsets) if k == 0 else ({}, "tonight only")
+            night["grid"], night["coverage"] = grid_forecast(grids, bundle, d, lead_days, hg if use_hr else None, ca, keep)
             if use_hr:
-                night["fine"] = fine_forecast(grids, hg, bundle, d, lead_days)
+                night["fine"] = fine_forecast(grids, hg, bundle, d, lead_days, keep)
+        if keep is not None:
+            _keep(keep, "cams", [(c.lat, c.lon) for c, _, _ in cam_f], [f for _, f, _ in cam_f], [q for _, _, q in cam_f], bundle["features"])
+            keep["cams"]["names"] = [c.id for c, _, _ in cam_f]
+            nowcast.save_tonight(str(d), bundle["features"], keep)
         out["nights"].append(night)
     return out
 

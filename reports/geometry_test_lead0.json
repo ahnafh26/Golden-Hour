@@ -1,0 +1,94 @@
+{
+ "generated": "2026-12-27T02:24",
+ "lead_days": 0,
+ "evenings": 11315,
+ "added": [
+  "geo_open_deg",
+  "geo_gap_width",
+  "geo_gap_offset",
+  "geo_low_min",
+  "geo_low_std",
+  "geo_canvas_max",
+  "geo_canvas_std",
+  "geo_dlow_path",
+  "geo_dlow_0",
+  "geo_dcanvas"
+ ],
+ "schemes": {
+  "future_dates": {
+   "n": 8980,
+   "good_rate": 0.2302,
+   "roc_auc": {
+    "without": 0.7503,
+    "with": 0.7499,
+    "diff_ci95": [
+     -0.0031,
+     0.0022
+    ]
+   },
+   "brier": {
+    "without": 0.1532,
+    "with": 0.1531,
+    "diff_ci95": [
+     -0.0006,
+     0.0005
+    ]
+   },
+   "good_evenings_caught": {
+    "false_alarm_rate": 0.2,
+    "without": 0.5099,
+    "with": 0.5128
+   }
+  },
+  "unseen_sites": {
+   "n": 11308,
+   "good_rate": 0.2301,
+   "roc_auc": {
+    "without": 0.7476,
+    "with": 0.7446,
+    "diff_ci95": [
+     -0.005,
+     -0.0008
+    ]
+   },
+   "brier": {
+    "without": 0.1529,
+    "with": 0.1536,
+    "diff_ci95": [
+     0.0001,
+     0.0011
+    ]
+   },
+   "good_evenings_caught": {
+    "false_alarm_rate": 0.2,
+    "without": 0.5261,
+    "with": 0.525
+   }
+  },
+  "unseen_sites_future": {
+   "n": 2844,
+   "good_rate": 0.2475,
+   "roc_auc": {
+    "without": 0.7161,
+    "with": 0.7161,
+    "diff_ci95": [
+     -0.0042,
+     0.0046
+    ]
+   },
+   "brier": {
+    "without": 0.1682,
+    "with": 0.1678,
+    "diff_ci95": [
+     -0.0015,
+     0.0006
+    ]
+   },
+   "good_evenings_caught": {
+    "false_alarm_rate": 0.2,
+    "without": 0.4531,
+    "with": 0.4631
+   }
+  }
+ }
+}

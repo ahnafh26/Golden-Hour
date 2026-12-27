@@ -1,0 +1,102 @@
+{
+ "generated": "2026-12-27T02:33",
+ "lead_days": 0,
+ "evenings": 10921,
+ "added": [
+  "g_low_0",
+  "g_low_near",
+  "g_low_path",
+  "g_cloud_0",
+  "g_canvas_0",
+  "g_canvas_near",
+  "g_high_0",
+  "g_high_path",
+  "g_clear_path",
+  "g_clear_ray",
+  "g_gap_rays",
+  "g_first_clear_km",
+  "g_top_0",
+  "g_low_0_d1h",
+  "g_low_path_d1h",
+  "g_cloud_0_d1h",
+  "g_canvas_0_d1h",
+  "g_clear_path_d1h"
+ ],
+ "schemes": {
+  "future_dates": {
+   "n": 8863,
+   "good_rate": 0.2295,
+   "roc_auc": {
+    "without": 0.7525,
+    "with": 0.7732,
+    "diff_ci95": [
+     0.0148,
+     0.0269
+    ]
+   },
+   "brier": {
+    "without": 0.1521,
+    "with": 0.1477,
+    "diff_ci95": [
+     -0.0055,
+     -0.0033
+    ]
+   },
+   "good_evenings_caught": {
+    "false_alarm_rate": 0.2,
+    "without": 0.5231,
+    "with": 0.5482
+   }
+  },
+  "unseen_sites": {
+   "n": 10914,
+   "good_rate": 0.2288,
+   "roc_auc": {
+    "without": 0.7505,
+    "with": 0.7655,
+    "diff_ci95": [
+     0.0098,
+     0.0202
+    ]
+   },
+   "brier": {
+    "without": 0.1516,
+    "with": 0.1483,
+    "diff_ci95": [
+     -0.0045,
+     -0.002
+    ]
+   },
+   "good_evenings_caught": {
+    "false_alarm_rate": 0.2,
+    "without": 0.5214,
+    "with": 0.5507
+   }
+  },
+  "unseen_sites_future": {
+   "n": 2784,
+   "good_rate": 0.2457,
+   "roc_auc": {
+    "without": 0.7123,
+    "with": 0.7524,
+    "diff_ci95": [
+     0.0282,
+     0.0519
+    ]
+   },
+   "brier": {
+    "without": 0.1675,
+    "with": 0.1584,
+    "diff_ci95": [
+     -0.0119,
+     -0.0065
+    ]
+   },
+   "good_evenings_caught": {
+    "false_alarm_rate": 0.2,
+    "without": 0.4503,
+    "with": 0.5058
+   }
+  }
+ }
+}

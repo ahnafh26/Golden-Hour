@@ -228,6 +228,8 @@ def _day(job) -> list[dict]:
     paths = {t: fetch(s) if s else None for t, s in scans.items()}
     rows = []
     for c, la, lo in cams:
+        if any(scans[t] and not paths[t] for t in want[c]):
+            continue   # a scan exists but the download failed: leave it out so the next run tries again
         h0, h1 = (np.load(paths[t])["h"] if paths[t] else None for t in want[c])
         rows.append({"cam_id": c, "local_date": d.isoformat(), "g_scan": scans[want[c][0]]["start"].isoformat() if paths[want[c][0]] else "",
                      **features(h0, h1, la, lo, d)})

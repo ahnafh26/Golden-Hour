@@ -6,7 +6,17 @@
 <meta name="theme-color" content="#141210">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='8' fill='%23f4a343'/%3E%3Cpath d='M16 4v5M5 9l3 3M27 9l-3 3M2 20h5M25 20h5' stroke='%23f4a343' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect y='22' width='32' height='10' fill='%23141210'/%3E%3C/svg%3E">
 <title>Golden Hour</title>
-<meta name="description" content="How good will tonight's sunset be? A calibrated sunset forecast for anywhere in Ontario.">
+<meta name="description" content="How good will tonight's sunset be? A calibrated sunset forecast for southern and northwestern Ontario.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Golden Hour">
+<meta property="og:title" content="Will tonight's sunset be worth it?">
+<meta property="og:description" content="The odds of a sunset worth photographing in Ontario for the next three evenings, when to go and where to look.">
+<meta property="og:url" content="https://ahnafh26.github.io/Golden-Hour/">
+<meta property="og:image" content="https://ahnafh26.github.io/Golden-Hour/hero/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sunset over Lake Superior from the Stannard Rock lighthouse webcam, 18 November 2025">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
@@ -40,7 +50,7 @@ button { font: inherit; color: inherit; }
 .rail a.ic { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; color: var(--mute); text-decoration: none; transition: background .2s, color .2s; }
 .rail a.ic:hover { color: var(--text); background: var(--panel); }
 .rail a.ic.on { color: var(--text); background: var(--panel2); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-.rail svg { width: 22px; height: 22px; }
+.rail svg { width: 22px; height: 22px; } .rail a.ic span { display: none; }
 .rail .upd { margin-top: auto; text-align: center; font-size: 11px; color: var(--mute); line-height: 1.35; padding: 0 6px; }
 .rail .upd svg { width: 18px; height: 18px; display: block; margin: 0 auto 6px; }
 .rail .upd.stale { color: var(--bad); }
@@ -67,8 +77,8 @@ button { font: inherit; color: inherit; }
 .note { color: var(--mute); font-size: 13.5px; margin: 10px 0 0; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+.grid.homeg { align-items: stretch; }
 .maincol, .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.metaRow { grid-column: 1 / -1; }
 #spots li { display: flex; gap: 8px; align-items: center; }
 #spots .row { flex: 1; min-width: 0; }
 
@@ -79,27 +89,46 @@ button { font: inherit; color: inherit; }
 .hero .ph img.in { opacity: 1; transform: none; }
 .hero .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,10,9,.82) 0%, rgba(12,10,9,.5) 45%, rgba(12,10,9,.12) 80%), linear-gradient(0deg, rgba(12,10,9,.55), transparent 45%); }
 .hero-in { padding: 34px 40px 30px; display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; }
+.hero.fc { min-height: 380px; }
+.hero.fc .hero-in { justify-content: flex-end; padding: 56px 32px 26px; }
+.hero.fc .ph::after { background: linear-gradient(0deg, rgba(12,10,9,.92) 0%, rgba(12,10,9,.62) 48%, rgba(12,10,9,.2) 100%); }
+.head { display: flex; align-items: center; gap: 24px; } .head > div:last-child { min-width: 0; }
+.typical { margin: 4px 0 0; color: #ddd6cd; font-size: 15px; }
+.go { display: grid; grid-template-columns: 1.5fr 1fr .9fr; margin: 20px 0 0; border-top: 1px solid var(--line2); padding-top: 16px; }
+.go div { min-width: 0; padding: 0 14px; } .go div:first-child { padding-left: 0; } .go div + div { border-left: 1px solid var(--line2); }
+.go dt { font-size: 12.5px; color: #c9c1b7; } .go dd { margin: 2px 0 0; font-size: 19px; font-weight: 500; white-space: nowrap; }
+.go dd small { font-size: 13px; font-weight: 400; color: #c9c1b7; }
+.card.sat { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-color: rgba(127,178,229,.35); background: rgba(127,178,229,.09); }
+.sat svg { width: 22px; height: 22px; color: var(--cool); flex: none; margin-top: 1px; }
+.sat p { margin: 0; font-size: 14px; color: #d5dde6; } .sat b { font-weight: 500; color: var(--text); }
+details.conf { padding: 0; }
+details.conf summary { list-style: none; cursor: pointer; padding: 15px 18px; display: flex; align-items: center; gap: 12px; border-radius: var(--r); }
+details.conf summary::-webkit-details-marker { display: none; }
+.conf .cs { flex: 1; min-width: 0; font-size: 14px; color: #d8d1c8; }
+.conf .chev { width: 18px; height: 18px; color: var(--mute); flex: none; transition: transform .2s; }
+.conf[open] .chev { transform: rotate(180deg); }
+.conf .in { padding: 0 18px 18px; }
+.toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 12px); z-index: 60; padding: 11px 18px; border-radius: 999px; background: #f3f0eb; color: #1c1a18; font-size: 14px; max-width: calc(100vw - 32px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.more { width: 100%; margin-top: 10px; padding: 11px; border-radius: 14px; border: 1px solid var(--line); background: none; color: var(--sun2); cursor: pointer; font-size: 14px; }
+.more:hover { background: var(--panel); }
 .big { display: flex; align-items: flex-start; font-weight: 200; line-height: .9; letter-spacing: -.04em; font-size: clamp(76px, 9vw, 128px); }
 .big .u { font-size: .42em; margin: .14em 0 0 .06em; font-weight: 300; letter-spacing: 0; }
-.verdict { font-size: clamp(26px, 3vw, 36px); font-weight: 500; margin: 18px 0 2px; letter-spacing: -.01em; }
-.reason { font-size: 17px; color: #ddd6cd; margin: 0; max-width: 34em; font-weight: 300; }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.chip { padding: 7px 14px; border-radius: 999px; background: rgba(20,18,16,.45); border: 1px solid var(--line2); font-size: 13.5px; color: var(--mute); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.chip b { color: var(--text); font-weight: 500; margin-left: 6px; }
-.hnote { align-self: flex-end; margin: 0 26px 26px 0; width: 230px; flex: none; padding: 16px 18px; border-radius: 18px; background: rgba(20,18,16,.5); border: 1px solid var(--line2); font-size: 14px; line-height: 1.55; color: #e8e2da; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.credit { position: absolute; right: 16px; top: 12px; margin: 0; font-size: 11.5px; color: rgba(255,255,255,.62); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.card .verdict { display: block; font-size: clamp(23px, 3vw, 32px); font-weight: 500; margin: 0; line-height: 1.15; letter-spacing: -.01em; }
+.reason { font-size: 16px; color: #ddd6cd; margin: 14px 0 0; max-width: 38em; }
+.credit { position: absolute; right: 16px; top: 12px; max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; font-size: 11.5px; color: rgba(255,255,255,.62); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .covmsg { font-size: 18px; font-weight: 300; max-width: 30em; }
 
 .skel { color: var(--dim); font-size: 14px; padding: 26px 4px; }
 
 /* days */
-.days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.day { text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 10px 16px; cursor: pointer; transition: background .2s, transform .2s; }
+.days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.day { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px; cursor: pointer; transition: background .2s, border-color .2s; }
 .day:hover { background: var(--panel2); }
-.day[aria-selected="true"] { background: var(--panel2); border-color: var(--line2); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-.day .n { font-size: 16px; } .day .dt { font-size: 12.5px; color: var(--mute); }
-.day svg { width: 44px; height: 44px; margin: 12px auto 8px; display: block; }
-.day .p { font-size: 26px; font-weight: 400; } .day .w { font-size: 13px; color: var(--mute); }
+.day[aria-selected="true"] { background: rgba(244,163,67,.13); border-color: rgba(244,163,67,.55); }
+.day svg { width: 32px; height: 32px; display: block; }
+.day .n { font-size: 15px; font-weight: 500; line-height: 1.3; } .day .dt { font-size: 12.5px; color: var(--mute); }
+.day .p { font-size: 25px; font-weight: 300; }
 
 /* side cards */
 .lvl { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 500; }
@@ -121,7 +150,7 @@ button { font: inherit; color: inherit; }
 .row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.035); border: 1px solid var(--line); text-align: left; cursor: pointer; }
 .row:hover { background: var(--panel2); }
 .row svg { width: 34px; height: 34px; flex: none; }
-.row .t { flex: 1; min-width: 0; } .row .t b { display: block; font-weight: 500; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t { flex: 1; min-width: 0; } .row .t b { display: block; font-weight: 500; font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
 .row .t span { font-size: 12.5px; color: var(--mute); }
 .row .p { font-size: 24px; font-weight: 300; }
 .empty { color: var(--dim); font-size: 13.5px; margin: 0; }
@@ -131,22 +160,24 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .osm svg { width: 16px; height: 16px; }
 .osm:hover { color: var(--text); }
 
-.metaRow { font-size: 13px; color: var(--mute); padding: 16px 20px; }
+.metaRow { margin: 0; font-size: 13px; color: var(--mute); padding: 16px 20px; }
 .metaRow b { color: #ddd6cd; font-weight: 500; }
 
 /* lower sections */
 .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
 .lower .wide { grid-column: 1 / -1; }
 .lower > * { min-width: 0; }
-.xs-wrap { overflow-x: auto; margin: 0 -4px; padding: 2px 4px 6px; }
-.xs { display: grid; grid-template-columns: 64px repeat(var(--n), minmax(26px, 1fr)) 40px; gap: 4px; min-width: 520px; align-items: stretch; }
+.xs-wrap { padding: 2px 0 6px; }
+.xs { display: grid; grid-template-columns: 58px repeat(var(--n), minmax(0, 1fr)) 40px; gap: 4px; align-items: stretch; }
+.xs .end { white-space: nowrap; font-size: 13px; font-weight: 500; padding-bottom: 4px; } .xs .end.r { text-align: right; }
+.xs .hd { white-space: nowrap; overflow: visible; }
 .xs .rl { font-size: 12.5px; color: var(--mute); display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
 .xs .hd { font-size: 11.5px; color: var(--mute); text-align: center; padding-bottom: 2px; }
 .xs .hd.you { color: var(--text); font-weight: 500; }
 .xs .c { height: 34px; border-radius: 8px; background: rgba(255,255,255,.03);
   opacity: 0; transform: scale(.92); transition: opacity .35s ease, transform .35s ease; }
 .xs.in .c { opacity: 1; transform: none; }
-.xs .sun { grid-column: -2; grid-row: 2 / span 4; display: grid; place-items: center; }
+.xs .sun { grid-column: -2; grid-row: 3 / span 4; display: grid; place-items: center; }
 .xs .sun i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle, #fff1cc 0 30%, #ffb35c 55%, rgba(255,122,80,0) 72%); box-shadow: 0 0 26px rgba(255,170,80,.55); }
 .xs .lt { height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; }
 .xs .lt.on { background: linear-gradient(90deg, rgba(244,163,67,.35), rgba(255,207,138,.55)); }
@@ -157,7 +188,8 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .legend .lv i { margin-left: 6px; } .legend .lv i:first-child { margin-left: 0; }
 .legend .ramp { display: inline-block; width: 90px; height: 8px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.04), #b9aee8); vertical-align: middle; margin: 0 6px; }
 .legend i { display: inline-block; width: 18px; height: 8px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
-.caption { font-size: 14px; color: #d8d1c8; margin: 12px 0 0; }
+.caption { font-size: 18px; line-height: 1.4; color: var(--text); margin: -4px 0 16px; max-width: 36em; }
+.caption + .note { margin: -10px 0 16px; }
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
 .photos figure { margin: 0; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid var(--line); cursor: zoom-in; }
 .photos img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
@@ -213,16 +245,25 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
   .rail { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-around; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: rgba(24,22,20,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
   .rail .logo, .rail .upd { display: none; }
   .rail nav { flex-direction: row; justify-content: space-around; width: 100%; }
-  .rail a.ic { width: 56px; height: 46px; }
+  .rail a.ic { width: 76px; height: 50px; gap: 1px; align-content: center; } .rail a.ic span { display: block; font-size: 11px; line-height: 1.2; } .rail a.ic svg { width: 20px; height: 20px; }
   .content { padding: 18px 16px 24px; }
   .pill .lbl { display: none; } .pill { padding: 12px 14px; }
-  .xs .rl { position: sticky; left: -4px; z-index: 1; background: #252321; padding-left: 4px; }
+  .xs { grid-template-columns: 34px repeat(var(--n), minmax(0, 1fr)) 26px; gap: 2px; } .xs .c { height: 30px; border-radius: 4px; } .xs .lt { border-radius: 4px; }
+  .xs .rl { font-size: 11px; } .xs .sun i { width: 24px; height: 24px; } .xs .hd { font-size: 11px; } .xs .hd.alt { visibility: hidden; }
   .locb .lbl { display: none; } .search .locb { padding: 10px 12px; }
   .hero { flex-direction: column; min-height: 0; }
   .hero-in { padding: 54px 22px 20px; }
-  .hnote { align-self: stretch; width: auto; margin: 0 16px 16px; }
   .credit { left: 16px; right: auto; }
-  .days { gap: 8px; } .day { padding: 14px 4px; } .day svg { width: 36px; height: 36px; } .day .p { font-size: 22px; }
+  .days { gap: 8px; } .day { grid-template-columns: 1fr; text-align: center; padding: 10px 4px; gap: 0; border-radius: 16px; } .day svg, .day .dt { display: none; } .day .n { font-size: 13.5px; } .day .p { font-size: 24px; line-height: 1.2; }
+  .hero.fc { min-height: 330px; } .hero.fc .hero-in { padding: 52px 18px 18px; } .hero.fc .big { font-size: 72px; } .head { gap: 14px; } .typical { font-size: 13.5px; line-height: 1.4; }
+  .reason { font-size: 15px; } .go { margin-top: 16px; padding-top: 14px; } .go div { padding: 0 0 0 10px; } .go dd { font-size: 16px; } .go dd small { display: block; font-size: 12px; }
+  .maincol, .side, .grid { gap: 12px; } .top { margin-bottom: 14px; min-height: 46px; gap: 10px; } .actions { gap: 8px; }
+  .place .kind { display: none; } .place > svg { display: none; } .place h1 { font-size: 19px; } .caption { font-size: 16.5px; }
+  .side { grid-template-columns: minmax(0, 1fr); } .lower { gap: 12px; margin-top: 12px; }
+  .hero.home { min-height: 0; } .home .hero-in { padding: 64px 20px 22px; } .home .sub { font-size: 16px; margin-bottom: 20px; }
+  .acc div { display: flex; align-items: baseline; gap: 12px; } .acc b { font-size: 26px; }
+  .photos { grid-template-columns: 1fr 1fr; gap: 8px; } .photos figcaption { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .linkbtn, .spotctl select { min-height: 32px; } details.conf summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; } .conf .lvl { justify-self: start; } .conf .cs { grid-column: 1; } .conf .chev { grid-column: 2; grid-row: 1 / span 2; }
   .lower { grid-template-columns: 1fr; }
   .acc, .steps { grid-template-columns: 1fr; }
   .why3 b { font-size: 16px; }
@@ -236,14 +277,15 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 </head>
 <body>
 <div id="lightbox" role="dialog" aria-label="photo"><div><img alt=""><p></p></div></div>
+<div class="toast" id="toast" role="status"></div>
 <div class="app">
   <aside class="rail" aria-label="sections">
     <a class="logo" href="./" id="navHome" aria-label="Golden Hour home"></a>
     <nav>
-      <a class="ic on" href="#top" data-nav="top" aria-label="Forecast" title="Forecast"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.6c.6.6.2 1.6-.7 1.6H19v7.5a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.5H4c-.9 0-1.3-1-.7-1.6z"/></svg></a>
-      <a class="ic" href="#spotsCard" data-nav="spotsCard" aria-label="Nearby spots" title="Nearby spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
-      <a class="ic" href="#accuracy" data-nav="accuracy" aria-label="Accuracy" title="Accuracy"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="9" width="4" height="11" rx="1.2"/><rect x="16" y="4" width="4" height="16" rx="1.2"/></svg></a>
-      <a class="ic" href="#how" data-nav="how" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></a>
+      <a class="ic on" href="#top" data-nav="top" aria-label="Forecast" title="Forecast"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.6c.6.6.2 1.6-.7 1.6H19v7.5a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.5H4c-.9 0-1.3-1-.7-1.6z"/></svg><span aria-hidden="true">Forecast</span></a>
+      <a class="ic" href="#spotsCard" data-nav="spotsCard" aria-label="Nearby spots" title="Nearby spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span aria-hidden="true">Spots</span></a>
+      <a class="ic" href="#accuracy" data-nav="accuracy" aria-label="Accuracy" title="Accuracy"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="9" width="4" height="11" rx="1.2"/><rect x="16" y="4" width="4" height="16" rx="1.2"/></svg><span aria-hidden="true">Accuracy</span></a>
+      <a class="ic" href="#how" data-nav="how" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span aria-hidden="true">How</span></a>
     </nav>
     <div class="upd" id="railUpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg><span></span></div>
   </aside>
@@ -255,18 +297,19 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
         <div><h1 id="pname">Golden Hour</h1><p id="psub">Sunset forecast for Ontario</p></div>
       </div>
       <div class="actions">
+        <button class="round" id="shareBtn" type="button" aria-label="Share this forecast" title="Share this forecast" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-3.8L16 7M6 11H5v9.5h14V11h-1"/></svg></button>
         <button class="round" id="searchBtn" type="button" aria-label="Search another place" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <a class="pill" id="report" href="https://github.com/ahnafh26/Golden-Hour/issues/new?labels=sunset-report&title=sunset%20report" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lbl">Report what you saw</span></a>
       </div>
     </header>
     <p class="banner" id="stale" role="status" hidden></p>
-    <main id="view" aria-live="polite"></main>
+    <main id="view"></main>
   </div>
 </div>
 
 <template id="tHome">
   <div class="fade">
-    <div class="grid">
+    <div class="grid homeg">
       <section class="card hero home" aria-labelledby="homeT">
         <div class="ph"><img id="heroImg" alt=""></div>
         <div class="hero-in">
@@ -274,7 +317,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
           <p class="sub">Search any town, neighbourhood or street address in Ontario.</p>
           <div class="search">
             <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="q" placeholder="Town, neighbourhood or address" autocomplete="off" spellcheck="false" aria-label="Search a place in Ontario" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
+              <input id="q" placeholder="Town or address" autocomplete="off" spellcheck="false" aria-label="Search a place in Ontario" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug">
               <button class="locb" id="loc" type="button" aria-label="Use my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><span class="lbl">Use my location</span></button></label>
             <ul class="sug" id="sug" role="listbox" aria-label="Matching places"></ul>
           </div>
@@ -284,9 +327,9 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
         <p class="credit" id="credit"></p>
       </section>
       <aside class="side">
-        <section class="card"><h3>Recently searched <button type="button" class="linkbtn" id="clearRecent" hidden>Clear</button></h3><ul class="list" id="recent"></ul></section>
         <section class="card" id="spotsCard"><h3>Best spots tonight <small id="bestN"></small></h3><ul class="list" id="best"></ul>
           <p class="note">Listed viewpoints with an open view west, ranked by tonight's chance.</p></section>
+        <section class="card" id="recentCard" hidden><h3>Recently searched <button type="button" class="linkbtn" id="clearRecent" hidden>Clear</button></h3><ul class="list" id="recent"></ul></section>
       </aside>
     </div>
     <div class="lower" id="info"></div>
@@ -300,36 +343,34 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
       <p class="note">Drag the pin or click the map. Sunset time and direction follow the pin exactly; the cloud forecast stays at its ~5–25 km weather cell.</p></div>
     <div class="grid">
       <div class="maincol">
-      <section class="card hero" aria-labelledby="verdict">
+      <div class="days" id="days" role="tablist" aria-label="Forecast day"></div>
+      <section class="card hero fc" aria-labelledby="verdict">
         <div class="ph"><img id="heroImg" alt=""></div>
         <div class="hero-in">
-          <div class="big" aria-hidden="true"><span id="pct">–</span><span class="u">%</span></div>
-          <p class="verdict" id="verdict"></p>
+          <div class="head">
+            <div class="big" aria-hidden="true"><span id="pct">–</span><span class="u">%</span></div>
+            <div><h2 class="verdict" id="verdict"></h2><p class="typical" id="pctSub"></p></div>
+          </div>
           <p class="reason" id="headline"></p>
-          <div class="chips"><span class="chip">Sunset<b id="sunsetT"></b></span><span class="chip">Face<b id="facing"></b></span><span class="chip">Best light<b id="win"></b></span></div>
+          <dl class="go"><div><dt>Best light</dt><dd id="win"></dd></div><div><dt>Sunset</dt><dd id="sunsetT"></dd></div><div><dt>Look</dt><dd id="facing"></dd></div></dl>
         </div>
-        <p class="hnote" id="pctSub"></p>
         <p class="credit" id="credit"></p>
       </section>
-      <div class="days" id="days" role="tablist" aria-label="Forecast day"></div>
+      <section class="card sat" id="sat" aria-label="Satellite update" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 9.5 5 5M7 12l5-5 5 5-5 5zM3.5 8.5l5-5 2.5 2.5-5 5zM13 18l5-5 2.5 2.5-5 5zM4 16a4 4 0 0 0 4 4"/></svg><p id="satTxt"></p></section>
+      <details class="card conf" id="confBox"><summary><span class="lvl" id="conf"></span><span class="cs" id="confShort"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="in"><div class="range" id="range" aria-hidden="true"></div><p class="cwhy" id="confWhy"></p><div class="why3" id="why3"></div></div></details>
       <section class="card" id="diagram"><h3>Clouds toward the sunset <small id="xsSub"></small></h3>
-        <div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud cover from your spot to 700 km toward the sunset, described below" aria-describedby="dcap"></div></div>
-        <div class="legend"><span class="lv"><i style="background:rgba(169,155,224,.05)"></i>Clear <i style="background:rgba(169,155,224,.3)"></i>Some <i style="background:rgba(169,155,224,.6)"></i>Lots <i style="background:rgba(169,155,224,.92)"></i>Overcast</span><span><i style="background:linear-gradient(90deg, rgba(244,163,67,.35), rgba(255,207,138,.55))"></i>Sunlight reaches this far</span><span><i style="background:rgba(239,139,126,.3)"></i>Low cloud blocks it</span></div>
-        <p class="caption" id="dcap"></p></section>
+        <p class="caption" id="dcap"></p>
+        <div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud from your spot to 700 km toward the sunset, summarised above" aria-describedby="dcap"></div></div>
+        <div class="legend"><span class="lv"><i style="background:rgba(169,155,224,.05)"></i>Clear <i style="background:rgba(169,155,224,.3)"></i>Some <i style="background:rgba(169,155,224,.6)"></i>Lots <i style="background:rgba(169,155,224,.92)"></i>Overcast</span></div></section>
       </div>
 
       <aside class="side">
-        <section class="card" aria-labelledby="confT">
-          <h3 id="confT">Forecast confidence <span class="lvl" id="conf"></span></h3>
-          <div class="range" id="range" aria-hidden="true"></div>
-          <p class="cwhy" id="confWhy"></p>
-          <div class="why3" id="why3"></div>
-        </section>
-        <section class="card"><h3>Recently searched <button type="button" class="linkbtn" id="clearRecent" hidden>Clear</button></h3><ul class="list" id="recent"></ul></section>
         <section class="card" id="spotsCard"><h3>Nearby sunset spots <span class="spotctl"><label for="radius" class="sr">Within</label><select id="radius"><option value="50">50 km</option><option value="100" selected>100 km</option><option value="250">250 km</option></select></span></h3>
-          <ul class="list" id="spots"></ul><p class="note" id="spotNote"></p></section>
+          <ul class="list" id="spots"></ul><button type="button" class="more" id="moreSpots" hidden></button><p class="note" id="spotNote"></p></section>
+        <section class="card" id="recentCard" hidden><h3>Recently searched <button type="button" class="linkbtn" id="clearRecent" hidden>Clear</button></h3><ul class="list" id="recent"></ul></section>
+        <p class="card metaRow" id="meta"></p>
       </aside>
-      <p class="card metaRow" id="meta"></p>
     </div>
 
     <div class="lower">
@@ -346,16 +387,16 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
       <div><b>0.73</b><span>tomorrow · 0.71–0.74</span></div>
       <div><b>0.70</b><span>in 2 days · 0.68–0.71</span></div>
     </div>
-    <p class="note" style="margin-top:0">ROC-AUC is how often the model ranks a good evening above a dull one: 0.5 is a coin flip, a hand-written cloud rule scores 0.61. All numbers are on evenings the model never trained on. On webcams <i>and</i> dates it never saw, the score is 0.71 (0.69–0.74). The percentages are calibrated: from about 25% upward they match how often those evenings turned out good to within a point; below that they run 3–4 points high. Its probabilities beat always guessing the typical rate by ~14% (Brier skill). Sunsets are hard to forecast; this is a nudge, not a promise.</p>
+    <p class="note" style="margin-top:0">ROC-AUC is how often the model ranks a good evening above a dull one: 0.5 is a coin flip, a hand-written cloud rule scores 0.61. All numbers are on evenings the model never trained on, scored against AI grades of webcam photos (83 hand-rated evenings gave 0.81). On webcams <i>and</i> dates it never saw, the score is 0.71 (0.69–0.74). The percentages are calibrated: from about 25% upward they match how often those evenings turned out good to within a point; below that they run 3–4 points high. Its probabilities beat always guessing the typical rate by ~14% (Brier skill). Sunsets are hard to forecast; this is a nudge, not a promise.</p>
   </section>
   <section class="card wide" id="how"><h3>How this forecast works</h3>
     <ol class="steps">
       <li><b>The weather forecast</b>Cloud at three heights (low, mid, high) from NOAA's GFS (~25 km grid) out to 700 km toward the sun, plus NOAA's HRRR model (3 km) for the first ~150 km tonight and tomorrow.<div class="src"><a href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast" target="_blank" rel="noopener">NOAA GFS</a> · <a href="https://rapidrefresh.noaa.gov/hrrr/" target="_blank" rel="noopener">NOAA HRRR</a> · run <span class="gfsRun"></span></div></li>
       <li><b>The line toward the sun</b>Colour depends on the clouds between you and the sun, not just above you, so the forecast is sampled along the exact direction the sun sets from your spot.</li>
       <li><b>Wildfire smoke and lakes</b>Light smoke can deepen reds, heavy smoke washes them out (NOAA HMS). Open water toward the sunset tends to mean more colour.</li>
-      <li><b>Learning from the past</b>A model trained on ~13,000 evenings filmed by webcams around the Great Lakes, each matched with the forecast for that evening and graded by an AI labeller checked against hand ratings.</li>
-      <li><b>The number</b>The chance of a sky worth stopping to photograph. A typical evening is about <span class="typTxt"></span>, and forecasts rarely go above ~45%, so 35–45% is a good night, not a sure thing.</li>
-      <li><b>Confidence is separate</b>How settled the forecast is: lower when the sunset is days away, neighbouring areas disagree, cloud varies across the sunset sky, or smoke data is missing. A low chance can still be a confident forecast.</li>
+      <li><b>Learning from the past</b>A model trained on 11,000+ camera-evenings filmed by webcams around the Great Lakes, each matched with the forecast for that evening and graded by an AI labeller checked against hand ratings.</li>
+      <li><b>The number</b>The chance of a sky worth stopping to photograph. A typical evening is about <span class="typTxt"></span>, so 40% is well above average and still misses more often than it hits.</li>
+      <li><b>Confidence is separate</b>How settled the forecast is: lower when the sunset is days away, neighbouring areas disagree, cloud varies across the sunset sky, or smoke data is missing, or when Canada's HRDPS model disagrees with NOAA about tonight's cloud. A low chance can still be a confident forecast.</li>
     </ol>
     <p class="note">The hero photo is a real past evening from one of the training webcams, chosen to match the forecast tier: grey, muted, good or vivid. It shows what that tier tends to look like, not a live view. <a href="classic.html">Classic page</a> · <a href="https://github.com/ahnafh26/Golden-Hour" target="_blank" rel="noopener">Code</a></p>
   </section>
@@ -407,37 +448,44 @@ const shortDate = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", m
 const longDate = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" }).format(new Date(iso + "T12:00Z"));
 
 /* ================= forecast lookup ================= */
-let DATA, HERO = null, nights = [], place = null, nightIdx = 0, idx = 0;
+let DATA, NOW = null, HERO = null, nights = [], place = null, nightIdx = 0, idx = 0;
 const inGrid = (g, la, lo) => la >= g.lat0 && la <= g.lat0 + g.step * (g.nlat - 1) && lo >= g.lon0 && lo <= g.lon0 + g.step * (g.nlon - 1);
 // the forecast for the weather cell a location falls in. No interpolation between cells: the weather data
 // can't tell two streets apart, so the page shouldn't pretend to. p < 0 = not forecastable.
+// the last-hour satellite update for a point, or null: only for its own evening, and only once it's been issued
+function nowAt(n, kind, i, len) {
+  const a = NOW && NOW.date === n.date && NOW[kind];
+  return a && a.length === len && a[i] >= 0 ? a[i] / 100 : null;
+}
+function applyNow() {   // listed spots get their update too
+  nights.forEach((n) => n.spots.forEach((s) => { if (s.p0 === undefined) s.p0 = s.p; const v = NOW && NOW.date === n.date && NOW.spots ? NOW.spots[s.name] : undefined; s.p = v === undefined ? s.p0 : v; }));
+}
 function lookup(n, la, lo) {
   const g = n.grid; if (!g || !inGrid(g, la, lo)) return null;
   const ni = Math.round((la - g.lat0) / g.step), nj = Math.round((lo - g.lon0) / g.step), i = ni * g.nlon + nj;
   if (g.p[i] < 0) return null;
+  const ca = g.ca_q ? g.ca_q[i] : -1;
   const fg = n.fine;   // ~5 km points over southern ontario when the hrrr near field was used
   if (fg && inGrid(fg, la, lo)) {
     const fr = Math.round((la - fg.lat0) / fg.step), fc = Math.round((lo - fg.lon0) / fg.step), fi = fr * fg.nlon + fc;
     if (fg.p[fi] >= 0) {
-      return { p: fg.p[fi] / 100, hm: fg.high_mid[fi], ls: fg.low_sun[fi], lo: fg.low_over[fi], sm: fg.smoke[fi], ni, nj,
+      const u = nowAt(n, "fine", fi, fg.p.length), p0 = fg.p[fi] / 100;
+      return { p: u ?? p0, p0, now: u !== null, ca, hm: fg.high_mid[fi], ls: fg.low_sun[fi], lo: fg.low_over[fi], sm: fg.smoke[fi], ni, nj,
                water: fg.water[fi], fine: true, cell: { lat: fg.lat0 + fr * fg.step, lon: fg.lon0 + fc * fg.step, km: 5 } };
     }
   }
-  return { p: g.p[i] / 100, hm: g.high_mid[i], ls: g.low_sun[i], lo: g.low_over[i], sm: g.smoke[i], ni, nj,
+  const u = nowAt(n, "grid", i, g.p.length), p0 = g.p[i] / 100;
+  return { p: u ?? p0, p0, now: u !== null, ca, hm: g.high_mid[i], ls: g.low_sun[i], lo: g.low_over[i], sm: g.smoke[i], ni, nj,
            water: g.water ? g.water[i] : -1,
            cell: { lat: g.lat0 + ni * g.step, lon: g.lon0 + nj * g.step, km: DATA.resolution_km || 25 } };
 }
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 
-// one word for the chance, and the matching photo tier. A typical evening is ~25% and forecasts rarely pass 45%.
+// how the chance compares with a typical evening (~25%), and the matching photo tier. Words describe the
+// comparison, not a promise: 44% is well above average and still misses more often than it hits.
 function verdict(p) {
-  return p >= 0.40 ? ["Great chance", "vivid", "glow"] : p >= 0.30 ? ["Good chance", "good", "glow"] : p >= 0.20 ? ["Possible", "muted", "high"]
-    : p >= 0.12 ? ["Slim chance", "grey", "cloud"] : ["Unlikely", "grey", "overcast"];
-}
-function outlook(p, typ) {
-  const r = p / typ;
-  return r >= 1.5 ? "Better odds than usual" : r >= 1.15 ? "Slightly better than usual" : r > 0.85 ? "About a typical evening"
-    : r >= 0.5 ? "Less likely than usual" : "Unlikely";
+  return p >= 0.40 ? ["Well above average", "vivid", "glow"] : p >= 0.30 ? ["Above average", "good", "glow"] : p >= 0.20 ? ["About average", "muted", "high"]
+    : p >= 0.12 ? ["Below average", "grey", "cloud"] : ["Unlikely", "grey", "overcast"];
 }
 function reasons(f) {
   return [
@@ -467,7 +515,7 @@ function setHero(tier, seed) {
   img.dataset.src = ph.src; img.classList.remove("in");
   img.onload = () => img.classList.add("in");
   img.src = ph.src;
-  if (cr) cr.textContent = `${tier === "grey" ? "A grey evening" : tier === "muted" ? "A muted evening" : tier === "good" ? "A good evening" : "A vivid evening"} · ${ph.place.replace(/ - .*/, "")}, ${ph.date}`;
+  if (cr) cr.textContent = `Archive example · ${ph.place.replace(/ - .*/, "")}, ${ph.date}`;
   img.alt = `Example of a ${tier} sunset: ${ph.place}, ${ph.date}`;
 }
 
@@ -499,17 +547,19 @@ function drawDiagram(prof, dir) {
     const [r, g, b] = COL[k], [, word, a] = LEVEL.find(([hi]) => v < hi);
     return `<div class="c" style="background:rgba(${r},${g},${b},${a})" title="${{ H: "High", M: "Mid", L: "Low" }[k]} cloud: ${word}"></div>`;
   };
-  $("xsSub").textContent = `looking ${dir.toUpperCase()}, out to 700 km`;
+  $("xsSub").textContent = "km from you";
   box.style.setProperty("--n", n);
-  let h = `<div class="rl"></div>` + D.map((d) => `<div class="hd${d === 0 ? " you" : ""}">${d ? d : "You"}</div>`).join("") + `<div class="hd">sun</div>`;
+  const half = Math.ceil(n / 2) + 1;
+  let h = `<div class="end" style="grid-column:1/${half + 1}">Your spot</div><div class="end r" style="grid-column:${half + 1}/-1">Toward sunset →</div>`;
+  h += `<div class="rl"></div>` + D.map((d) => `<div class="hd${[0, 100, 200, 300, 500, 700].includes(d) ? "" : " alt"}">${d}</div>`).join("") + `<div></div>`;
   const rows = [["H", "High"], ["M", "Mid"], ["L", "Low"]];
   rows.forEach(([k, name], ri) => {
     h += `<div class="rl">${name}</div>` + D.map((d, i) => cell(k, prof[k][i])).join("");
     if (ri === 0) h += `<div class="sun" aria-hidden="true"><i></i></div>`;
   });
-  h += `<div class="rl">Sunlight</div>` + D.map((d) => {
+  h += `<div class="rl">Light</div>` + D.map((d) => {
     const st = lit || d > block ? "on" : d === block ? "x" : "off";
-    return `<div class="lt ${st}"on" ? "sunlit" : st === "x" ? "blocked by low cloud" : "in shadow"}">${st === "x" ? "✕" : ""}</div>`;
+    return `<div class="lt ${st}" title="${st === "on" ? "sunlit" : st === "x" ? "blocked by low cloud" : "in shadow"}">${st === "x" ? "✕" : ""}</div>`;
   }).join("");
   // annotate the two zones that matter: clouds near you light up, low cloud far out decides if light gets in
   const near100 = D.findIndex((d) => d > 100);
@@ -518,15 +568,13 @@ function drawDiagram(prof, dir) {
   box.querySelectorAll(".c").forEach((c, i) => { c.style.transitionDelay = reduced ? "0ms" : `${(i % n) * 25}ms`; });
   box.classList.remove("in"); void box.offsetWidth;
   requestAnimationFrame(() => box.classList.add("in"));
-  const near = (a) => Math.round((a[0] + a[1] + a[2] + a[3]) / 4);
-  const upper = Math.max(near(prof.H), near(prof.M));
-  const parts = [];
-  parts.push(upper >= 30 ? `<b>${upper}% high/mid cloud</b> within 100 km to catch the light` : `Only <b>${upper}% high/mid cloud</b> near you, so little to light up`);
-  const lowPath = prof.dist.map((d, i) => [d, prof.L[i]]).filter(([d]) => d >= 100 && d <= 500), lowMean = lowPath.reduce((a, [, v]) => a + v, 0) / lowPath.length;
-  parts.push(lit ? "a <b>clear path</b> lets the low sun shine in under it"
-    : lowMean >= 60 ? `<b>thick low cloud all the way ${dir}</b> keeps the sunlight from getting in`
-    : `a <b>low cloud wall ~${block} km ${dir}</b> blocks the sunlight before it reaches you`);
-  $("dcap").innerHTML = cap(parts.join(", and ")) + ".";
+  // one sentence that explains the picture: can light get in, and is there anything up high to catch it?
+  const near = (a) => (a[0] + a[1] + a[2] + a[3]) / 4, upper = Math.max(near(prof.H), near(prof.M)), low = near(prof.L), toward = DIRWORD[dir] || dir;
+  $("dcap").textContent = low >= 70 ? "Low overcast above you will probably keep the sky grey."
+    : !lit && upper >= 30 ? `There's high cloud to catch colour, but low cloud about ${block} km ${toward} could block the light.`
+    : !lit ? `Low cloud about ${block} km ${toward} could block the light.`
+    : upper >= 30 ? `The path ${toward} looks clear, so light can reach the high cloud above you.`
+    : `The path ${toward} looks clear, but there's little cloud above you to light up.`;
 }
 
 /* ================= past evenings like this ================= */
@@ -577,12 +625,13 @@ function recentAdd(p) {
 function renderRecent() {
   const ul = $("recent"); if (!ul) return;
   const list = recentGet().filter((p) => !place || p.name !== place.name || Math.abs(p.lat - place.lat) > 0.01);
+  $("recentCard").hidden = !list.length;
   $("clearRecent").hidden = !list.length;
   $("clearRecent").onclick = () => { try { localStorage.removeItem(RKEY); } catch (e) {} renderRecent(); };
-  if (!list.length) { ul.innerHTML = `<li><p class="empty">Places you look up show here, saved in this browser only.</p></li>`; return; }
+  if (!list.length) { ul.innerHTML = ""; return; }
   ul.innerHTML = list.map((p, i) => {
     const f = lookup(nights[0], p.lat, p.lon), [w, , ic] = f ? verdict(f.p) : ["Outside area", "", "cloud"];
-    return `<li><button type="button" class="row" data-i="${i}">${ICON[ic]}<span class="t"><b>${esc(p.name)}</b><span>${esc(w)} tonight</span></span><span class="p">${f ? Math.round(f.p * 100) + "%" : "–"}</span></button></li>`;
+    return `<li><button type="button" class="row" data-i="${i}">${ICON[ic]}<span class="t"><b>${esc(p.name)}</b><span>${esc(w)} ${dayName(nights[0].date).toLowerCase()}</span></span><span class="p">${f ? Math.round(f.p * 100) + "%" : "–"}</span></button></li>`;
   }).join("");
   ul.onclick = (e) => { const b = e.target.closest(".row"); if (b) select(list[+b.dataset.i]); };
 }
@@ -597,36 +646,43 @@ function mount(tpl, after) {
   scrollTo({ top: 0 });
   after();
 }
-function setHeader(name, sub) { $("pname").textContent = name; $("psub").textContent = sub; document.title = name === "Golden Hour" ? "Golden Hour" : `${name} · Golden Hour`; }
+function setHeader(name, sub) { $("shareBtn").hidden = !place; $("pname").textContent = name; $("psub").textContent = sub; document.title = name === "Golden Hour" ? "Golden Hour" : `${name} · Golden Hour`; }
 
 function home() {
   place = null;
-  setHeader("Golden Hour", `Sunset forecast for Ontario · ${longDate(nights[0].date)}`);
+  setHeader("Golden Hour", `Ontario · ${longDate(nights[0].date)}`);
   mount("tHome", () => {
     setHero("vivid", "home");
     bindSearch();
     renderRecent();
     const best = [...nights[0].spots].sort((a, b) => b.p - a.p).slice(0, 4);
     $("bestN").textContent = `${nights[0].spots.length} spots`;
-    $("best").innerHTML = best.map((s, i) => `<li><button type="button" class="row" data-i="${i}">${ICON[verdict(s.p)[2]]}<span class="t"><b>${esc(s.name)}</b><span>${esc(verdict(s.p)[0])} · sunset ${hm(sunTimes(s.lat, s.lon, nights[0].date).set)}</span></span><span class="p">${Math.round(s.p * 100)}%</span></button></li>`).join("");
+    $("best").innerHTML = best.map((s, i) => `<li><button type="button" class="row" data-i="${i}">${ICON[verdict(s.p)[2]]}<span class="t"><b>${esc(s.name)}</b><span>${esc(verdict(s.p)[0])} · ${hm(sunTimes(s.lat, s.lon, nights[0].date).set)}</span></span><span class="p">${Math.round(s.p * 100)}%</span></button></li>`).join("");
     $("best").onclick = (e) => { const b = e.target.closest(".row"); if (b) { const s = best[+b.dataset.i]; select({ name: s.name, sub: "sunset spot", kind: "spot", lat: s.lat, lon: s.lon }); } };
     if (finePointer) $("q").focus();
   });
 }
 function select(p, push = true) {
-  if (!lookup(nights[0], p.lat, p.lon)) { const e = $("err"); if (e) e.textContent = "That spot is outside the forecast area (Ontario, out to Thunder Bay)."; return; }
+  if (!lookup(nights[0], p.lat, p.lon)) { if (!view.querySelector(".fade")) home(); const e = $("err"); if (e) e.textContent = "That spot is outside the forecast area (Ontario, out to Thunder Bay)."; return; }
   try { const h = hashOf(p); push ? history.pushState({ p, i: ++idx }, "", h) : history.replaceState({ p, i: idx }, "", h); } catch (e) {}
   show(p);
 }
+const DIRWORD = { SW: "southwest", WSW: "west-southwest", W: "west", WNW: "west-northwest", NW: "northwest", NNW: "north-northwest", SSW: "south-southwest" };
+const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+function bearing(a, b, c, d) {
+  const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r);
+  return COMPASS[Math.round(((Math.atan2(y, x) / r + 360) % 360) / 45) % 8];
+}
 const DIRS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 const KIND = { town: "Town / neighbourhood centre", address: "Street address", gps: "Your location (GPS)", pin: "Your pin", spot: "Sunset spot with an open view west" };
-const hashOf = (p) => `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}`;
+const hashOf = (p) => `#${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)}${p.date ? "~" + p.date : ""}`;
 
 // rule-of-thumb confidence: how settled the forecast is, kept separate from the probability itself
 function confidence(n, f) {
-  const why = []; let score = 0;
+  const why = [], short = []; let score = 0;
   const lead = n.lead_hours ? (n.lead_hours[0] + n.lead_hours[1]) / 2 : 10 + 24 * nightIdx;
   if (lead > 40) score += 2; else if (lead > 22) score += 1;
+  if (lead > 22) short.push(`Uses a weather run from ${Math.round(lead)} hours before sunset`);
   why.push(`${Math.round(lead)} h ahead`);
   const g = n.grid, ps = [];
   for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
@@ -634,22 +690,26 @@ function confidence(n, f) {
     if (i >= 0 && j >= 0 && i < g.nlat && j < g.nlon && g.p[i * g.nlon + j] >= 0) ps.push(g.p[i * g.nlon + j]);
   }
   const lo = ps.length ? Math.min(...ps) : Math.round(f.p * 100), hi = ps.length ? Math.max(...ps) : lo;
-  if (hi - lo >= 15) { score += 1; why.push(`neighbouring areas range ${lo}–${hi}%`); } else why.push("neighbouring areas agree");
+  if (hi - lo >= 15) { score += 1; why.push(`neighbouring areas range ${lo}–${hi}%`); short.unshift(`Nearby forecasts range from ${lo}% to ${hi}%`); } else why.push("neighbouring areas agree");
   const sq = g.spread_q ? g.spread_q[f.ni * g.nlon + f.nj] : -1;
-  if (sq === 3) { score += 1; why.push("cloud varies a lot across the sunset sky"); }
+  if (sq === 3) { score += 1; why.push("cloud varies a lot across the sunset sky"); short.push("Cloud varies a lot across the sunset sky"); }
   else if (sq >= 0 && sq <= 1) why.push("cloud is similar across the sunset sky");
-  if (f.sm < 0) { score += 1; why.push("smoke data missing"); }
-  return { lvl: score === 0 ? "higher" : score <= 1 ? "moderate" : "lower", why: why.join(" · "), lo, hi };
+  // measured on 1,400+ evenings: same-day forecasts rank evenings clearly better when the two models agree
+  if (f.ca === 2) { score += 1; why.push("Canada's HRDPS model disagrees with NOAA about the cloud"); short.unshift("Canadian and US models disagree about the cloud"); }
+  else if (f.ca === 0) { why.push("Canada's HRDPS model agrees with NOAA about the cloud"); if (!short.length) short.push("Canadian and US models agree about the cloud"); }
+  if (f.sm < 0) { score += 1; why.push("smoke data missing"); short.push("Smoke data is missing"); }
+  return { lvl: score === 0 ? "higher" : score <= 1 ? "moderate" : "lower", why: why.join(" · "), short: `${short[0] || "Nearby forecasts agree"}.`, lo, hi };
 }
 
 function show(p) {
-  place = p; nightIdx = 0;
+  place = p; nightIdx = Math.max(0, nights.findIndex((n) => n.date === p.date));
   recentAdd(p);
   mount("tPlace", () => {
-    $("days").onclick = (e) => { const b = e.target.closest(".day"); if (b) { nightIdx = +b.dataset.i; render(); } };
+    $("moreSpots").onclick = () => { spotsOpen = !spotsOpen; renderSpots(nights[nightIdx], lookup(nights[nightIdx], place.lat, place.lon)); };
+    $("days").onclick = (e) => { const b = e.target.closest(".day"); if (b) pickNight(+b.dataset.i); };
     $("days").onkeydown = (e) => {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      nightIdx = (nightIdx + (e.key === "ArrowRight" ? 1 : nights.length - 1)) % nights.length; render(); $("days").children[nightIdx].focus();
+      pickNight((nightIdx + (e.key === "ArrowRight" ? 1 : nights.length - 1)) % nights.length); $("days").children[nightIdx].focus();
     };
     $("spots").onclick = (e) => { const b = e.target.closest(".row"); if (b) select({ name: b.dataset.n, sub: "sunset spot", kind: "spot", lat: +b.dataset.la, lon: +b.dataset.lo }); };
     $("radius").onchange = () => renderSpots(nights[nightIdx], lookup(nights[nightIdx], place.lat, place.lon));
@@ -659,40 +719,56 @@ function show(p) {
   });
 }
 
+let spotsOpen = false;
+function pickNight(i) {
+  nightIdx = i; place = { ...place, date: nights[i].date };
+  try { history.replaceState({ p: place, i: idx }, "", hashOf(place)); } catch (e) {}
+  render();
+}
 function render() {
   const n = nights[nightIdx], f = lookup(n, place.lat, place.lon), st = sunTimes(place.lat, place.lon, n.date), typ = DATA.typical;
-  setHeader(place.name, `${KIND[place.kind || "town"]}${place.sub ? " · " + place.sub : ""} · ${longDate(n.date)}`);
-  $("psub").insertAdjacentHTML("beforeend", ` · <button type="button" class="linkbtn" id="pinBtn">Refine pin</button>`);
+  setHeader(place.name, innerWidth < 760 ? longDate(n.date).replace(/ (\w{3})\w* /, " $1 ") : longDate(n.date));
+  $("psub").insertAdjacentHTML("beforeend", `<span class="kind"> · ${esc(KIND[place.kind || "town"])}${place.sub ? " · " + esc(place.sub) : ""}</span> · <button type="button" class="linkbtn" id="pinBtn">Refine pin</button>`);
   $("pinBtn").onclick = openPin;
   $("days").innerHTML = nights.map((m, i) => {
     const g = lookup(m, place.lat, place.lon), v = g ? verdict(g.p) : ["–", "", "cloud"];
     return `<button type="button" class="day" role="tab" data-i="${i}" aria-selected="${i === nightIdx}" tabindex="${i === nightIdx ? 0 : -1}" aria-label="${dayName(m.date)}: ${g ? Math.round(g.p * 100) + "%, " + v[0] : "no forecast"}">
-      <div class="n">${dayName(m.date)}</div><div class="dt">${shortDate(m.date)}</div>${ICON[v[2]]}<div class="p">${g ? Math.round(g.p * 100) + "%" : "–"}</div><div class="w">${v[0]}</div></button>`;
+      ${ICON[v[2]]}<div><div class="n">${dayName(m.date)}</div><div class="dt">${shortDate(m.date)}</div></div><div class="p">${g ? Math.round(g.p * 100) + "%" : "–"}</div></button>`;
   }).join("");
   if (!f) {
     $("verdict").textContent = "No forecast here";
     $("headline").innerHTML = '<span class="covmsg">This spot is outside the forecast area, or its view toward the sunset runs off the edge of the weather data. Try a point further south or east.</span>';
-    ["pct", "pctSub", "conf", "confWhy", "why3", "range", "meta"].forEach((id) => { $(id).textContent = ""; });
+    ["pct", "pctSub", "win", "sunsetT", "facing", "meta"].forEach((id) => { $(id).textContent = ""; });
+    ["confBox", "sat", "diagram"].forEach((id) => { $(id).hidden = true; });
     setHero("grey", place.name);
     return;
   }
+  const was = Math.round(f.p0 * 100);
+  $("sat").hidden = !f.now;
+  if (f.now) {
+    const v = Math.round(f.p * 100), k = v - was;
+    $("satTxt").innerHTML = `<b>Updated from satellite about an hour before sunset.</b> ${Math.abs(k) < 3 ? `The clouds look much as forecast (was ${was}%).` : k > 0 ? `The clouds look better than forecast, so the chance went up from ${was}%.` : `The clouds look worse than forecast, so the chance came down from ${was}%.`}`;
+  }
   const pc = Math.round(f.p * 100), [word, tierName] = verdict(f.p);
+  $("confBox").hidden = $("diagram").hidden = false;
   setHero(tierName, `${place.name}|${n.date}`);
   countTo($("pct"), pc);
   $("verdict").textContent = word;
   const R = reasons(f), pos = R.filter((r) => r[3] === "good" && r[0] !== "Smoke" && r[0] !== "Low overhead").map((r) => r[4]), neg = R.filter((r) => r[3] === "bad").map((r) => r[4]);
   const why = [pos.slice(0, 2).join(" and "), neg.slice(0, 2).join(" and ")].filter(Boolean).join(", but ");
-  $("headline").textContent = `${outlook(f.p, typ)}${why ? ": " + why : ""}.`;
-  $("pctSub").innerHTML = `<b>${pc}% chance</b> of a sunset worth photographing. A typical evening is ${Math.round(typ * 100)}%. Calibrated on evenings the model never saw.`;
+  // the reasons come from the weather models, so say so once the satellite has moved the number
+  $("headline").textContent = !why ? "" : f.now && Math.abs(pc - was) >= 3 ? `Before the update: ${why}.` : `${cap(why)}.`;
+  $("pctSub").innerHTML = `<span class="sr">${pc}% </span>chance it's worth photographing<br>Typical evening: ${Math.round(typ * 100)}%`;
   const dir = DIRS[Math.round(st.az / 22.5) % 16];
   $("sunsetT").textContent = hm(st.set);
-  $("facing").textContent = `${dir} ${Math.round(st.az)}°`;
-  $("win").textContent = `${hm(new Date(st.set - 20 * 6e4))}–${hm(new Date(+st.set + 25 * 6e4))}`;
+  $("facing").innerHTML = `${dir} <small>${Math.round(st.az)}°</small>`;
+  const w0 = hm(new Date(st.set - 20 * 6e4)), w1 = hm(new Date(+st.set + 25 * 6e4));
+  $("win").textContent = `${w0.slice(-2) === w1.slice(-2) ? w0.slice(0, -3) : w0}–${w1}`;
 
   const c = confidence(n, f);
-  $("conf").className = `lvl ${c.lvl}`; $("conf").textContent = cap(c.lvl);
+  $("conf").className = `lvl ${c.lvl}`; $("conf").textContent = `${cap(c.lvl)} confidence`; $("confShort").textContent = c.short;
   $("confWhy").textContent = `${cap(c.why)}. A rule of thumb about how settled the forecast is, separate from the chance itself.`;
-  const X = (v) => `${Math.max(0, Math.min(100, v / 60 * 100))}%`;   // scale 0–60% (forecasts rarely exceed ~45%)
+  const X = (v) => `${Math.max(0, Math.min(100, v / 75 * 100))}%`;   // scale 0–75%
   $("range").innerHTML = `<div class="track"></div><div class="span" style="left:${X(c.lo)};width:calc(${X(c.hi)} - ${X(c.lo)} + 8px)"></div>
     <div class="typ" style="left:${X(typ * 100)}"></div><div class="me" style="left:${X(pc)}"></div>
     <span class="lab" style="left:${X(typ * 100)}">typical ${Math.round(typ * 100)}%</span>`;
@@ -729,16 +805,32 @@ photo link (optional):`;
 
 function renderSpots(n, f) {
   const R = +$("radius").value;
-  const list = n.spots.map((s) => ({ ...s, d: km(place.lat, place.lon, s.lat, s.lon) })).filter((s) => s.d <= R && s.d > 1).sort((a, b) => b.p - a.p).slice(0, 4);
-  if (!list.length) { $("spots").innerHTML = ""; $("spotNote").textContent = `No listed sunset spots within ${R} km. Try a wider distance.`; return; }
-  const best = list[0], diff = f ? best.p - f.p : 0;
-  $("spotNote").textContent = diff >= 0.08
-    ? `${best.name} looks meaningfully better than here (+${Math.round(diff * 100)} points). Distances are straight-line.`
-    : "No listed spot is clearly better than here. Differences under ~8 points are within the forecast's noise.";
+  const all = n.spots.map((s) => ({ ...s, d: km(place.lat, place.lon, s.lat, s.lon) })).filter((s) => s.d <= R && s.d > 1).sort((a, b) => b.p - a.p);
+  const more = $("moreSpots"), list = spotsOpen ? all : all.slice(0, 3);
+  more.hidden = all.length <= 3; more.textContent = spotsOpen ? "Show fewer" : `Show ${all.length - 3} more`; more.setAttribute("aria-expanded", spotsOpen);
+  if (!all.length) { $("spots").innerHTML = ""; $("spotNote").textContent = `No listed sunset spots within ${R} km. Try a wider distance.`; return; }
+  const best = all[0], diff = f ? best.p - f.p : 0;
+  $("spotNote").textContent = (diff >= 0.08
+    ? `${best.name} looks meaningfully better than here (+${Math.round(diff * 100)} points).`
+    : "No listed spot is clearly better than here. Differences under ~8 points are within the forecast's noise.") + " Distances are straight-line, not driving.";
   $("spots").innerHTML = list.map((s) => `<li><button type="button" class="row" data-n="${esc(s.name)}" data-la="${s.lat}" data-lo="${s.lon}">${ICON[verdict(s.p)[2]]}
-    <span class="t"><b>${esc(s.name)}</b><span>${Math.round(s.d)} km · ${hm(sunTimes(s.lat, s.lon, n.date).set)}</span></span><span class="p">${Math.round(s.p * 100)}%</span></button>
+    <span class="t"><b>${esc(s.name)}</b><span>${Math.round(s.d)} km ${bearing(place.lat, place.lon, s.lat, s.lon)}</span></span><span class="p">${Math.round(s.p * 100)}%</span></button>
     <a class="osm" href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=13/${s.lat}/${s.lon}" target="_blank" rel="noopener" aria-label="Open ${esc(s.name)} in OpenStreetMap" title="Open in OpenStreetMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></a></li>`).join("");
 }
+
+/* ================= share ================= */
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3200); }
+$("shareBtn").onclick = async () => {
+  if (!place) return;
+  const n = nights[nightIdx], f = lookup(n, place.lat, place.lon), precise = place.kind === "gps" || place.kind === "pin" || place.kind === "address";
+  // a shared link never carries someone's exact position: it points at the middle of the forecast area instead
+  const p = precise && f ? { name: "Shared area", lat: f.cell.lat, lon: f.cell.lon, date: n.date } : { ...place, date: n.date };
+  const url = location.origin + location.pathname + hashOf(p);
+  const text = f ? `${precise ? "" : place.name + ": "}${Math.round(f.p * 100)}% chance of a good sunset, ${dayName(n.date) === "Tonight" ? "tonight" : longDate(n.date)}` : "Sunset forecast";
+  if (navigator.share && !finePointer) { try { await navigator.share({ title: "Golden Hour", text, url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); toast(precise ? "Link copied. It shows the forecast area, not your exact spot." : "Forecast link copied"); }
+  catch (e) { toast("Couldn't copy the link. Copy it from the address bar."); }
+};
 
 let leafletP = null;
 function loadLeaflet() {
@@ -834,18 +926,34 @@ addEventListener("popstate", (e) => {
   const s = e.state || {}; idx = s.i || 0;
   const p = s.p || fromHash(); p ? show(p) : home();
 });
-function fromHash() { const m = decodeURIComponent(location.hash.slice(1)).match(/^(-?[\d.]+),(-?[\d.]+),(.+)$/); return m ? { name: m[3], sub: "", kind: "town", lat: +m[1], lon: +m[2] } : null; }
+function fromHash() {
+  let h; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return null; }
+  const m = h.match(/^(-?[\d.]+),(-?[\d.]+),(.+?)(?:~(\d{4}-\d\d-\d\d))?$/);
+  if (!m) return null;
+  const p = { name: m[3], sub: "", kind: "town", lat: +m[1], lon: +m[2] };
+  if (m[4]) { if (nights.some((n) => n.date === m[4])) p.date = m[4]; else toast("That evening has passed. Showing the newest forecast."); }
+  return p;
+}
 
 (async () => {
   view.innerHTML = '<p class="note" role="status">Loading the forecast…</p>';
   try { DATA = await (await fetch("data.json", { cache: "no-cache" })).json(); }
   catch (e) { view.innerHTML = '<p class="err" role="alert">Couldn\'t load the forecast (offline?). <button type="button" class="linkbtn" onclick="location.reload()">Try again</button></p>'; return; }
-  HERO = await lazy("hero.json");
+  [HERO, NOW] = await Promise.all([lazy("hero.json"), lazy("nowcast.json")]);
   freshness();
   const t = today();
   nights = DATA.nights.filter((n) => n.grid && (n.date > t || (n.date === t && Date.now() < +sunTimes(43.7, -79.4, n.date).set + 30 * 6e4)));
   if (!nights.length) { view.innerHTML = `<p class="err" role="alert">The forecast is out of date (last updated ${esc(whenText())}). It will return after the next successful update.</p>`; return; }
+  applyNow();
   const p = fromHash(); p ? select(p, false) : home();
+  // coming back to an open tab in the evening: pick up the satellite update without a reload
+  let checked = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || Date.now() - checked < 5 * 6e4) return;
+    checked = Date.now();
+    const v = await lazy("nowcast.json");
+    if (v && (!NOW || v.issued !== NOW.issued)) { NOW = v; applyNow(); if (place) render(); }
+  });
 })();
 </script>
 </body>

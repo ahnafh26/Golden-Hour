@@ -37,6 +37,7 @@ STEPS = [
     ["-m", "golden_hour.label.claude", "submit", "--n", "300"],
     ["-m", "golden_hour.weather.features"],
     ["-m", "golden_hour.model.train"],
+    ["-m", "golden_hour.nowcast", "train"],   # fetches the new evenings' satellite scans first
     ["-m", "golden_hour.verify"],
     ["-m", "golden_hour.predict"],
     # right after our forecast, so the two are paired as made at the same moment (~240 of 1000 free credits)

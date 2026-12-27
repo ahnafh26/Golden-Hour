@@ -32,3 +32,15 @@ $settings3 = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBat
 Register-ScheduledTask -TaskName "GoldenHourRefresh" -Action $action3 -Trigger $triggers3 -Settings $settings3 `
     -Description "Golden Hour: refresh the forecast from the newest weather run" -Force | Out-Null
 Write-Host "Installed GoldenHourRefresh (06:20, 12:40, 15:10)."
+
+# Last-hour satellite update: every 20 min from 14:50 to 22:10 local, exits at once when no sunset is near
+$now = Join-Path $PSScriptRoot "nowcast_once.py"
+$action4 = New-ScheduledTaskAction -Execute $Python -Argument "`"$now`""
+$trigger4 = New-ScheduledTaskTrigger -Daily -At "14:50"
+$trigger4.Repetition = (New-ScheduledTaskTrigger -Once -At "14:50" -RepetitionInterval (New-TimeSpan -Minutes 20) `
+    -RepetitionDuration (New-TimeSpan -Hours 7 -Minutes 20)).Repetition
+$settings4 = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName "GoldenHourNowcast" -Action $action4 -Trigger $trigger4 -Settings $settings4 `
+    -Description "Golden Hour: satellite update in the last hour before sunset" -Force | Out-Null
+Write-Host "Installed GoldenHourNowcast (every 20 min, 14:50-22:10)."

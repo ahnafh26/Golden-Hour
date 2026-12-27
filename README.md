@@ -7,7 +7,9 @@ tonight, tomorrow and the day after, along with how much to trust that forecast 
 
 **→ [ahnafh26.github.io/Golden-Hour](https://ahnafh26.github.io/Golden-Hour/)**
 
-![Forecast page for Barrie: a 3% chance tonight, higher confidence, sunset 4:42 pm, and the cloud layers behind it](notes/screenshots/after-desktop-top.png)
+![Forecast page for Barrie: chance, best light, sunset time and direction, with the cloud diagram below](notes/screenshots/v3-desktop.png)
+
+<img src="notes/screenshots/v3-phone.png" width="300" alt="The same forecast on a phone">
 
 ## Why
 
@@ -40,13 +42,16 @@ flowchart LR
    (NOAA HMS) and open water toward the sunset are also features.
 4. **Model.** A random forest and gradient-boosted trees are averaged, then calibrated, so that "30%" really
    means good about 30% of the time.
-5. **Forecast.** Every day the newest weather runs through the model on a grid over Ontario. The grid is
+5. **Last-hour update.** About an hour before each place's sunset, cloud tops seen by the GOES satellite are added
+   and the chance is recalculated. Only images already published at that moment are used, in testing and live.
+6. **Forecast.** Every day the newest weather runs through the model on a grid over Ontario. The grid is
    ~5 km across southern Ontario where HRRR covers it and ~25 km elsewhere. The site is static: two JSON files
    are validated and replaced atomically, and the page warns if the forecast is more than 30 hours old.
 
 ## How accurate is it?
 
-All numbers come from evenings the model never saw during training. The brackets are 95% intervals from a
+All numbers come from evenings the model never saw during training, scored against the labels above: mostly
+Claude's grades of webcam photos, not human ratings. The brackets are 95% intervals from a
 bootstrap over (site, week) blocks. Full report: [reports/evaluation.md](reports/evaluation.md).
 
 | Forecast for | ROC-AUC (0.5 = coin flip) | Brier skill vs. always guessing the average |
@@ -65,8 +70,25 @@ bootstrap over (site, week) blocks. Full report: [reports/evaluation.md](reports
   ROC-AUC is 0.81. That's a small sample with one rater, so it's a sanity check, not a headline number.
 - **Baselines.** A hand-written cloud rule scores 0.61 on the same evenings.
 
-An earlier version reported 0.72. That number was inflated because nearby cameras appeared in both the
-training and the test data. It was replaced once the testing was fixed.
+An early version reported 0.72, but that test was too easy: nearby cameras appeared in both the training and
+the test data. Under the fixed test the same model scored lower. Today's 0.75 comes from better inputs (the 3 km
+HRRR forecast and open water), measured with the stricter test.
+
+### What was tried and what it was worth
+
+Every addition gets the same paired test: same evenings, with and without it.
+
+| Idea | Result | Used for |
+|---|---|---|
+| **NOAA GOES satellite**, one hour before sunset | Clear gain. ROC-AUC on future dates 0.753 → **0.773**, unseen cameras 0.751 → **0.766**, unseen cameras and dates 0.712 → **0.752** (difference 0.028 to 0.052). At the same false-alarm rate it catches 51% of good evenings instead of 45% on that last test | The last-hour update |
+| **Canada's HRDPS model** (total cloud) | Correcting the chance with it: no gain (0.792 → 0.787). But same-day forecasts scored 0.84 on evenings when it agreed with NOAA about the cloud and 0.73 when it didn't, over 1,422 camera-evenings since July 2026 | Confidence only |
+| **Cloud-gap geometry** (a fan of rays, gap width, change through sunset) | No gain: 0.750 → 0.750 on future dates, 0.716 → 0.716 on unseen cameras and dates | Not used |
+
+The satellite test compares against a forecast from the 12Z weather run, the one the model is trained on. A
+satellite sees cloud tops, so it can miss low cloud under a high deck.
+
+Reports: [satellite](reports/nowcast_test.json), [HRDPS](reports/hrdps_test.json),
+[geometry](reports/geometry_test_lead0.json).
 
 ### Limits
 
@@ -85,6 +107,8 @@ training and the test data. It was replaced once the testing was fixed.
 |---|---|
 | Webcam archives | [Skaping](https://www.skaping.com/), [NOAA GLERL](https://www.glerl.noaa.gov/) lighthouse cameras, [PhenoCam](https://phenocam.nau.edu/) (AAFC Ottawa) |
 | Cloud forecasts | [NOAA GFS 0.25°](https://registry.opendata.aws/noaa-gfs-bdp-pds/) and [NOAA HRRR](https://registry.opendata.aws/noaa-hrrr-pds/) via the AWS Open Data archive |
+| Cloud tops from satellite | [NOAA GOES-16/19](https://registry.opendata.aws/noaa-goes/) cloud-top height via the AWS Open Data archive |
+| Canadian cloud forecast | HRDPS, Environment and Climate Change Canada ([licence](https://eccc-msc.github.io/open-data/licence/readme_en/)); backtest archive processed by [dynamical.org](https://dynamical.org/catalog/eccc-hrdps-forecast/) |
 | Wildfire smoke | [NOAA Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html) |
 | Lakes | [Natural Earth](https://www.naturalearthdata.com/) 1:10m |
 | Address search | [Photon](https://photon.komoot.io/) (OpenStreetMap data) and [Open-Meteo](https://open-meteo.com/) geocoding |
@@ -111,14 +135,16 @@ python -m golden_hour.label.auto             # colour-based labels (label.claude
 python -m golden_hour.weather.features       # build features
 python -m golden_hour.model.train            # train + calibrate
 python -m golden_hour.model.evaluate         # write reports/evaluation.md
+python -m golden_hour.nowcast train          # last-hour satellite model (downloads GOES scans the first time)
+python -m golden_hour.weather.hrdps_archive  # once, for the HRDPS grid; needs icechunk, xarray and zarr
 python -m golden_hour.predict                # forecast the next three evenings
 python -m golden_hour.site                   # validate and export docs/data.json
 python -m pytest -q                          # tests
 ```
 
 On Windows, `scripts/install_task.ps1` schedules everything: a collector every 3 minutes, a daily
-retrain-and-publish at 10:47, and forecast refreshes at 06:20, 12:40 and 15:10. The daily job and a refresh
-never run at the same time.
+retrain-and-publish at 10:47, forecast refreshes at 06:20, 12:40 and 15:10, and the satellite update every
+20 minutes from 14:50 to 22:10 (it does nothing until a sunset is an hour away). They never run at the same time.
 
 ## Project layout
 
@@ -129,9 +155,10 @@ never run at the same time.
 | `golden_hour/backfill.py`, `collect.py` | Download archived frames; collect new evenings live |
 | `golden_hour/sky.py` | Frame quality checks and the sky crop toward the sun |
 | `golden_hour/label/` | Claude rubric labeller, colour labels, hand-rating sheets, rater agreement, frame coverage |
-| `golden_hour/weather/` | GFS, HRRR, smoke and lake data; sun-ray feature extraction |
+| `golden_hour/weather/` | GFS, HRRR, HRDPS, GOES, smoke and lake data; sun-ray feature extraction |
 | `golden_hour/model/` | Training, calibration and the evaluation report |
 | `golden_hour/predict.py`, `site.py` | Forecast grid; validated, atomic export for the site |
+| `golden_hour/nowcast.py` | Last-hour satellite update |
 | `golden_hour/verify.py` | Scores published forecasts against what the cameras saw |
 | `docs/` | The static site (GitHub Pages) |
 | `reports/` | Evaluation report, metrics and the version manifest |

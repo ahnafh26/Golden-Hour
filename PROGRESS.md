@@ -72,3 +72,16 @@ dec 26
   not calibration. labels are ours, not their definition of a good sunset. our cameras are mostly over water
   in the great lakes, and it'll be winter-only for months. their own accuracy page (59% "mostly right") is
   self-reported user ratings and isn't comparable to auc.
+
+dec 27
+- last-hour satellite update (golden_hour/nowcast.py, weather/goes.py): goes cloud-top height at sunset -60 min.
+  paired test vs the same-day model: future dates 0.753 -> 0.773, unseen sites 0.751 -> 0.766, both 0.712 -> 0.752.
+  each place is updated once, after its own cutoff. new task GoldenHourNowcast, every 20 min 14:50-22:10.
+  verify.py scores the live update against the forecast it replaced (reports/live_check.json -> nowcast).
+- canada's hrdps: public archive only starts 2026-07-09 and only has total cloud. no gain as a correction, but
+  auc 0.84 when it agrees with gfs vs 0.73 when it doesn't -> used for the confidence label, tonight only.
+  its live grib files run south to north, the dynamical.org archive north to south (decode() flips and checks).
+- cloud gap geometry (fan, gap width, change through sunset): no gain, slightly worse on unseen sites. not used.
+- page: day tabs and odds first, "above average" wording instead of "great chance", confidence behind a tap,
+  one-sentence cloud diagram, direction to nearby spots, share links (gps/address links point at the forecast
+  area, not the exact spot), link preview image. fixed links outside the area hanging on "loading".

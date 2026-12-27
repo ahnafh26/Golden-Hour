@@ -50,6 +50,24 @@ def forecast_pairs() -> dict:
     return out
 
 
+def check_nowcast(lab: dict) -> dict:
+    """The live last-hour update against the forecast it replaced, on the same camera-evenings."""
+    rows = []
+    for f in sorted((DATA_DIR / "nowcast").glob("*.json")):
+        for c, v in json.loads(f.read_text()).items():
+            if (c, f.stem) in lab and f.stem.replace("-", "") > v["model_version"][:8]:
+                rows.append((v["p_forecast"], v["p"], lab[(c, f.stem)]))
+    if not rows:
+        return {"n": 0}
+    a, b, y = map(np.array, zip(*rows))
+    r = {"n": len(rows), "brier_forecast": float(brier_score_loss(y, a)), "brier_nowcast": float(brier_score_loss(y, b))}
+    if len(set(y)) > 1:
+        r.update(roc_auc_forecast=float(roc_auc_score(y, a)), roc_auc_nowcast=float(roc_auc_score(y, b)))
+    if len(rows) < 100:
+        r["note"] = "too few evenings to say much yet"
+    return r
+
+
 def check() -> dict:
     preds = forecast_pairs()
     labels = load_labels()
@@ -72,6 +90,7 @@ def check() -> dict:
         if len(rows) < 100:
             r["note"] = "too few evenings to say much yet"
         res["by_lead"][b] = r
+    res["nowcast"] = check_nowcast(lab)
     for (c, d, b), v in sorted(preds.items(), key=lambda kv: kv[0][1], reverse=True):
         if b == "0-24h" and (c, d) in lab:
             res["recent"].append(dict(cam=c, date=d, p=v["p"], good=int(lab[(c, d)])))

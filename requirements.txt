@@ -10,3 +10,4 @@ eccodes>=2.37
 anthropic
 joblib
 pyshp
+h5py>=3.11

@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import Sky from "./Sky";
+import Footer, { REPO } from "./Footer";
 import Glass from "./Glass";
 import { Dialog, Icon, useMedia } from "./ui";
 import Search from "./Search";
@@ -12,7 +13,6 @@ import { ageHours, dayName, hashOf, isPrecise, longDate, lookup, parseHash, shor
 
 const Spots = lazy(() => import("./screens/Spots"));
 const TABS = [["top", "Forecast", "sun"], ["spots", "Spots", "pin"], ["accuracy", "Accuracy", "chart"], ["how", "How", "info"]];
-const REPO = "https://github.com/ahnafh26/Golden-Hour";
 const get = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const readScreen = () => { const s = new URLSearchParams(location.search).get("screen"); return s === "spotsCard" ? "spots" : TABS.some(([k]) => k === s) ? s : "top"; };
 
@@ -124,6 +124,12 @@ export default function App() {
     : place ? <Forecast key={`${place.name}|${place.lat.toFixed(2)}`} {...{ ctx, analogs, place, night, nights, idx, pickNight, f, t, setT, spots, pick, go, movePin, reduced, wide }} />
     : <Home {...{ night, best, pick, recent, ctx, err, go }} onClear={() => { try { localStorage.removeItem(RKEY); } catch { /* storage blocked */ } setRecent([]); }} />;
 
+  const toPrivacy = () => {
+    if (screen !== "how") go("how");
+    let tries = 0; // the page fades in first, so wait for the section to exist
+    const find = () => { const el = document.getElementById("privacy"); if (el) { el.scrollIntoView({ behavior: "instant", block: "start" }); el.focus({ preventScroll: true }); } else if (tries++ < 60) requestAnimationFrame(find); };
+    setTimeout(find, screen === "how" ? 0 : 200);
+  };
   const nav = (
     <nav className="nav" aria-label="Sections">
       <Glass radius={32} width={wide ? 84 : "100%"} height={wide ? 324 : 68} dark={wide ? 0.3 : 0.6}>
@@ -146,7 +152,7 @@ export default function App() {
           </div>)}
         <header className="top">
           <div className="where">
-            {place && screen === "top" ? <><h1>{place.name}</h1><p>{wide ? longDate(night.date) : `${dayName(night.date)}, ${shortDate(night.date)}`}</p></> : <button type="button" className="brand" onClick={home}>Golden Hour</button>}
+            {place && screen === "top" ? <><h1>{place.name}</h1><p>{wide ? longDate(night.date) : `${dayName(night.date)}, ${shortDate(night.date)}`}</p></> : <button type="button" className="brand" onClick={home}><img src="/icon.svg" alt="" width="30" height="30" />Golden Hour</button>}
           </div>
           <div className="acts">
             {place && screen === "top" && <button type="button" className="icon-btn" onClick={home} aria-label="Golden Hour home" title="Home"><Icon name="home" /></button>}
@@ -161,6 +167,7 @@ export default function App() {
             <Guard>{body}</Guard>
           </motion.main>
         </AnimatePresence>
+        {night && screen !== "spots" && <Footer onPrivacy={toPrivacy} privacyUrl={url("how", place)} />}
         {nav}
         {searching && <Dialog title="Search" onClose={() => { setSearching(false); setErr(""); }}><Search night={nights[0]} onPick={pick} autoFocus error={err} /></Dialog>}
         <div className="toast" role="status" data-on={toast ? "" : undefined}>{toast}</div>

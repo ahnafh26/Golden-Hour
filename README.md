@@ -161,7 +161,8 @@ retrain-and-publish at 10:47, forecast refreshes at 06:20, 12:40 and 15:10, and 
 | `golden_hour/predict.py`, `site.py` | Forecast grid; validated, atomic export for the site |
 | `golden_hour/nowcast.py` | Last-hour satellite update |
 | `golden_hour/verify.py` | Scores published forecasts against what the cameras saw |
-| `docs/` | The static site (GitHub Pages) |
+| `web/` | The site: React, a WebGL sky, and the maps (`npm install`, then `npm run dev` inside it) |
+| `docs/` | Forecast files and photos the site reads, plus the previous version of the page |
 | `reports/` | Evaluation report, metrics and the version manifest |
 | `notes/` | Plan, findings, research notes and before/after screenshots |
 | `tests/` | Pytest suite |

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build_vercel.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/data.json",
+      "destination": "https://storage.googleapis.com/golden-hour-ahnafh26-forecast/data.json"
+    },
+    {
+      "source": "/rays.json",
+      "destination": "https://storage.googleapis.com/golden-hour-ahnafh26-forecast/rays.json"
+    },
+    {
+      "source": "/nowcast.json",
+      "destination": "https://storage.googleapis.com/golden-hour-ahnafh26-forecast/nowcast.json"
+    }
+  ]
+}

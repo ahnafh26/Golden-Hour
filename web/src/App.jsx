@@ -19,7 +19,7 @@ const readScreen = () => { const s = new URLSearchParams(location.search).get("s
 const RKEY = "gh.recent";
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RKEY) || "[]").filter((p) => p && isFinite(p.lat) && isFinite(p.lon) && p.name); } catch { return []; } };
 function addRecent(p) {
-  if (p.kind === "gps") return; // don't keep a gps fix around, even locally
+  if (p.kind === "gps" || p.temporary) return; // don't keep a gps fix or a looked-up address around, even locally
   const k = (x) => `${x.name}|${(+x.lat).toFixed(2)}|${(+x.lon).toFixed(2)}`;
   const list = [{ name: p.name, sub: p.sub || "", kind: p.kind || "town", lat: p.lat, lon: p.lon }, ...readRecent().filter((x) => k(x) !== k(p))].slice(0, 4);
   try { localStorage.setItem(RKEY, JSON.stringify(list)); } catch { /* storage blocked */ }

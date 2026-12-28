@@ -14,6 +14,7 @@ data/
 !docs/img/*.jpg
 !docs/analogs/*.jpg
 !docs/hero/*.jpg
+!web/public/*.png
 # before/after screenshots of the site
 !notes/screenshots/*.png
 

@@ -360,11 +360,26 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
         <p class="credit" id="credit"></p>
       </section>
       <section class="card sat" id="sat" aria-label="Satellite update" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 9.5 5 5M7 12l5-5 5 5-5 5zM3.5 8.5l5-5 2.5 2.5-5 5zM13 18l5-5 2.5 2.5-5 5zM4 16a4 4 0 0 0 4 4"/></svg><p id="satTxt"></p></section>
-      <section class="card" id="diagram"><h3>Clouds toward the sunset <small id="xsSub"></small></h3>
+      <section class="card" id="diagram"><h3>Cloud forecast cross-section <small id="xsSub"></small></h3>
         <p class="caption" id="dcap"></p>
         <div class="horizon" id="horizon" aria-hidden="true" hidden></div>
         <details class="cloud-detail" id="cloudDetail" open><summary>Cloud layers and distance</summary><div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud from your spot to 700 km toward the sunset, summarised above" aria-describedby="dcap"></div></div>
         <div class="legend"><span class="lv"><i style="background:rgba(169,155,224,.05)"></i>Clear <i style="background:rgba(169,155,224,.3)"></i>Some <i style="background:rgba(169,155,224,.6)"></i>Lots <i style="background:rgba(169,155,224,.92)"></i>Overcast</span></div></details></section>
+      <details class="card satellite-view" id="satelliteView">
+        <summary>Satellite imagery <span>NOAA GOES-19 ? Great Lakes</span></summary>
+        <div class="satellite-grid">
+          <figure>
+            <img id="satelliteFrame" alt="NOAA GeoColor satellite view of the Great Lakes" width="1200" height="1200" hidden>
+            <figcaption id="satelliteTime" role="status">Open to load the latest observations.</figcaption>
+            <div class="satellite-controls">
+              <button id="satellitePlay" type="button" disabled>Play</button>
+              <input id="satelliteSeek" type="range" min="0" max="1" value="0" aria-label="Satellite observation frame" disabled>
+            </div>
+          </figure>
+          <div><h4>Your sunset direction</h4><div id="satelliteMap" class="satellite-map" aria-label="Map of your viewing spot and sunset direction"></div><p class="note">The location map follows the selected forecast evening. The satellite frames show recent observations.</p></div>
+        </div>
+        <a class="note" href="https://www.star.nesdis.noaa.gov/GOES/sector_band.php?band=GEOCOLOR&amp;sat=G19&amp;sector=cgl" target="_blank" rel="noopener">GeoColor imagery from CIRA / NOAA</a>
+      </details>
       </div>
 
       <aside class="side">
@@ -391,10 +406,15 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
       <div><b>0.73</b><span>tomorrow · 0.71–0.74</span></div>
       <div><b>0.70</b><span>in 2 days · 0.68–0.71</span></div>
     </div>
-    <p class="note" style="margin-top:0">ROC-AUC is how often the model ranks a good evening above a dull one: 0.5 is a coin flip, a hand-written cloud rule scores 0.61. All numbers are on evenings the model never trained on, scored against AI grades of webcam photos (83 hand-rated evenings gave 0.81). On webcams <i>and</i> dates it never saw, the score is 0.71 (0.69–0.74). The percentages are calibrated: from about 25% upward they match how often those evenings turned out good to within a point; below that they run 3–4 points high. A satellite update in the last hour lifts tonight's score to 0.77 (0.75 on webcams and dates it never saw). Its probabilities beat always guessing the typical rate by ~14% (Brier skill). Sunsets are hard to forecast; this is a nudge, not a promise.</p>
+    <div class="evidence">
+      <div><h4>How to read the scores</h4><p>ROC-AUC measures how well the model ranks vibrant evenings above dull ones. A coin flip scores 0.50 and the simple cloud rule scores 0.61.</p></div>
+      <div><h4>What the satellite adds</h4><p>On unseen cameras and later dates, the last-hour update raised ROC-AUC from 0.71 to 0.75.</p></div>
+      <div><h4>What was tested</h4><p>These are historical tests scored primarily against AI webcam grades. The separate 83-evening human-rated check scored 0.81. Live verification is ongoing.</p></div>
+    </div>
   </section>
   <section class="card wide" id="how"><h3>How this forecast works</h3>
-    <ol class="steps">
+    <p class="info-intro">Golden Hour checks whether sunlight can reach the clouds above your viewing spot.</p>
+    <ul class="steps">
       <li><b>The weather forecast</b>Cloud at three heights (low, mid, high) from NOAA's GFS (~25 km grid) out to 700 km toward the sun, plus NOAA's HRRR model (3 km) for the first ~150 km tonight and tomorrow.<div class="src"><a href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast" target="_blank" rel="noopener">NOAA GFS</a> · <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">ECCC HRDPS</a> · <a href="https://rapidrefresh.noaa.gov/hrrr/" target="_blank" rel="noopener">NOAA HRRR</a> · run <span class="gfsRun"></span></div></li>
       <li><b>The line toward the sun</b>Colour depends on the clouds between you and the sun, not just above you, so the forecast is sampled along the exact direction the sun sets from your spot.</li>
       <li><b>Wildfire smoke and lakes</b>Light smoke can deepen reds, heavy smoke washes them out (NOAA HMS). Open water toward the sunset tends to mean more colour.</li>
@@ -402,8 +422,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
       <li><b>Learning from the past</b>A model trained on 11,000+ camera-evenings filmed by webcams around the Great Lakes, each matched with the forecast for that evening and graded by an AI labeller checked against hand ratings.</li>
       <li><b>The number</b>The chance of a sky worth stopping to photograph. A typical evening is about <span class="typTxt"></span>, so 40% is well above average and still misses more often than it hits.</li>
       <li><b>Confidence is separate</b>How settled the forecast is: lower when the sunset is days away, neighbouring areas disagree, cloud varies across the sunset sky, or smoke data is missing, or when Canada's HRDPS model disagrees with NOAA about tonight's cloud. A low chance can still be a confident forecast.</li>
-    </ol>
-    <p class="note">The hero photo is a real past evening from one of the training webcams, chosen to match the forecast tier: grey, muted, good or vivid. It shows what that tier tends to look like, not a live view. <a href="classic.html">Classic page</a> · <a href="https://github.com/ahnafh26/Golden-Hour" target="_blank" rel="noopener">Code</a></p>
+    </ul>
   </section>
 </template>
 
@@ -546,19 +565,31 @@ function drawDiagram(prof, dir) {
   let block = null;
   D.forEach((d, i) => { if (d >= 50 && prof.L[i] >= 60 && (block === null || d > block)) block = d; });
   const lit = block === null;
-  const x = (distance) => 34 + 584 * distance / 700;
-  const clouds = ["H", "M", "L"].flatMap((layer, row) => D.map((d, i) => {
-    const amount = prof[layer][i];
-    if (!Number.isFinite(amount) || amount < 10) return "";
-    return `<ellipse cx="${x(d)}" cy="${37 + row * 31}" rx="${10 + amount / 4}" ry="${5 + amount / 15}" fill="${["#c9c8ef", "#9caace", "#8094ae"][row]}" opacity="${amount / 125}"/>`;
-  })).join("");
-  $("horizon").innerHTML = `<svg viewBox="0 0 660 155" preserveAspectRatio="xMidYMid meet">
-    <path d="M0 136 Q85 113 154 132 T311 133 T464 131 T660 136 V155 H0Z" fill="#282f38"/>
-    <circle cx="630" cy="113" r="12" fill="#ddc49e"/>
-    <path class="sunbeam" pathLength="1" d="M620 113 L${lit ? 35 : x(block)} ${lit ? 45 : 99}" stroke="#ddc49e" stroke-width="3" stroke-linecap="round"/>
-    ${clouds}
-    <circle cx="34" cy="132" r="4" fill="#e5eefc"/>
-    </svg><div><span>Your spot</span><span>Toward sunset &rarr;</span></div>`;
+  const maxDistance = D.at(-1);
+  const x = (distance) => 104 + 516 * distance / maxDistance;
+  const rowsY = [26, 66, 106];
+  const layers = ["H", "M", "L"];
+  const bounds = D.slice(1).map((d, i) => (D[i] + d) / 2);
+  const edges = [0, ...bounds, maxDistance];
+  const cells = layers.map((layer, row) => D.map((d, i) => {
+    const value = prof[layer][i];
+    if (!Number.isFinite(value)) return "";
+    const fill = value < 10 ? "#35414e" : value < 35 ? "#566779" : value < 70 ? "#899bad" : "#c2cdda";
+    return `<rect x="${x(edges[i])}" y="${rowsY[row]}" width="${Math.max(.5, x(edges[i + 1]) - x(edges[i]) - 1)}" height="26" fill="${fill}"/>`;
+  }).join("")).join("");
+  const stops = block === null ? 0 : block;
+  const ticks = [0, 100, 300, 500, maxDistance].filter((d, i, values) => d <= maxDistance && values.indexOf(d) === i);
+  $("horizon").innerHTML = `<svg viewBox="0 0 660 214">
+    ${ticks.map((d) => `<line x1="${x(d)}" x2="${x(d)}" y1="18" y2="174" stroke="#8090a4" opacity=".35"/>
+      <text class="distance-tick" x="${x(d)}" y="201" text-anchor="middle">${d}</text>`).join("")}
+    ${["High", "Mid", "Low"].map((label, i) => `<text x="12" y="${rowsY[i] + 19}">${label}</text>`).join("")}
+    ${cells}
+    <text x="12" y="165">Light</text>
+    <path d="M${x(0)} 159 H${x(maxDistance)}" stroke="#657384" stroke-width="2"/>
+    <path class="sunbeam" pathLength="1" d="M${x(maxDistance)} 159 H${x(stops)}" stroke="#ddc49e" stroke-width="5" stroke-linecap="round"/>
+    ${block === null ? "" : `<path d="M${x(block)} 151 v16" stroke="#f1f4f7" stroke-width="3"/>`}
+    </svg><div><span>Your spot</span><span>Toward sunset ? distance in km</span></div>
+    <div class="profile-key"><span>Clear</span><i></i><i></i><i></i><i></i><span>Overcast</span></div><p class="profile-note">Forecast cloud cover by layer. ${lit ? "No low-cloud block detected along this path." : `Low cloud may block the light around ${block} km away.`}</p>`;
   const COL = { H: [207, 195, 255], M: [169, 155, 224], L: [124, 133, 151] };
   // four levels, not exact numbers: past ~150 km this comes from a 25 km model, so 94% vs 100% means nothing
   const LEVEL = [[10, "clear", 0.05], [35, "some", 0.3], [70, "lots", 0.6], [101, "overcast", 0.92]];
@@ -566,7 +597,7 @@ function drawDiagram(prof, dir) {
     const [r, g, b] = COL[k], [, word, a] = LEVEL.find(([hi]) => v < hi);
     return `<div class="c" style="background:rgba(${r},${g},${b},${a})" title="${{ H: "High", M: "Mid", L: "Low" }[k]} cloud: ${word}"></div>`;
   };
-  $("xsSub").textContent = "km from you";
+  $("xsSub").textContent = "Modeled forecast";
   box.style.setProperty("--n", n);
   const half = Math.ceil(n / 2) + 1;
   let h = `<div class="end" style="grid-column:1/${half + 1}">Your spot</div><div class="end r" style="grid-column:${half + 1}/-1">Toward sunset →</div>`;
@@ -658,6 +689,7 @@ function renderRecent() {
 /* ================= screens ================= */
 const view = $("view");
 function mount(tpl, after) {
+  $("satelliteView")?.dispose?.();
   view.innerHTML = ""; view.appendChild($(tpl).content.cloneNode(true));
   const info = $("info"); if (info) info.appendChild($("tInfo").content.cloneNode(true));
   document.querySelectorAll(".gfsRun").forEach((e) => { e.textContent = DATA.gfs_run; });
@@ -740,6 +772,7 @@ function show(p) {
     $("spots").onclick = (e) => { const b = e.target.closest(".row"); if (b) select({ name: b.dataset.n, sub: "sunset spot", kind: "spot", lat: +b.dataset.la, lon: +b.dataset.lo }); };
     $("radius").onchange = () => renderSpots(nights[nightIdx], lookup(nights[nightIdx], place.lat, place.lon));
     $("pinDone").onclick = () => { $("pinBox").hidden = true; };
+    bindSatellite();
     $("cloudDetail").open = !matchMedia("(max-width: 760px)").matches;
     render();
     renderRecent();
@@ -798,6 +831,7 @@ function render() {
   $("headline").textContent = !why ? "" : f.now && Math.abs(pc - was) >= 3 ? `Before the update: ${why}.` : `${cap(why)}.`;
   $("pctSub").innerHTML = `<span class="sr">${pc}% </span>chance it's worth photographing<br>Typical evening: ${Math.round(typ * 100)}%`;
   const dir = DIRS[Math.round(st.az / 22.5) % 16];
+  $("satelliteView").drawDirection?.();
   $("sunsetT").textContent = hm(st.set);
   $("facing").innerHTML = `${dir} <small>${Math.round(st.az)}°</small>`;
   const w0 = hm(new Date(st.set - 20 * 6e4)), w1 = hm(new Date(+st.set + 25 * 6e4));
@@ -878,6 +912,75 @@ function loadLeaflet() {
     const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
   }));
 }
+function bindSatellite() {
+  const panel = $("satelliteView"), image = $("satelliteFrame"), stamp = $("satelliteTime");
+  const play = $("satellitePlay"), seek = $("satelliteSeek"), mapEl = $("satelliteMap");
+  const feed = "https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/cgl/GEOCOLOR/";
+  let frames = [], timer, map, line, marker, loading = false, request = 0, playback = 0;
+  const dateFormat = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Toronto", timeZoneName: "short" });
+  async function showFrame(index) {
+    const token = ++request, file = frames[index], next = new Image();
+    next.src = feed + file;
+    try { await next.decode(); } catch { if (token === request) { panel.pause(); stamp.textContent = "This satellite frame couldn?t load."; } return; }
+    if (token !== request || !panel.isConnected) return;
+    const [, year, day, hour, minute] = file.match(/^(\d{4})(\d{3})(\d{2})(\d{2})_/);
+    image.src = next.src;
+    image.hidden = false;
+    seek.value = index;
+    stamp.textContent = dateFormat.format(new Date(Date.UTC(+year, 0, +day, +hour, +minute)));
+  }
+  panel.pause = () => { playback++; clearTimeout(timer); play.textContent = "Play"; };
+  panel.dispose = () => { panel.pause(); map?.remove(); };
+  play.onclick = () => {
+    if (play.textContent === "Pause") { panel.pause(); return; }
+    const run = ++playback;
+    play.textContent = "Pause";
+    async function advance() {
+      if (run !== playback) return;
+      await showFrame((+seek.value + 1) % frames.length);
+      if (run === playback) timer = setTimeout(advance, 720);
+    }
+    advance();
+  };
+  seek.oninput = () => { panel.pause(); showFrame(+seek.value); };
+  panel.drawDirection = () => {
+    if (!map || !place) return;
+    const rad = Math.PI / 180, lat = place.lat * rad, lon = place.lon * rad;
+    const az = sunTimes(place.lat, place.lon, nights[nightIdx].date).az * rad, angular = 180 / 6371;
+    const endLat = Math.asin(Math.sin(lat) * Math.cos(angular) + Math.cos(lat) * Math.sin(angular) * Math.cos(az));
+    const endLon = lon + Math.atan2(Math.sin(az) * Math.sin(angular) * Math.cos(lat), Math.cos(angular) - Math.sin(lat) * Math.sin(endLat));
+    const start = [place.lat, place.lon], end = [endLat / rad, endLon / rad];
+    line.setLatLngs([start, end]); marker.setLatLng(start);
+    map.invalidateSize(); map.fitBounds([start, end], { padding: [25, 25], animate: false });
+  };
+  panel.ontoggle = async () => {
+    if (!panel.open) { panel.pause(); return; }
+    if (!map) loadLeaflet().then(() => {
+      if (!panel.isConnected || !panel.open || map) return;
+      map = L.map(mapEl, { scrollWheelZoom: false });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "? OpenStreetMap contributors" }).addTo(map);
+      line = L.polyline([], { color: "#94601f", weight: 4 }).addTo(map);
+      marker = L.circleMarker([place.lat, place.lon], { color: "#402807", fillColor: "#ffd199", fillOpacity: 1 }).addTo(map);
+      panel.drawDirection();
+    }).catch(() => { mapEl.textContent = "The location map could not load."; });
+    else panel.drawDirection();
+    if (frames.length || loading) return;
+    loading = true;
+    stamp.textContent = "Loading satellite observations?";
+    try {
+      const response = await fetch(feed, { cache: "no-cache" });
+      if (!response.ok) throw new Error("NOAA feed unavailable");
+      const listing = await response.text();
+      frames = [...new Set(listing.match(/\d{11}_GOES19-ABI-cgl-GEOCOLOR-1200x1200\.jpg/g) || [])].sort().slice(-13).filter((_, i, all) => (all.length - 1 - i) % 2 === 0);
+      if (!frames.length) throw new Error("No NOAA frames");
+      seek.max = frames.length - 1;
+      play.disabled = seek.disabled = frames.length < 2;
+      await showFrame(frames.length - 1);
+    } catch { stamp.textContent = "Satellite imagery couldn?t load. Reopen this panel to retry."; }
+    finally { loading = false; }
+  };
+}
+
 function openPin() {
   const box = $("pinBox"); box.hidden = false; box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   loadLeaflet().then(() => {
@@ -956,6 +1059,7 @@ function syncScreen(focus = false) {
   const requested = new URLSearchParams(location.search).get("screen");
   const screen = navLinks.some((a) => a.dataset.nav === requested) ? requested : "top";
   view.dataset.screen = screen;
+  if (screen !== "top") $("satelliteView")?.pause?.();
   for (const a of navLinks) {
     const current = a.dataset.nav === screen;
     a.classList.toggle("on", current);
@@ -969,6 +1073,7 @@ function syncScreen(focus = false) {
   if (focus) {
     springIn(screen === "top" ? view.querySelector(".hero") : $(screen));
     const target = screen === "top" ? $("pname") : $(screen)?.querySelector("h3");
+    if (screen !== "top" && target) target.classList.add("screen-heading");
     if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
   }
 }

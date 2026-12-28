@@ -189,3 +189,49 @@ body {
   .homeg .hero .ph::after { background: linear-gradient(0deg, #202730f5, #252e39a0 63%, #323b4560); }
   .rail { background: linear-gradient(150deg, #d3dce642, #858f9c40 54%, #b7c1cc38), #262e37b3; border-top-color: #e5eaf267; }
 }
+.horizon { background: #222c37; }
+.horizon svg text { fill: #e6ebf1; font: 17px Inter, system-ui, sans-serif; }
+.horizon .profile-key { justify-content: flex-start; align-items: center; gap: 5px; padding-bottom: 4px; }
+.profile-key i { width: 14px; height: 10px; border-radius: 2px; background: #35414e; }
+.profile-key i:nth-of-type(2) { background: #566779; }
+.profile-key i:nth-of-type(3) { background: #899bad; }
+.profile-key i:nth-of-type(4) { background: #c2cdda; }
+.profile-note { margin: 0; padding: 6px 14px 12px; color: var(--mute); font-size: 13px; background: #282f38; }
+details.conf summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; }
+.conf .lvl { justify-self: start; }
+.conf .cs { grid-column: 1; justify-self: stretch; line-height: 1.45; }
+.conf .chev { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 760px) {
+  .horizon svg text { font-size: 25px; }
+  .horizon .distance-tick { font-size: 24px; }
+}
+/* Black canvas, with slate reserved for surfaces and controls. */
+:root { --bg: #000; --frame: #090a0c; --panel: #14171c; --panel2: #22272e; }
+body { background: #000; }
+.app { background: #090a0c; }
+.rail { background: #0c0e12; }
+@media (max-width: 760px) { .rail { background: #111419d9; } }
+.screen-heading:focus { outline: none; }
+#accuracy, #how { background: transparent; border: 0; padding: clamp(4px, 2vw, 22px); }
+#accuracy > h3, #how > h3 { flex-wrap: wrap; margin-bottom: 18px; }
+.info-intro { max-width: 58ch; color: var(--mute); margin: 0 0 24px; }
+#how .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+#how .steps li { grid-column: auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding: 16px 0; }
+#how .steps li b::before { content: none; }
+.evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.evidence > div { border-top: 1px solid var(--line); padding-top: 12px; }
+.evidence h4, .satellite-view h4 { margin: 0 0 6px; font-size: 15px; }
+.evidence p { margin: 0; font-size: 14px; color: var(--mute); max-width: 65ch; }
+.satellite-view summary { cursor: pointer; font-weight: 600; }
+.satellite-view summary span { display: block; color: var(--mute); font-weight: 400; font-size: 13px; margin-top: 3px; }
+.satellite-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin: 16px 0; }
+.satellite-grid figure { margin: 0; min-width: 0; }
+.satellite-grid img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.satellite-grid figcaption { color: var(--mute); margin: 8px 0; font-size: 13px; }
+.satellite-map { height: 210px; border-radius: 12px; background: #242931; }
+.satellite-controls { display: flex; align-items: center; gap: 12px; }
+.satellite-controls button { padding: 8px 14px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); min-width: 76px; }
+.satellite-controls input { flex: 1; min-width: 0; accent-color: var(--sun2); }
+@media (max-width: 760px) {
+  #how .steps, .evidence, .satellite-grid { grid-template-columns: minmax(0, 1fr); }
+}

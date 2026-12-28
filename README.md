@@ -202,8 +202,11 @@ On Windows, `scripts/install_task.ps1` schedules everything: a collector every 3
 retrain-and-publish at 10:47, forecast refreshes at 06:20, 12:40 and 15:10, and the satellite update every
 20 minutes from 14:50 to 22:10 (it does nothing until a sunset is an hour away). They never run at the same time.
 
-The cloud worker only makes forecasts. Collecting webcam photos and retraining happen on this schedule.
-`scripts/install_forecast_worker.sh` sets the worker up.
+Collecting webcam photos and retraining happen on this schedule, and the cloud worker makes the live forecast.
+`scripts/install_forecast_worker.sh` sets the worker up. With `GOLDEN_HOUR_WORKER=project/zone/instance` in `.env`,
+the daily job sends each new model there. It only goes live if its test scores haven't dropped, its odds are close to the
+current model's, and it can make a full forecast. Otherwise the current model stays.
+`python -m golden_hour.cloud rollback` on the worker brings the previous one back.
 
 </details>
 
@@ -223,6 +226,7 @@ The cloud worker only makes forecasts. Collecting webcam photos and retraining h
 | `golden_hour/model/` | Training, calibration and the evaluation report |
 | `golden_hour/predict.py`, `site.py` | Forecast grid; validated, atomic export for the site |
 | `golden_hour/nowcast.py` | Last-hour satellite update |
+| `golden_hour/cloud.py` | Sends new models to the cloud worker, checks them there, and brings the live forecasts back |
 | `golden_hour/verify.py` | Scores published forecasts against what the cameras saw |
 | `web/` | The site: React, a WebGL sky and the maps, with its own tests |
 | `docs/` | Forecast files and photos the site reads, plus the previous version of the page |

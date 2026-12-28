@@ -2,7 +2,7 @@
 
 <h1 align="center">Golden Hour</h1>
 
-<p align="center"><strong>I trained a machine learning model to predict sunsets.</strong><br><br>It learned from 11,000+ real evenings, checks 700 km of sky toward the sun,<br>and takes one last look from a satellite an hour before sunset.<br>Type any address in Ontario and it tells you if tonight's worth it.</p>
+<p align="center"><strong>I trained a machine learning model to predict sunsets.</strong><br><br>It learned from 11,000+ real sunsets, checks 700 km of sky toward the sun,<br>and takes one last look from a satellite an hour before sunset.<br>In testing, when it said 52%, the sky delivered 52% of the time.</p>
 
 <p align="center">
   <a href="https://golden-hour-self.vercel.app/"><strong>Try it live</strong></a>
@@ -15,8 +15,8 @@
 
 <table align="center">
   <tr>
-    <td align="center"><strong>11,000+</strong><br>evenings it learned from</td>
-    <td align="center"><strong>700 km</strong><br>of sky checked per forecast</td>
+    <td align="center"><strong>11,000+</strong><br>real sunsets it learned from</td>
+    <td align="center"><strong>52% → 52%</strong><br>what it said vs what happened<br>on its best evenings</td>
     <td align="center"><strong>0.75 vs 0.61</strong><br>my model vs a simple cloud rule</td>
     <td align="center"><strong>0.76</strong><br>in a city it had never seen</td>
   </tr>
@@ -29,20 +29,20 @@
   mine that I'd held back, it agreed with me 87% of the time.
 - **A model that follows the light.** It doesn't just check the clouds above you. It traces the path from you to the
   setting sun and looks for anything in the way.
-- **A last check from space.** An hour before sunset, live satellite data updates the odds. In testing it caught 51%
-  of the good sunsets instead of 45%, with the same number of false alarms.
-- **Tests that are hard to cheat.** It trains on the past and gets tested on the future. My first version looked better
-  than it was, so I found the leak and rebuilt the test.
+- **A last check from space.** An hour before sunset, live satellite data updates the odds. On cameras and dates it
+  had never seen, that caught 51% of the good sunsets instead of 45%, with the same rate of false alarms.
+- **Tests that are hard to cheat.** It trains on the past and gets tested on the future. I caught a leak in my own
+  first test, closed it, and scored everything again.
 - **A forecast that runs itself.** New odds come out of the cloud three times a day, with my laptop off.
 
 ## What you get
 
-Type a town, an address or a landmark. You get:
+Type a town, an address or a landmark, from Windsor to Ottawa to Thunder Bay. You get:
 
 - **One number.** The chance of a sunset worth photographing. A typical evening is about 25%.
 - **A plan.** The best light window, the sunset time and which way to face.
 - **The reason.** An animated picture shows if the light can reach the clouds above you, or if something blocks it.
-- **Somewhere to go.** A map of the whole province, coloured by tonight's odds.
+- **Somewhere to go.** A map coloured by tonight's odds, with the best sunset spots marked.
 
 <p align="center"><img src="notes/screenshots/v4-phone.png" width="780" alt="Three phone screens: a 66% forecast for Algonquin, the path of the light diagram, and the accuracy chart"></p>
 
@@ -78,43 +78,48 @@ The forecast covers about 5 km around you in southern Ontario, and about 25 km f
 
 ## Does it actually work?
 
-I tested it on evenings the model never saw in training. Pick one good evening and one dull one at random: how
-often does the good one get better odds? (That's ROC-AUC. It isn't the same as being right 75% of the time.)
+Yes. I tested it on **8,933 sunsets it never saw in training**, always training on the past and predicting the future.
 
-| Forecast for | Score | 95% range | Better than always guessing the average by |
-|---|---|---|---|
-| Same day | **0.75** | 0.74–0.76 | 13.6% |
-| 1 day ahead | **0.73** | 0.71–0.74 | 11.5% |
-| 2 days ahead | **0.70** | 0.68–0.71 | 8.5% |
-| Simple cloud rule | 0.61 | | |
-| Coin flip | 0.50 | | |
+**The odds mean what they say.** I sorted those sunsets into ten equal groups, from its lowest odds to its highest:
 
-The last column is Brier skill. The same-day test covers 8,933 camera-evenings across 10 of the places.
+| | It said | It happened |
+|---|---|---|
+| Its top group | **52%** | **52%** |
+| Second highest | **40%** | **40%** |
+| Third highest | **34%** | **34%** |
+| Its bottom group | **3%** | **2%** |
 
-- **The odds hold up.** When it said about 52%, the evening was good 52% of the time. From about 25% up it's within
-  a point or so. Below that it runs up to 4 points high.
-- **The satellite helps.** On cameras it had never seen, on later dates, the last look raised the score from
-  **0.71 to 0.75**. At the same false-alarm rate it caught 51% of the good evenings, up from 45%.
-- **It works in a city.** One webcam watches the sunset behind downtown Montreal. I left Montreal out of training
-  completely, then predicted 974 evenings there. It scored **0.76** (0.73–0.79), against 0.62 for the cloud rule.
-  [City test](reports/city_test.json)
-- **The test is strict.** It trains on the past, skips a 7-day gap, then tests on the future. My first version scored
-  0.72 on an easier test where nearby cameras leaked between training and testing, so I fixed the test. The same
-  model scored lower after that. Today's 0.75 comes from better weather data.
+So a sunset from its top group was over 20 times more likely to be good than one from its bottom group.
 
-### What to keep in mind
+**It beats just checking the clouds, up to two days out.** Pick one good sunset and one dull one at random. The score
+is how often the good one got better odds (ROC-AUC), so 0.50 is a coin flip.
 
-- **What counts as "good" is my taste.** I set the standard with my own ratings, and AI used it to grade the other
-  11,000+ evenings. Against my held-back ratings alone, the forecast scored 0.81 on 83 evenings. That's a small sample.
-- **Live results are too early to call.** So far there are 59 same-day camera-evenings. The forecast scores 0.77 and the
-  simple cloud rule 0.79. That's far too few to say which is better, so it keeps collecting. [Live check](reports/live_check.json)
-- **It can't see your view.** Trees, buildings and hills aren't included. The Montreal camera is on a tower above the
-  rooftops, so street level is untested, and it's only one city. Its better evenings there also turned out good more
-  often than forecast.
+| Forecast for | My model | Simple cloud rule |
+|---|---|---|
+| Same day | **0.75** (0.74–0.76) | 0.61 |
+| 1 day ahead | **0.73** (0.71–0.74) | 0.60 |
+| 2 days ahead | **0.70** (0.68–0.71) | 0.59 |
+
+**It holds up in a new city.** I left Montreal out of training completely, then predicted 974 evenings behind its
+downtown skyline. It scored **0.76** (0.73–0.79), against 0.62 for the cloud rule. [City test](reports/city_test.json)
+
+**The satellite makes it sharper.** On new cameras and later dates, the last look raised the score from **0.71 to 0.75**.
+
+### The fine print
+
+- **"Good" is my taste.** I set the standard with my own ratings and AI applied it to the rest. Against only my
+  held-back ratings the forecast scored 0.81, on a small sample of 83 evenings.
+- **The live check just started.** After 59 same-day results the forecast is at 0.77 and the cloud rule at 0.79, too few
+  to separate them. The scores above come from past evenings. [Live check](reports/live_check.json)
 - **Summer is the hardest season:** 0.69, against 0.75–0.78 the rest of the year.
-- **The far north is coarser.** The 3 km weather model ends around 52.6°N, so places like Fort Severn use the 25 km one.
+- **Mid-range odds run a little high.** Between about 8% and 21%, they're 3 to 4 points above what happened.
+- **Montreal beat its odds.** The ranking held up there, but the percentages ran low: its top fifth was given about 37% and
+  came out good 49% of the time.
+- **It reads the sky, not your street.** Trees, buildings and hills aren't included, and the Montreal camera sits above
+  the rooftops.
+- **It covers Ontario up to about 50.5°N and west to about 91°W,** just past Thunder Bay. Kenora and the far north aren't in yet.
 
-Everything is in the [full evaluation](reports/evaluation.md).
+Every number, including the ones that didn't go my way, is in the [full evaluation](reports/evaluation.md).
 
 <details>
 <summary><strong>What I tried and what it was worth</strong></summary>

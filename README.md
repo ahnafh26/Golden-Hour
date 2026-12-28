@@ -2,7 +2,7 @@
 
 <h1 align="center">Golden Hour</h1>
 
-<p align="center">Will the sky light up tonight? I built a sunset forecast for Ontario that tells you<br>if it's worth heading out, when to go, and where to look.</p>
+<p align="center"><strong>I trained a machine learning model to predict sunsets.</strong><br><br>It learned from 11,000+ real evenings, checks 700 km of sky toward the sun,<br>and takes one last look from a satellite an hour before sunset.<br>Type any address in Ontario and it tells you if tonight's worth it.</p>
 
 <p align="center">
   <a href="https://golden-hour-self.vercel.app/"><strong>Try it live</strong></a>
@@ -12,6 +12,28 @@
 </p>
 
 <p align="center"><a href="https://golden-hour-self.vercel.app/"><img src="notes/screenshots/v4-home.png" width="860" alt="Golden Hour home page: Will the sky light up tonight? with a search box over an animated sunset"></a></p>
+
+<table align="center">
+  <tr>
+    <td align="center"><strong>11,000+</strong><br>evenings it learned from</td>
+    <td align="center"><strong>700 km</strong><br>of sky checked per forecast</td>
+    <td align="center"><strong>0.75 vs 0.61</strong><br>my model vs a simple cloud rule</td>
+    <td align="center"><strong>0.76</strong><br>in a city it had never seen</td>
+  </tr>
+</table>
+
+## What I built
+
+- **My own dataset.** I matched years of public webcam photos with the weather forecast from each of those days.
+- **A grader with my taste.** I rated 165 evenings myself, then tuned an AI to grade the rest the same way. On 85 of
+  mine that I'd held back, it agreed with me 87% of the time.
+- **A model that follows the light.** It doesn't just check the clouds above you. It traces the path from you to the
+  setting sun and looks for anything in the way.
+- **A last check from space.** An hour before sunset, live satellite data updates the odds. In testing it caught 51%
+  of the good sunsets instead of 45%, with the same number of false alarms.
+- **Tests that are hard to cheat.** It trains on the past and gets tested on the future. My first version looked better
+  than it was, so I found the leak and rebuilt the test.
+- **A forecast that runs itself.** New odds come out of the cloud three times a day, with my laptop off.
 
 ## What you get
 
@@ -43,8 +65,8 @@ flowchart LR
 ```
 
 1. **Collect real sunsets.** Sixteen public webcams at 13 places in Ontario, Quebec, Michigan and Ohio, going back to 2021.
-2. **Grade them.** Claude Haiku scores each evening's photos against a fixed rubric. A separate set rated by hand is
-   kept for testing only. If the camera missed the sunset, the evening is left out, not counted as a bad one.
+2. **Grade them.** I rated 165 evenings by hand first. I used about half to tune how Claude Haiku grades, and kept the
+   other half to test it. Then it graded the rest. If the camera missed the sunset, the evening is left out, not counted as a bad one.
 3. **Match the weather.** For each evening I sample low, mid and high cloud from the NOAA forecast issued beforehand,
    along the line toward that place's own sunset, out to 700 km. Wildfire smoke and open water count too.
 4. **Learn the pattern.** A random forest and gradient-boosted trees are averaged, then calibrated so the
@@ -73,17 +95,22 @@ The last column is Brier skill. The same-day test covers 8,933 camera-evenings a
   a point or so. Below that it runs up to 4 points high.
 - **The satellite helps.** On cameras it had never seen, on later dates, the last look raised the score from
   **0.71 to 0.75**. At the same false-alarm rate it caught 51% of the good evenings, up from 45%.
+- **It works in a city.** One webcam watches the sunset behind downtown Montreal. I left Montreal out of training
+  completely, then predicted 974 evenings there. It scored **0.76** (0.73–0.79), against 0.62 for the cloud rule.
+  [City test](reports/city_test.json)
 - **The test is strict.** It trains on the past, skips a 7-day gap, then tests on the future. My first version scored
   0.72 on an easier test where nearby cameras leaked between training and testing, so I fixed the test. The same
   model scored lower after that. Today's 0.75 comes from better weather data.
 
 ### What to keep in mind
 
-- **AI graded most of the photos.** On 83 evenings rated by hand it scored 0.81, but that's one person and a small sample.
+- **What counts as "good" is my taste.** I set the standard with my own ratings, and AI used it to grade the other
+  11,000+ evenings. Against my held-back ratings alone, the forecast scored 0.81 on 83 evenings. That's a small sample.
 - **Live results are too early to call.** So far there are 59 same-day camera-evenings. The forecast scores 0.77 and the
   simple cloud rule 0.79. That's far too few to say which is better, so it keeps collecting. [Live check](reports/live_check.json)
-- **It can't see your view.** Trees, buildings and hills aren't included.
-- **The webcams mostly face open sky,** often over water. I haven't measured it in a dense city.
+- **It can't see your view.** Trees, buildings and hills aren't included. The Montreal camera is on a tower above the
+  rooftops, so street level is untested, and it's only one city. Its better evenings there also turned out good more
+  often than forecast.
 - **Summer is the hardest season:** 0.69, against 0.75–0.78 the rest of the year.
 - **The far north is coarser.** The 3 km weather model ends around 52.6°N, so places like Fort Severn use the 25 km one.
 
@@ -213,12 +240,13 @@ The cloud worker only makes forecasts. Collecting webcam photos and retraining h
 | Address search | Powered by [Esri](https://www.esri.com/), with [Photon](https://photon.komoot.io/) (OpenStreetMap data) as backup; towns from [Open-Meteo](https://open-meteo.com/) geocoding |
 | Maps | [MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, © OpenStreetMap contributors; hills from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) |
 | Some UI pieces | [React Bits](https://reactbits.dev/) by David Haz ([licence](web/src/bits/LICENSE.md)) |
-| Labels | Claude Haiku (Anthropic) plus hand ratings |
+| Labels | My own ratings, then Claude Haiku (Anthropic) |
 
 ## What's next
 
-- More evenings rated by hand, across all four seasons
+- More evenings rated by me, across all four seasons
 - A second person rating them, to see how much people disagree on what a good sunset is
+- A test in Toronto
 - Enough live results to compare with the test above
 
 Notes along the way: [PROGRESS.md](PROGRESS.md) and [notes/plan.md](notes/plan.md).

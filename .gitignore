@@ -16,3 +16,6 @@ data/
 !docs/hero/*.jpg
 # before/after screenshots of the site
 !notes/screenshots/*.png
+
+.vercel
+.env*

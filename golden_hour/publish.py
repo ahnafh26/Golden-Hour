@@ -1,7 +1,8 @@
-"""Commit and push the refreshed site files (docs/, reports/) so GitHub Pages serves them."""
+"""Publish forecast files to cloud storage or the GitHub Pages checkout."""
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 from datetime import date
 
@@ -29,6 +30,16 @@ def git(*a):
 
 
 def publish(message: str | None = None) -> bool:
+    if bucket := os.environ.get("GOLDEN_HOUR_PUBLISH_BUCKET"):
+        names = ("nowcast.json",) if message == "satellite update" else ("rays.json", "data.json")
+        for name in names:
+            subprocess.run(
+                ["gcloud", "storage", "cp", "--cache-control=no-cache",
+                 str(REPO_DIR / "docs" / name), f"gs://{bucket}/{name}"],
+                check=True,
+            )
+        return True
+
     git("add", "docs", "reports")
     if git("diff", "--cached", "--quiet").returncode == 0:
         return False

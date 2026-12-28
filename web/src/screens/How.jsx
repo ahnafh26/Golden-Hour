@@ -5,7 +5,7 @@ const A = ({ href, children }) => <a href={href} target="_blank" rel="noopener">
 export default function How({ data }) {
   const typ = Math.round(data.typical * 100);
   const steps = [
-    ["It studied a lot of sunsets", "I gave it more than 11,000 evenings from public webcams, plus the weather forecast for each one. AI graded the skies, and those grades were checked against ones done by hand. That's how it learned which weather turns into colour."],
+    ["It studied a lot of sunsets", "I gave it more than 11,000 evenings from public webcams, plus the weather forecast for each one. I graded 165 of them myself, then tuned an AI to grade the rest the same way. That's how it learned which weather turns into colour."],
     ["It follows the light", "Sunset light comes in from hundreds of kilometres away. One bank of low cloud out there can shut the whole thing down, even when it's clear above you. So it checks 700 km of sky, from you toward the sun."],
     ["It reads the clouds in layers", "High clouds catch the colour. Low clouds block it. Weather models show where both will be.", <><A href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast">NOAA GFS</A> <A href="https://rapidrefresh.noaa.gov/hrrr/">NOAA HRRR</A> <A href="https://eccc-msc.github.io/open-data/en/licence/">ECCC HRDPS</A> <span>Run {data.gfs_run}</span></>],
     ["It counts smoke and water too", "A little wildfire smoke can make the reds deeper. Too much washes them out. Open water toward the sunset usually means more colour."],

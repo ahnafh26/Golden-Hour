@@ -34,7 +34,9 @@ export default function Accuracy() {
       </section>
       <section className="two">
         <div><h2>The last look from space helps</h2><p className="body">I tested it on later evenings at webcams it had never seen. Checking the satellite an hour before sunset took that score from 71% to 75%.</p></div>
-        <div><h2>What to keep in mind</h2><p className="body">Most of these evenings were graded by AI looking at webcam photos, not by people. On 83 evenings rated by a person it scored 81%, but that's a small test. I'm still checking it against live sunsets.</p></div>
+        <div><h2>It works in a city too</h2><p className="body">One webcam watches the sunset behind downtown Montreal. I left Montreal out of training, then predicted 974 evenings there. It scored 76%. That's from a tower though, so your street may be different.</p></div>
+        <div><h2>Who decided what's good?</h2><p className="body">I did, at first. I graded 165 evenings myself, then tuned an AI to grade the rest the same way. On 85 of mine that I'd held back, it agreed with me 87% of the time.</p></div>
+        <div><h2>What to keep in mind</h2><p className="body">Against my own held-back grades, the forecast scored 81%, but that's only 83 evenings. "Good" is also my taste, so yours might differ. I'm still checking it against live sunsets.</p></div>
       </section>
       <a className="btn" href="https://github.com/ahnafh26/Golden-Hour/blob/main/reports/evaluation.md" target="_blank" rel="noopener">See all the test results</a>
     </div>

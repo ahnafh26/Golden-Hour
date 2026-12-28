@@ -21,6 +21,7 @@ from .model.train import load_labels
 
 log = logging.getLogger("verify")
 FORECAST_DIR = DATA_DIR / "forecast"
+CLOUD = DATA_DIR / "cloud"   # what the live worker forecast (cloud.py pull)
 REPORT = REPO_DIR / "reports" / "live_check.json"
 BUCKETS = [(0, 24), (24, 48), (48, 72)]   # lead hours
 
@@ -35,7 +36,8 @@ def _bucket(h: float) -> str | None:
 def forecast_pairs() -> dict:
     """(cam_id, date, bucket) -> the earliest forecast issued for it in that bucket."""
     out = {}
-    for f in sorted(FORECAST_DIR.glob("*.json")):
+    files = [*FORECAST_DIR.glob("*.json"), *(CLOUD / "forecast").glob("*.json")]
+    for f in sorted(files, key=lambda f: f.name):   # names are timestamps
         fc = json.loads(f.read_text())
         for n in fc.get("nights", []):
             mv = n.get("model_version") or ""
@@ -53,7 +55,8 @@ def forecast_pairs() -> dict:
 def check_nowcast(lab: dict) -> dict:
     """The live last-hour update against the forecast it replaced, on the same camera-evenings."""
     rows = []
-    for f in sorted((DATA_DIR / "nowcast").glob("*.json")):
+    files = {f.name: f for d in (DATA_DIR, CLOUD) for f in sorted((d / "nowcast").glob("*.json"))}   # the live one wins
+    for f in files.values():
         for c, v in json.loads(f.read_text()).items():
             if (c, f.stem) in lab and f.stem.replace("-", "") > v["model_version"][:8]:
                 rows.append((v["p_forecast"], v["p"], lab[(c, f.stem)]))

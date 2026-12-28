@@ -31,6 +31,8 @@ GOLDEN_HOUR_PUBLISH_BUCKET=$bucket
 40 12 * * * $worker cd "$app" && .venv/bin/python scripts/refresh.py >> "$state/worker.log" 2>&1
 10 15 * * * $worker cd "$app" && .venv/bin/python scripts/refresh.py >> "$state/worker.log" 2>&1
 10,30,50 14-22 * * * $worker cd "$app" && .venv/bin/python scripts/nowcast_once.py >> "$state/worker.log" 2>&1
-15 3 * * * $worker find "$state/weather" "$state/forecast" -type f -name '[0-9]*' -mtime +14 -delete
+55 12 * * * $worker cd "$app" && .venv/bin/python -m golden_hour.sunsethue fetch >> "$state/worker.log" 2>&1
+15 3 * * * $worker find "$state/weather" -type f -name '[0-9]*' -mtime +14 -delete
+20 3 * * * $worker find "$state/forecast" -type f -name '[0-9]*' -mtime +90 -delete
 EOF
 sudo systemctl enable --now cron

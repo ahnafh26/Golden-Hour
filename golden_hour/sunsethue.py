@@ -1,6 +1,6 @@
 """Head-to-head check against Sunsethue (sunsethue.com), scored on what our webcams saw.
 
-Once a day, right after our own forecast is made, this asks the Sunsethue API for the next three sunsets at
+Once a day, right after its own midday forecast, the cloud worker asks the Sunsethue API for the next three sunsets at
 each camera and stores the raw answers. Each Sunsethue fetch is paired with our forecast file issued closest to
 it (within 2 hours), so both forecasts had the same moment to work with. Evenings are scored once labelled,
 with the same labels as everything else, and only evenings after our model's training day count (as in
@@ -33,6 +33,7 @@ log = logging.getLogger("sunsethue")
 API = "https://api.sunsethue.com/forecast"
 OUT_DIR = DATA_DIR / "sunsethue"
 FORECAST_DIR = DATA_DIR / "forecast"
+CLOUD = DATA_DIR / "cloud"   # brought back from the worker (cloud.py pull)
 REPORT_MD = REPO_DIR / "reports" / "sunsethue_benchmark.md"
 REPORT_JSON = REPO_DIR / "reports" / "sunsethue_benchmark.json"
 LOCAL = ZoneInfo("America/Toronto")
@@ -153,7 +154,8 @@ def _load(dirpath, pattern="*.json"):
 
 def report() -> dict:
     from .model.train import load_labels
-    rows = pair(_load(OUT_DIR), [f for f in _load(FORECAST_DIR) if "issued" in f])
+    rows = pair(_load(OUT_DIR) + _load(CLOUD / "sunsethue"),
+                [f for f in _load(FORECAST_DIR) + _load(CLOUD / "forecast") if "issued" in f])
     lab = load_labels()
     labels = {(r.cam_id, r.local_date): int(r.good) for r in lab.itertuples()} if len(lab) else {}
     res = score(rows, labels)

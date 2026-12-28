@@ -9,7 +9,15 @@ const same = (a, b) => a && b && a.name === b.name && a.sub === b.sub;
 
 const Name = ({ name, q }) => { const [a, b, c] = split(name, q); return <span className="nm">{a}{b && <b>{b}</b>}{c}</span>; };
 
-export default function Search({ night, onPick, autoFocus, error }) {
+// real things to try, shown one at a time in the empty box
+const HINTS = ["Town or address", "Try Tobermory", "Try Scarborough Bluffs", "Try 100 Queen St W", "Try Killarney", "Try Thunder Bay"];
+function useHint(on) {
+  const [i, setI] = useState(0);
+  useEffect(() => { if (!on || matchMedia("(prefers-reduced-motion: reduce)").matches) return; const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % HINTS.length); }, 3200); return () => clearInterval(t); }, [on]);
+  return HINTS[i];
+}
+
+export default function Search({ night, onPick, autoFocus, error, hints }) {
   const [q, setQ] = useState(""), [res, setRes] = useState(EMPTY), [chosen, setChosen] = useState(null), [err, setErr] = useState(""), [locating, setLocating] = useState(false), [finding, setFinding] = useState(false);
   const input = useRef(null), lookup = useRef(null);
   useEffect(() => { if (autoFocus) input.current?.focus({ preventScroll: true }); }, [autoFocus]);
@@ -30,6 +38,7 @@ export default function Search({ night, onPick, autoFocus, error }) {
     } catch { if (!c.signal.aborted) setErr("Couldn't look up that address. Try again, or type your town."); }
     if (!c.signal.aborted) setFinding(false);
   };
+  const hint = useHint(!!hints && !q);
   const { items, msg, busy } = res, open = items.length > 0 || !!msg || busy, fresh = res.q === q.trim();
   // your highlighted row stays yours when more results arrive
   const kept = items.findIndex((x) => same(x, chosen)), on = kept >= 0 ? kept : items.findIndex((x) => !x.off);
@@ -52,8 +61,9 @@ export default function Search({ night, onPick, autoFocus, error }) {
       <Glass radius={30} height={60}>
         <div className="search-bar">
           <Icon name="search" />
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} placeholder="Town or address" autoComplete="off" spellCheck={false}
-            aria-label="Search a place in Ontario" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="matches" aria-activedescendant={on >= 0 && open ? `opt-${on}` : undefined} />
+          <span className="ask">{!q && <i key={hint} aria-hidden="true">{hint}</i>}
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={key} autoComplete="off" spellCheck={false}
+            aria-label="Search a place in Ontario" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="matches" aria-activedescendant={on >= 0 && open ? `opt-${on}` : undefined} /></span>
           <button type="button" className="icon-btn gold" onClick={locate} aria-label="Use my location" title="Use my location" data-busy={locating || undefined}><Icon name="locate" /></button>
         </div>
       </Glass>

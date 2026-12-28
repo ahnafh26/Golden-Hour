@@ -11,8 +11,8 @@ export default function Home({ night, best, pick, recent, onClear, ctx, err }) {
       <section className="home-hero">
         <MaskedHeading tag="h1" className="home-title" text={`Will the sky light up ${word}?`} src="title.jpg" align="left" weight={650} tracking={-0.045} lineHeight={1} textScale={0.13}
           fillScale={1.35} brightness={1.12} saturation={1.1} reveal="rise" />
-        <p className="lead">Type a place in Ontario. Get the odds, the time and the direction to look.</p>
-        <Search night={night} onPick={pick} error={err} />
+        <p className="lead">From Lake Erie to Lake Superior: get the odds, the time and which way to look.</p>
+        <Search night={night} onPick={pick} error={err} hints />
         <button type="button" className="best-now" onClick={() => open(best[0])}>
           <span><small>Best in Ontario {word}</small><b>{best[0].name}</b></span><strong>{Math.round(best[0].p * 100)}%</strong>
         </button>

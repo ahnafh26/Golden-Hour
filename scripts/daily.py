@@ -4,7 +4,6 @@ Run by the GoldenHourDaily scheduled task (scripts/install_task.ps1). Each step 
 independent: a failure is logged and the next step still runs.
 """
 import logging
-import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -49,10 +48,25 @@ STEPS = [
 
 logging.basicConfig(filename=DATA_DIR / "daily.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
-with pipeline_lock(wait=True), keep_awake():   # waits for a running refresh to finish
-    for step in STEPS:
-        r = run_step(PY, step)
-        level = logging.INFO if r.returncode == 0 else logging.ERROR
-        logging.log(level, "%s -> exit %d %s", " ".join(step), r.returncode,
-                    (r.stderr or "")[-500:].replace("\n", " | "))
-    publish()
+def main() -> int:
+    logging.info("Daily pipeline starting")
+    failed = False
+    try:
+        with pipeline_lock(wait=True), keep_awake():
+            for step in STEPS:
+                r = run_step(PY, step)
+                failed |= r.returncode != 0
+                level = logging.INFO if r.returncode == 0 else logging.ERROR
+                logging.log(level, "%s -> exit %d %s", " ".join(step), r.returncode,
+                            (r.stderr or "")[-500:].replace("\n", " | "))
+            if r.returncode == 0:
+                publish()
+    except Exception:
+        logging.exception("Daily pipeline stopped")
+        return 1
+    logging.info("Daily pipeline finished with status %d", int(failed))
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

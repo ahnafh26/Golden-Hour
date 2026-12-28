@@ -18,7 +18,7 @@ $daily = Join-Path $PSScriptRoot "daily.py"
 $action2 = New-ScheduledTaskAction -Execute $Python -Argument "`"$daily`""
 $trigger2 = New-ScheduledTaskTrigger -Daily -At "10:47"
 $settings2 = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-    -ExecutionTimeLimit (New-TimeSpan -Hours 4) -MultipleInstances IgnoreNew
+    -ExecutionTimeLimit (New-TimeSpan -Hours 16) -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName "GoldenHourDaily" -Action $action2 -Trigger $trigger2 -Settings $settings2 `
     -Description "Golden Hour: daily data refresh, retrain and forecast" -Force | Out-Null
 Write-Host "Installed GoldenHourDaily (10:47 every day)."

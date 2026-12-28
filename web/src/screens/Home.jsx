@@ -26,7 +26,7 @@ export default function Home({ night, best, pick, recent, onClear, ctx, err }) {
           {recent.length > 0 && <>
             <h2>Recent <button type="button" className="text-btn" onClick={onClear}>Clear</button></h2>
             <div className="rows">{recent.map((r) => { const f = lookup(ctx, night, r.lat, r.lon); return <SpotRow key={r.name + r.lat} name={r.name} p={f?.p} sub={f ? verdict(f.p) : "Outside area"} onClick={() => open(r)} />; })}</div></>}
-          <p className="fine">Your GPS location never leaves your browser. Typed searches are looked up by Open-Meteo and Photon (OpenStreetMap). Golden Hour stores nothing.</p>
+          <p className="fine">Your GPS location never leaves your browser. Typed searches are looked up by Esri and Open-Meteo, with Photon (OpenStreetMap) as backup. Golden Hour stores nothing. Address search powered by Esri.</p>
         </div>
       </section>
     </div>

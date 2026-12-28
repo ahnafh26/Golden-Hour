@@ -112,7 +112,7 @@ Reports: [satellite](reports/nowcast_test.json), [HRDPS](reports/hrdps_test.json
 | Canadian cloud forecast | HRDPS, Environment and Climate Change Canada ([licence](https://eccc-msc.github.io/open-data/licence/readme_en/)); backtest archive processed by [dynamical.org](https://dynamical.org/catalog/eccc-hrdps-forecast/) |
 | Wildfire smoke | [NOAA Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html) |
 | Lakes | [Natural Earth](https://www.naturalearthdata.com/) 1:10m |
-| Address search | [Photon](https://photon.komoot.io/) (OpenStreetMap data) and [Open-Meteo](https://open-meteo.com/) geocoding |
+| Address search | Powered by [Esri](https://www.esri.com/), with [Photon](https://photon.komoot.io/) (OpenStreetMap data) as backup; towns from [Open-Meteo](https://open-meteo.com/) geocoding |
 | Map | [Leaflet](https://leafletjs.com/) with © OpenStreetMap contributors |
 | Labels | Claude Haiku (Anthropic) plus hand ratings |
 

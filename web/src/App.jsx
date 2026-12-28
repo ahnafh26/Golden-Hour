@@ -148,7 +148,7 @@ export default function App() {
       <div className="app" data-screen={screen} data-place={place ? "" : undefined}>
         {screen !== "spots" && (
           <div className="scene" data-tall={tall || undefined}>
-            <Sky t={place && tall ? t : tall ? -7 : 14} p={skyP} high={sky ? sky.hm / 100 : 0.5} low={sky && place ? Math.max(sky.ls, sky.lo) / 100 : 0} sunX={wide && place ? 0.771 : wide ? 0.7 : 0.5} reduced={reduced} />
+            <Sky t={place && tall ? t : tall ? -7 : 14} p={skyP} high={sky ? sky.hm / 100 : 0.5} low={sky && place ? Math.max(sky.ls, sky.lo) / 100 : 0} sunX={wide && place ? 0.771 : wide ? 0.7 : 0.5} reduced={reduced} shore={tall && !place} />
           </div>)}
         <header className="top">
           <div className="where">

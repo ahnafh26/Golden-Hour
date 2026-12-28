@@ -127,7 +127,7 @@ const HORIZON = 0.34; // share of the scene that is water
 const KEYS = ["t", "q", "high", "low"];
 
 // The scene behind every screen. t = minutes from sunset, p = chance, high/low = forecast cloud (0-1).
-export default memo(function Sky({ t = 0, p = 0.4, high = 0.5, low = 0, reduced, sunX = 0.5 }) {
+export default memo(function Sky({ t = 0, p = 0.4, high = 0.5, low = 0, reduced, sunX = 0.5, shore }) {
   const canvas = useRef(null), root = useRef(null);
   const goal = useRef(null), live = useRef(null), wake = useRef(() => {});
   goal.current = { t, q: vividness(p), high, low };
@@ -179,6 +179,7 @@ export default memo(function Sky({ t = 0, p = 0.4, high = 0.5, low = 0, reduced,
   return (
     <div className="sky" ref={root} aria-hidden="true" style={{ background: `linear-gradient(${hex(c.top)}, ${hex(c.mid)} 34%, ${hex(c.low)} 55%, ${hex(c.horizon)} 66%, ${hex(c.sea)} 78%)` }}>
       <canvas ref={canvas} className="sky-air" />
+      {shore && <div className="shore"><img className="isles" src="/isles.svg" alt="" /><img className="land" src="/shore.svg" alt="" /><img className="land-wet" src="/shore.svg" alt="" /></div>}
       <div className="sky-shade" />
     </div>
   );

@@ -1,23 +1,22 @@
-# Golden Hour
+<h1 align="center">Golden Hour</h1>
 
-**How good will tonight's sunset be, where you are in Ontario?**
+<p align="center">An Ontario sunset forecast that checks the clouds from space about an hour before sunset.</p>
 
-Type an address or neighbourhood and Golden Hour gives the chance of a sunset worth photographing for
-tonight, tomorrow and the day after, along with how much to trust that forecast and the cloud behind it.
+<p align="center">
+  <a href="https://golden-hour-self.vercel.app/"><strong>Try the live forecast</strong></a>
+  · <a href="#how-it-works">How it works</a>
+  · <a href="#how-accurate-is-it">Evaluation</a>
+</p>
 
-**→ [ahnafh26.github.io/Golden-Hour](https://ahnafh26.github.io/Golden-Hour/)**
+<p align="center"><img src="docs/hero/share.jpg" width="760" alt="Golden Hour sunset artwork"></p>
 
-![Forecast page for Barrie: chance, best light, sunset time and direction, with the cloud diagram below](notes/screenshots/v3-desktop.png)
+## Should I head out tonight?
 
-<img src="notes/screenshots/v3-phone.png" width="300" alt="The same forecast on a phone">
+Search for a spot to compare the next three evenings, see when the best light is expected, and find which way to look. Golden Hour matches more than 11,000 camera-evenings with archived NOAA forecasts and samples cloud layers along the direction of the setting sun.
 
-## Why
+**The last-hour satellite check raised ROC-AUC from 0.712 to 0.752** on held-out historical data from unseen cameras and later dates. At the same false-alarm rate, it caught **51% of sunsets graded good, up from 45%**. Most webcam grades came from Claude. Live verification is ongoing. [Satellite backtest](reports/nowcast_test.json)
 
-Weather apps give cloud cover as one number. A sunset depends on *which* clouds are *where*. High and mid
-cloud overhead catches the colour. A clear gap toward the horizon lets the light reach it. Low cloud in the
-west blocks everything. Most sunset apps score this with a hand-written rule and never say how often they're
-right. Golden Hour learns the pattern from years of real sunsets seen by webcams, and publishes how
-accurate it actually is.
+<p align="center"><img src="notes/screenshots/v3-phone.png" width="300" alt="Golden Hour mobile forecast for Barrie showing the odds, best light, sunset time and viewing direction"></p>
 
 ## How it works
 
@@ -27,7 +26,9 @@ flowchart LR
   C[NOAA GFS 25 km + HRRR 3 km<br/>cloud forecasts issued 0-2 days before] --> D[Sample cloud along a ray<br/>toward the setting sun, 0-700 km]
   B --> E[Tree ensemble<br/>+ probability calibration]
   D --> E
-  E --> F[Forecast grid over Ontario<br/>published daily to this site]
+  E --> F[Three-day Ontario forecast]
+  G[NOAA GOES cloud tops] --> H[Last-hour update]
+  F --> H
 ```
 
 1. **Cameras.** Sixteen public webcams that face the sunset: ski hills, Great Lakes lighthouses and a research
@@ -40,8 +41,8 @@ flowchart LR
    compass direction of that place's own sunset, timed to its own sunset. That gives cloud overhead, the gap at
    the horizon and cloud further out. HRRR (3 km) adds a sharper first 150 km where it covers. Wildfire smoke
    (NOAA HMS) and open water toward the sunset are also features.
-4. **Model.** A random forest and gradient-boosted trees are averaged, then calibrated, so that "30%" really
-   means good about 30% of the time.
+4. **Model.** A random forest and gradient-boosted trees are averaged, then calibrated. In the historical test,
+   forecasts averaging 30% corresponded to a 31% rate of evenings graded good.
 5. **Last-hour update.** About an hour before each place's sunset, cloud tops seen by the GOES satellite are added
    and the chance is recalculated. Only images already published at that moment are used, in testing and live.
 6. **Forecast.** Every day the newest weather runs through the model on a grid over Ontario. The grid is
@@ -81,7 +82,7 @@ Every addition gets the same paired test: same evenings, with and without it.
 | Idea | Result | Used for |
 |---|---|---|
 | **NOAA GOES satellite**, one hour before sunset | Clear gain. ROC-AUC on future dates 0.753 → **0.773**, unseen cameras 0.751 → **0.766**, unseen cameras and dates 0.712 → **0.752** (difference 0.028 to 0.052). At the same false-alarm rate it catches 51% of good evenings instead of 45% on that last test | The last-hour update |
-| **Canada's HRDPS model** (total cloud) | Correcting the chance with it: no gain (0.792 → 0.787). But same-day forecasts scored 0.84 on evenings when it agreed with NOAA about the cloud and 0.73 when it didn't, over 1,422 camera-evenings since July 2026 | Confidence only |
+| **Canada's HRDPS model** (total cloud) | Correcting the chance with it: no gain (0.792 → 0.787). But same-day forecast ROC-AUC was 0.84 on evenings when it agreed with NOAA about the cloud and 0.73 when it didn't, over 1,422 camera-evenings since July 2026 | Confidence only |
 | **Cloud-gap geometry** (a fan of rays, gap width, change through sunset) | No gain: 0.750 → 0.750 on future dates, 0.716 → 0.716 on unseen cameras and dates | Not used |
 
 The satellite test compares against a forecast from the 12Z weather run, the one the model is trained on. A
@@ -167,6 +168,11 @@ retrain-and-publish at 10:47, forecast refreshes at 06:20, 12:40 and 15:10, and 
 
 ## Status
 
-The forecast is live and updates every day. Remaining work: more hand-rated evenings across seasons and a
-second rater, to measure how much people disagree about what counts as a good sunset. See
+Vercel serves the site. The Google Cloud forecast worker uses the trained models to refresh the three-day
+forecast at 06:20, 12:40 and 15:10 Toronto time and checks for satellite updates every 20 minutes during
+the afternoon and evening. It publishes the forecast JSON to Cloud Storage. Vercel serves those files
+through same-origin URLs. The worker does not collect webcam frames or retrain the models.
+
+Remaining work: more hand-rated evenings across seasons and a second rater to measure how much people
+disagree about what counts as a good sunset. See
 [PROGRESS.md](PROGRESS.md) and [notes/plan.md](notes/plan.md).

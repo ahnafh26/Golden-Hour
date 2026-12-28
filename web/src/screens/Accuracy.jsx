@@ -8,8 +8,9 @@ export default function Accuracy() {
   const [on, setOn] = useState(9), [p, o] = REL[on], r = (v) => Math.round(v * 100);
   return (
     <div className="page">
-      <h1>When it says 50%, it means it.</h1>
-      <p className="lead">On past evenings it gave about 52%, the sky was good 52% of the time. The closer the dots sit to the line, the more you can trust the number.</p>
+      <h1>How the odds held up on past evenings.</h1>
+      <p className="lead">Any app can show you a number. So I ran mine on 8,933 past evenings it had never seen, then compared what it said with how the sky turned out.</p>
+      <div className="cal-head"><h2>When it gave a number, was it right?</h2><p className="body">Each dot is a group of evenings with similar odds. The closer a dot is to the dotted line, the better the odds were. Drag the slider to check each one.</p></div>
       <section className="cal">
         <svg viewBox={`0 0 ${S} ${S}`} role="img" aria-label="Forecast chance against how often the sunset was good. The points sit close to the ideal line.">
           {[0, 0.2, 0.4, 0.6].map((v) => <g key={v}><path d={`M${PAD} ${S - xy(v)} H${S - 14}`} className="grid" /><text x={PAD - 10} y={S - xy(v) + 5} textAnchor="end">{r(v)}%</text><text x={xy(v)} y={S - PAD + 26} textAnchor="middle">{v ? `${r(v)}%` : ""}</text></g>)}
@@ -19,22 +20,23 @@ export default function Accuracy() {
           {REL.map(([a, b], i) => <circle key={`h${i}`} cx={xy(a)} cy={S - xy(b)} r="20" fill="transparent" onPointerEnter={() => setOn(i)} onClick={() => setOn(i)} />)}
         </svg>
         <div className="cal-read">
-          <p><small>It said</small><b>{r(p)}%</b></p><p><small>It was good</small><b className="gold-t">{r(o)}%</b></p>
+          <p><small>It said about</small><b>{r(p)}%</b></p><p><small>It was good</small><b className="gold-t">{r(o)}%</b></p>
           <input type="range" min="0" max="9" value={on} onChange={(e) => setOn(+e.target.value)} aria-label="Forecast group" aria-valuetext={`It said ${r(p)} percent, it was good ${r(o)} percent of the time`} />
-          <p className="note">8,933 camera-evenings the model had never seen, split into ten equal groups. Same-day forecasts.</p>
+          <p className="note">Same-day forecasts, split into ten equal groups. One evening at one webcam counts as one.</p>
         </div>
       </section>
       <section className="scores">
-        <h2>How well it tells good evenings from dull ones</h2>
-        <p className="body">Pick one good evening and one dull one at random. This is how often the forecast ranks the good one higher.</p>
-        {[["Tonight", 75, "74–76"], ["Tomorrow", 73, "71–74"], ["In 2 days", 70, "68–71"], ["Simple cloud rule", 61, ""], ["Coin flip", 50, ""]].map(([k, v, ci], i) => (
+        <h2>Can it tell a good night from a dull one?</h2>
+        <p className="body">Take one good evening and one dull one at random. This is how often it gave the good one better odds. It's not the same as being right 75% of the time.</p>
+        {[["Same day", 75, "74–76"], ["1 day ahead", 73, "71–74"], ["2 days ahead", 70, "68–71"], ["Simple cloud rule", 61, ""], ["Coin flip", 50, ""]].map(([k, v, ci], i) => (
           <div className="bar" key={k} data-base={i > 2 || undefined}><span>{k}</span><i><motion.u initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 90, damping: 20, delay: i * 0.06 }} style={{ width: `${v}%` }} /></i><b>{v}%{ci && <small> {ci}</small>}</b></div>))}
+        <p className="note">The small numbers show the range the real score is likely in.</p>
       </section>
       <section className="two">
-        <div><h2>What the satellite adds</h2><p className="body">On unseen cameras and later dates, the last-hour update raised that score from 71% to 75%.</p></div>
-        <div><h2>What was tested</h2><p className="body">Past evenings, scored mostly against AI grades of webcam photos. A separate check on 83 evenings rated by a person scored 81%. Checks on live forecasts are still running.</p></div>
+        <div><h2>The last look from space helps</h2><p className="body">I tested it on later evenings at webcams it had never seen. Checking the satellite an hour before sunset took that score from 71% to 75%.</p></div>
+        <div><h2>What to keep in mind</h2><p className="body">Most of these evenings were graded by AI looking at webcam photos, not by people. On 83 evenings rated by a person it scored 81%, but that's a small test. I'm still checking it against live sunsets.</p></div>
       </section>
-      <a className="btn" href="https://github.com/ahnafh26/Golden-Hour/blob/main/reports/evaluation.md" target="_blank" rel="noopener">Read the full evaluation</a>
+      <a className="btn" href="https://github.com/ahnafh26/Golden-Hour/blob/main/reports/evaluation.md" target="_blank" rel="noopener">See all the test results</a>
     </div>
   );
 }

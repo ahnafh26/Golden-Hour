@@ -3,7 +3,7 @@
 ## status
 - pipeline works end to end: archive frames -> sky scores -> labels -> gfs features -> model -> forecast page
 - archive fully downloaded (skaping, glerl, phenocam), ~15.8k usable evenings, ~17 GB of frames
-- forecast page: https://ahnafh26.github.io/Golden-Hour/ - search a town or use your location, shows chance + why
+- forecast page: https://golden-hour-self.vercel.app/ - search a town or use your location, shows chance + why
   (high cloud, clear path to the sun, low overcast, smoke), sun arc, where to look, best spots nearby
 - predict.py also scores a 0.25 deg grid (41.5-50.5N, 91-74W, ~2.5k points, ~30 s) -> docs/data.json via site.py
 - main page is docs/index.html (dark minimal, single file, ascii drawings in the margins, sunlight cursor trail)

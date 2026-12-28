@@ -1,4 +1,4 @@
-"""Publish forecast files to cloud storage or the GitHub Pages checkout."""
+"""Publish forecast files to cloud storage or commit them to the repo."""
 from __future__ import annotations
 
 import logging

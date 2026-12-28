@@ -1,4 +1,4 @@
-"""Export the newest forecast for the public site (docs/, served by GitHub Pages).
+"""Export the newest forecast for the public site (docs/).
 
 Writes docs/data.json (spots + the grid the page looks a location up in) and docs/rays.json (cloud profiles
 along each point's sunward ray, loaded only after a search). Both carry the same version id, are checked

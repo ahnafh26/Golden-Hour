@@ -5,7 +5,7 @@ const A = ({ href, children }) => <a href={href} target="_blank" rel="noopener">
 export default function How({ data }) {
   const typ = Math.round(data.typical * 100);
   const steps = [
-    ["It studied a lot of sunsets", "I gave it more than 11,000 evenings from public webcams, plus the weather forecast for each one. I graded 165 of them myself, then tuned an AI to grade the rest the same way. That's how it learned which weather turns into colour."],
+    ["It studied a lot of sunsets", "I gave it more than 11,000 sunsets from public webcams, plus the weather forecast for each one. I graded 165 of them myself, then tuned an AI to grade the rest the same way. That's how it learned which weather turns into colour."],
     ["It follows the light", "Sunset light comes in from hundreds of kilometres away. One bank of low cloud out there can shut the whole thing down, even when it's clear above you. So it checks 700 km of sky, from you toward the sun."],
     ["It reads the clouds in layers", "High clouds catch the colour. Low clouds block it. Weather models show where both will be.", <><A href="https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast">NOAA GFS</A> <A href="https://rapidrefresh.noaa.gov/hrrr/">NOAA HRRR</A> <A href="https://eccc-msc.github.io/open-data/en/licence/">ECCC HRDPS</A> <span>Run {data.gfs_run}</span></>],
     ["It counts smoke and water too", "A little wildfire smoke can make the reds deeper. Too much washes them out. Open water toward the sunset usually means more colour."],
@@ -26,9 +26,9 @@ export default function How({ data }) {
   return (
     <div className="page how">
       <h1>I taught a computer to see great sunsets coming.</h1>
-      <p className="lead">It learned from thousands of real evenings. Now it checks the sky for the same signs, so you know if it's worth going before you leave the house.</p>
+      <p className="lead">It learned from thousands of real sunsets. Now it checks the sky for the same signs, so you know if it's worth going before you leave the house.</p>
       <p className="by"><span>Built by <A href="https://ahnafhanif.ca/">Ahnaf Hanif</A></span><A href={REPO}>See the code on GitHub</A></p>
-      <div className="facts3"><p><b>11,000+</b><span>evenings it learned from</span></p><p><b>700 km</b><span>of sky checked toward the sun</span></p><p><b>1 hour</b><span>before sunset, one last look</span></p></div>
+      <div className="facts3"><p><b>11,000+</b><span>sunsets it learned from</span></p><p><b>700 km</b><span>of sky checked toward the sun</span></p><p><b>1 hour</b><span>before sunset, one last look</span></p></div>
       <ol>{steps.map(([h, b, src]) => (
         <motion.li key={h} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ type: "spring", stiffness: 160, damping: 24 }}>
           <h2>{h}</h2><div><p className="body">{b}</p>{src && <p className="src">{src}</p>}</div>

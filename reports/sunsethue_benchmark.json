@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-26T15:16",
+ "generated": "2026-12-27T19:41",
  "by_lead_day": {
   "0": {
-   "n": 0,
-   "good": 0,
-   "dates": 0,
-   "ours": null,
-   "sunsethue": null,
+   "n": 13,
+   "good": 3,
+   "dates": 1,
+   "ours": 0.5166666666666666,
+   "sunsethue": 0.5166666666666666,
    "diff_ci": null
   },
   "1": {

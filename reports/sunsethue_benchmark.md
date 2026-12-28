@@ -5,11 +5,11 @@ cameras saw (same labels as the rest of the evaluation). ROC-AUC: 0.5 = coin fli
 95% bootstrap over evenings for (our AUC - Sunsethue AUC); if it includes 0 there is no clear winner.
 Sunsethue's score is a 0-1 quality index, not a probability, so only ranking (AUC) is compared.
 
-Updated 2026-12-26. Comparison started 2026-12-26.
+Updated 2026-12-27. Comparison started 2026-12-26.
 
 | Forecast for | Camera-evenings (good) | Golden Hour | Sunsethue | Difference, 95% interval |
 |---|---|---|---|---|
-| tonight | 0 (0) | - | - | - |
+| tonight | 13 (3) | 0.52 | 0.52 | - |
 | tomorrow | 0 (0) | - | - | - |
 | in 2 days | 0 (0) | - | - | - |
 

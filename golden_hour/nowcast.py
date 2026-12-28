@@ -46,7 +46,7 @@ def train() -> dict:
     """Fit the nowcast model on every labelled evening with a usable scan, calibrated like the daily models."""
     from .model.data import feature_cols, load_dataset
     from .model.ensemble import Calibrated, Calibrator
-    from .model.evaluate import inner_oof, make_model
+    from .model.evaluate import inner_oof, make_model, point_metrics
     from .model.train import save_model
     base = load_dataset(0)
     sat = goes.build(base[["cam_id", "local_date"]])
@@ -54,10 +54,11 @@ def train() -> dict:
     df = df[df["g_cloud_0"].notna()].sort_values(["local_date", "cam_id"]).reset_index(drop=True)
     cols = [c for c in feature_cols(base)] + goes.ALL_KEYS
     vp, vy = inner_oof(df, cols)
-    model = Calibrated(make_model().fit(df[cols].values, df["good"].values), Calibrator("platt").fit(vp, vy))
+    cal = Calibrator("platt").fit(vp, vy)
+    model = Calibrated(make_model().fit(df[cols].values, df["good"].values), cal)
     now = datetime.now()
     out = {"model": model, "features": cols, "rows": len(df), "trained": now.isoformat(timespec="seconds"),
-           "model_version": f"{now:%Y%m%d-%H%M}-NC"}
+           "model_version": f"{now:%Y%m%d-%H%M}-NC", "oof_calibrated": point_metrics(vy, cal.predict(vp))}
     save_model(out, MODEL)
     log.info("nowcast model %s: %d rows, %d features", out["model_version"], len(df), len(cols))
     return out

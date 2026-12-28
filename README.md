@@ -1,24 +1,35 @@
+<p align="center"><img src="web/public/icon.svg" width="88" alt=""></p>
+
 <h1 align="center">Golden Hour</h1>
 
-<p align="center">An Ontario sunset forecast that checks the clouds from space about an hour before sunset.</p>
+<p align="center">Will the sky light up tonight? I built a sunset forecast for Ontario that tells you<br>if it's worth heading out, when to go, and where to look.</p>
 
 <p align="center">
-  <a href="https://golden-hour-self.vercel.app/"><strong>Try the live forecast</strong></a>
+  <a href="https://golden-hour-self.vercel.app/"><strong>Try it live</strong></a>
   · <a href="#how-it-works">How it works</a>
-  · <a href="#how-accurate-is-it">Evaluation</a>
+  · <a href="#does-it-actually-work">Does it actually work?</a>
+  · <a href="#run-it-yourself">Run it</a>
 </p>
 
-<p align="center"><img src="docs/hero/share.jpg" width="760" alt="Golden Hour sunset artwork"></p>
+<p align="center"><a href="https://golden-hour-self.vercel.app/"><img src="notes/screenshots/v4-home.png" width="860" alt="Golden Hour home page: Will the sky light up tonight? with a search box over an animated sunset"></a></p>
 
-## Should I head out tonight?
+## What you get
 
-Search for a spot to compare the next three evenings, see when the best light is expected, and find which way to look. Golden Hour matches more than 11,000 camera-evenings with archived NOAA forecasts and samples cloud layers along the direction of the setting sun.
+Type a town, an address or a landmark. You get:
 
-**The last-hour satellite check raised ROC-AUC from 0.712 to 0.752** on held-out historical data from unseen cameras and later dates. At the same false-alarm rate, it caught **51% of sunsets graded good, up from 45%**. Most webcam grades came from Claude. Live verification is ongoing. [Satellite backtest](reports/nowcast_test.json)
+- **One number.** The chance of a sunset worth photographing. A typical evening is about 25%.
+- **A plan.** The best light window, the sunset time and which way to face.
+- **The reason.** An animated picture shows if the light can reach the clouds above you, or if something blocks it.
+- **Somewhere to go.** A map of the whole province, coloured by tonight's odds.
 
-<p align="center"><img src="notes/screenshots/v3-phone.png" width="300" alt="Golden Hour mobile forecast for Barrie showing the odds, best light, sunset time and viewing direction"></p>
+<p align="center"><img src="notes/screenshots/v4-phone.png" width="780" alt="Three phone screens: a 66% forecast for Algonquin, the path of the light diagram, and the accuracy chart"></p>
+
+<p align="center"><img src="notes/screenshots/v4-map.png" width="860" alt="Map of southern Ontario coloured by the chance of a good sunset, with the odds at each sunset spot"></p>
 
 ## How it works
+
+A great sunset needs two things: clouds overhead to catch the colour, and a clear path for the light to reach
+them. That light skims in from hundreds of kilometres away, so the weather right above you is only half the story.
 
 ```mermaid
 flowchart LR
@@ -31,51 +42,57 @@ flowchart LR
   F --> H
 ```
 
-1. **Cameras.** Sixteen public webcams that face the sunset: ski hills, Great Lakes lighthouses and a research
-   farm tower in Ontario, Quebec, Michigan and Ohio. The pipeline downloads frames around each sunset going back
-   to 2021 and keeps collecting new evenings live.
-2. **Labels.** Each evening is graded from its frames by Claude Haiku against a fixed rubric, with a colour-based
-   score as a fallback. A separate set of hand-rated evenings is held back for testing and never trained on.
-   Evenings where the camera missed the sunset window are left out instead of being counted as bad sunsets.
-3. **Weather features.** For every camera-evening the low, mid and high cloud forecast is sampled along the
-   compass direction of that place's own sunset, timed to its own sunset. That gives cloud overhead, the gap at
-   the horizon and cloud further out. HRRR (3 km) adds a sharper first 150 km where it covers. Wildfire smoke
-   (NOAA HMS) and open water toward the sunset are also features.
-4. **Model.** A random forest and gradient-boosted trees are averaged, then calibrated. In the historical test,
-   forecasts averaging 30% corresponded to a 31% rate of evenings graded good.
-5. **Last-hour update.** About an hour before each place's sunset, cloud tops seen by the GOES satellite are added
-   and the chance is recalculated. Only images already published at that moment are used, in testing and live.
-6. **Forecast.** Every day the newest weather runs through the model on a grid over Ontario. The grid is
-   ~5 km across southern Ontario where HRRR covers it and ~25 km elsewhere. The site is static: two JSON files
-   are validated and replaced atomically, and the page warns if the forecast is more than 30 hours old.
+1. **Collect real sunsets.** Sixteen public webcams at 13 places in Ontario, Quebec, Michigan and Ohio, going back to 2021.
+2. **Grade them.** Claude Haiku scores each evening's photos against a fixed rubric. A separate set rated by hand is
+   kept for testing only. If the camera missed the sunset, the evening is left out, not counted as a bad one.
+3. **Match the weather.** For each evening I sample low, mid and high cloud from the NOAA forecast issued beforehand,
+   along the line toward that place's own sunset, out to 700 km. Wildfire smoke and open water count too.
+4. **Learn the pattern.** A random forest and gradient-boosted trees are averaged, then calibrated so the
+   percentages mean something.
+5. **Check from space.** About an hour before sunset, the GOES satellite shows where the clouds really are and the
+   odds are recalculated. It only uses images that were already out at that moment, in testing and live.
 
-## How accurate is it?
+The forecast covers about 5 km around you in southern Ontario, and about 25 km further north or on later evenings.
 
-All numbers come from evenings the model never saw during training, scored against the labels above: mostly
-Claude's grades of webcam photos, not human ratings. The brackets are 95% intervals from a
-bootstrap over (site, week) blocks. Full report: [reports/evaluation.md](reports/evaluation.md).
+## Does it actually work?
 
-| Forecast for | ROC-AUC (0.5 = coin flip) | Brier skill vs. always guessing the average |
-|---|---|---|
-| tonight | **0.75** [0.74, 0.76] | 13.6% |
-| tomorrow | **0.73** [0.71, 0.74] | 11.5% |
-| in 2 days | **0.70** [0.68, 0.71] | 8.5% |
+I tested it on evenings the model never saw in training. Pick one good evening and one dull one at random: how
+often does the good one get better odds? (That's ROC-AUC. It isn't the same as being right 75% of the time.)
 
-- **Testing on future evenings only.** The model is trained on the past and tested on later quarters, with a
-  7-day gap in between.
-- **Testing on places it hasn't seen.** Whole cameras are left out of training and tested on. The score is 0.75
-  for tonight. On unseen cameras *and* future dates together, the hardest test, it is 0.71 [0.69, 0.74].
-- **Calibrated.** From about 25% upward, the forecast percentage matches how often those evenings were good to
-  within a point. Below that it runs 3–4 points high.
-- **Hand-rated check.** On 83 evenings one person rated by hand, which were never used in training, the
-  ROC-AUC is 0.81. That's a small sample with one rater, so it's a sanity check, not a headline number.
-- **Baselines.** A hand-written cloud rule scores 0.61 on the same evenings.
+| Forecast for | Score | 95% range | Better than always guessing the average by |
+|---|---|---|---|
+| Same day | **0.75** | 0.74–0.76 | 13.6% |
+| 1 day ahead | **0.73** | 0.71–0.74 | 11.5% |
+| 2 days ahead | **0.70** | 0.68–0.71 | 8.5% |
+| Simple cloud rule | 0.61 | | |
+| Coin flip | 0.50 | | |
 
-An early version reported 0.72, but that test was too easy: nearby cameras appeared in both the training and
-the test data. Under the fixed test the same model scored lower. Today's 0.75 comes from better inputs (the 3 km
-HRRR forecast and open water), measured with the stricter test.
+The last column is Brier skill. The same-day test covers 8,933 camera-evenings across 10 of the places.
 
-### What was tried and what it was worth
+- **The odds hold up.** When it said about 52%, the evening was good 52% of the time. From about 25% up it's within
+  a point or so. Below that it runs up to 4 points high.
+- **The satellite helps.** On cameras it had never seen, on later dates, the last look raised the score from
+  **0.71 to 0.75**. At the same false-alarm rate it caught 51% of the good evenings, up from 45%.
+- **The test is strict.** It trains on the past, skips a 7-day gap, then tests on the future. My first version scored
+  0.72 on an easier test where nearby cameras leaked between training and testing, so I fixed the test. The same
+  model scored lower after that. Today's 0.75 comes from better weather data.
+
+### What to keep in mind
+
+- **AI graded most of the photos.** On 83 evenings rated by hand it scored 0.81, but that's one person and a small sample.
+- **Live results are too early to call.** So far there are 59 same-day camera-evenings. The forecast scores 0.77 and the
+  simple cloud rule 0.79. That's far too few to say which is better, so it keeps collecting. [Live check](reports/live_check.json)
+- **It can't see your view.** Trees, buildings and hills aren't included.
+- **The webcams mostly face open sky,** often over water. I haven't measured it in a dense city.
+- **Summer is the hardest season:** 0.69, against 0.75–0.78 the rest of the year.
+- **The far north is coarser.** The 3 km weather model ends around 52.6°N, so places like Fort Severn use the 25 km one.
+
+Everything is in the [full evaluation](reports/evaluation.md).
+
+<details>
+<summary><strong>What I tried and what it was worth</strong></summary>
+
+<br>
 
 Every addition gets the same paired test: same evenings, with and without it.
 
@@ -91,32 +108,38 @@ satellite sees cloud tops, so it can miss low cloud under a high deck.
 Reports: [satellite](reports/nowcast_test.json), [HRDPS](reports/hrdps_test.json),
 [geometry](reports/geometry_test_lead0.json).
 
-### Limits
+</details>
 
-- **Your exact view isn't modelled.** Trees, buildings and hills between you and the sunset are unknown.
-- **The weather grid isn't street-level.** The forecast covers a ~5 km (south) or ~25 km (north) area, not your
-  exact spot. The page says which one it is using.
-- **The far north is coarser.** HRRR ends around 52.6°N, so places like Sandy Lake and Fort Severn use the
-  25 km GFS data only.
-- **The training cameras face open sky**, often over water. Performance in a dense city is not directly
-  measured.
-- **Summer is the hardest season** (ROC-AUC 0.69, against 0.75–0.78 in other seasons).
+## What it's built with
 
-## Data and credits
-
-| What | Source |
+| Part | Tools |
 |---|---|
-| Webcam archives | [Skaping](https://www.skaping.com/), [NOAA GLERL](https://www.glerl.noaa.gov/) lighthouse cameras, [PhenoCam](https://phenocam.nau.edu/) (AAFC Ottawa) |
-| Cloud forecasts | [NOAA GFS 0.25°](https://registry.opendata.aws/noaa-gfs-bdp-pds/) and [NOAA HRRR](https://registry.opendata.aws/noaa-hrrr-pds/) via the AWS Open Data archive |
-| Cloud tops from satellite | [NOAA GOES-16/19](https://registry.opendata.aws/noaa-goes/) cloud-top height via the AWS Open Data archive |
-| Canadian cloud forecast | HRDPS, Environment and Climate Change Canada ([licence](https://eccc-msc.github.io/open-data/licence/readme_en/)); backtest archive processed by [dynamical.org](https://dynamical.org/catalog/eccc-hrdps-forecast/) |
-| Wildfire smoke | [NOAA Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html) |
-| Lakes | [Natural Earth](https://www.naturalearthdata.com/) 1:10m |
-| Address search | Powered by [Esri](https://www.esri.com/), with [Photon](https://photon.komoot.io/) (OpenStreetMap data) as backup; towns from [Open-Meteo](https://open-meteo.com/) geocoding |
-| Map | [Leaflet](https://leafletjs.com/) with © OpenStreetMap contributors |
-| Labels | Claude Haiku (Anthropic) plus hand ratings |
+| Forecast | Python, scikit-learn, NOAA GFS and HRRR, GOES satellite data |
+| Site | React, Vite, a custom WebGL sky, MapLibre |
+| Running it | A Google Cloud worker makes the forecasts, Cloud Storage holds them, Vercel serves the site |
+
+The worker refreshes the forecast at 06:20, 12:40 and 15:10 Toronto time, and checks for satellite updates every 20
+minutes in the afternoon and evening. So the site stays fresh with my laptop off. If a forecast is more than 30 hours
+old, the page says so.
 
 ## Run it yourself
+
+**Just the site.** The repo includes a saved forecast, so this works right away:
+
+```bash
+cd web
+npm ci
+npm run dev    # http://localhost:5199
+npm test
+```
+
+Address search uses Photon by default. To use Esri, put your own `VITE_ESRI_KEY` in `web/.env.local`. The key ends up
+in the browser, so lock it to your own site and to geocoding only.
+
+<details>
+<summary><strong>The whole pipeline</strong></summary>
+
+<br>
 
 Requires Python 3.11+. Data (frames, forecasts, models; tens of GB with the full archive) lives outside the
 repo in `~/golden-hour-data`, or wherever `GOLDEN_HOUR_DATA` points.
@@ -147,7 +170,15 @@ On Windows, `scripts/install_task.ps1` schedules everything: a collector every 3
 retrain-and-publish at 10:47, forecast refreshes at 06:20, 12:40 and 15:10, and the satellite update every
 20 minutes from 14:50 to 22:10 (it does nothing until a sunset is an hour away). They never run at the same time.
 
-## Project layout
+The cloud worker only makes forecasts. Collecting webcam photos and retraining happen on this schedule.
+`scripts/install_forecast_worker.sh` sets the worker up.
+
+</details>
+
+<details>
+<summary><strong>Project layout</strong></summary>
+
+<br>
 
 | Path | What |
 |---|---|
@@ -161,19 +192,37 @@ retrain-and-publish at 10:47, forecast refreshes at 06:20, 12:40 and 15:10, and 
 | `golden_hour/predict.py`, `site.py` | Forecast grid; validated, atomic export for the site |
 | `golden_hour/nowcast.py` | Last-hour satellite update |
 | `golden_hour/verify.py` | Scores published forecasts against what the cameras saw |
-| `web/` | The site: React, a WebGL sky, and the maps (`npm install`, then `npm run dev` inside it) |
+| `web/` | The site: React, a WebGL sky and the maps, with its own tests |
 | `docs/` | Forecast files and photos the site reads, plus the previous version of the page |
 | `reports/` | Evaluation report, metrics and the version manifest |
 | `notes/` | Plan, findings, research notes and before/after screenshots |
-| `tests/` | Pytest suite |
+| `tests/` | Pytest suite for the forecast code |
 
-## Status
+</details>
 
-Vercel serves the site. The Google Cloud forecast worker uses the trained models to refresh the three-day
-forecast at 06:20, 12:40 and 15:10 Toronto time and checks for satellite updates every 20 minutes during
-the afternoon and evening. It publishes the forecast JSON to Cloud Storage. Vercel serves those files
-through same-origin URLs. The worker does not collect webcam frames or retrain the models.
+## Data and credits
 
-Remaining work: more hand-rated evenings across seasons and a second rater to measure how much people
-disagree about what counts as a good sunset. See
-[PROGRESS.md](PROGRESS.md) and [notes/plan.md](notes/plan.md).
+| What | Source |
+|---|---|
+| Webcam archives | [Skaping](https://www.skaping.com/), [NOAA GLERL](https://www.glerl.noaa.gov/) lighthouse cameras, [PhenoCam](https://phenocam.nau.edu/) (AAFC Ottawa) |
+| Cloud forecasts | [NOAA GFS 0.25°](https://registry.opendata.aws/noaa-gfs-bdp-pds/) and [NOAA HRRR](https://registry.opendata.aws/noaa-hrrr-pds/) via the AWS Open Data archive |
+| Cloud tops from satellite | [NOAA GOES-16/19](https://registry.opendata.aws/noaa-goes/) cloud-top height via the AWS Open Data archive |
+| Canadian cloud forecast | HRDPS, Environment and Climate Change Canada ([licence](https://eccc-msc.github.io/open-data/en/licence/)); backtest archive processed by [dynamical.org](https://dynamical.org/catalog/eccc-hrdps-forecast/) |
+| Wildfire smoke | [NOAA Hazard Mapping System](https://www.ospo.noaa.gov/products/land/hms.html) |
+| Lakes | [Natural Earth](https://www.naturalearthdata.com/) 1:10m |
+| Address search | Powered by [Esri](https://www.esri.com/), with [Photon](https://photon.komoot.io/) (OpenStreetMap data) as backup; towns from [Open-Meteo](https://open-meteo.com/) geocoding |
+| Maps | [MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, © OpenStreetMap contributors; hills from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) |
+| Some UI pieces | [React Bits](https://reactbits.dev/) by David Haz ([licence](web/src/bits/LICENSE.md)) |
+| Labels | Claude Haiku (Anthropic) plus hand ratings |
+
+## What's next
+
+- More evenings rated by hand, across all four seasons
+- A second person rating them, to see how much people disagree on what a good sunset is
+- Enough live results to compare with the test above
+
+Notes along the way: [PROGRESS.md](PROGRESS.md) and [notes/plan.md](notes/plan.md).
+
+---
+
+Built by [Ahnaf Hanif](https://ahnafhanif.ca/) · [LinkedIn](https://www.linkedin.com/in/ahnafhanif1/) · [GitHub](https://github.com/ahnafh26)

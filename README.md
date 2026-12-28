@@ -11,7 +11,7 @@
   · <a href="#run-it-yourself">Run it</a>
 </p>
 
-<p align="center"><a href="https://golden-hour-self.vercel.app/"><img src="notes/screenshots/v4-home.png" width="860" alt="Golden Hour home page: Will the sky light up tonight? with a search box over an animated sunset"></a></p>
+<p align="center"><a href="https://golden-hour-self.vercel.app/"><img src="notes/screenshots/v4-home.png" width="860" alt="Golden Hour home page: Will the sky light up tonight? with a search box over a sunset scene with the CN Tower, Parliament Hill, a lighthouse, pines and a canoe"></a></p>
 
 <table align="center">
   <tr>

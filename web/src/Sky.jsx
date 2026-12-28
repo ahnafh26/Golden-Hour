@@ -179,7 +179,7 @@ export default memo(function Sky({ t = 0, p = 0.4, high = 0.5, low = 0, reduced,
   return (
     <div className="sky" ref={root} aria-hidden="true" style={{ background: `linear-gradient(${hex(c.top)}, ${hex(c.mid)} 34%, ${hex(c.low)} 55%, ${hex(c.horizon)} 66%, ${hex(c.sea)} 78%)` }}>
       <canvas ref={canvas} className="sky-air" />
-      {shore && <div className="shore"><img className="isles" src="/isles.svg" alt="" /><img className="land" src="/shore.svg" alt="" /><img className="land-wet" src="/shore.svg" alt="" /></div>}
+      {shore && <div className="shore"><img className="isles" src="/isles.svg" alt="" /><img className="hill" src="/hill.svg" alt="" /><img className="toronto" src="/toronto.svg" alt="" /><img className="land" src="/shore.svg" alt="" /><img className="land-wet" src="/shore.svg" alt="" /><img className="canoe" src="/canoe.svg" alt="" /></div>}
       <div className="sky-shade" />
     </div>
   );

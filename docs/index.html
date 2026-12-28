@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;650;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #141210; --frame: #1c1a18; --panel: rgba(255,255,255,.045); --panel2: rgba(255,255,255,.07);
@@ -275,6 +275,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
   .hero .ph img { opacity: 1; transform: none; }
 }
 </style>
+<link rel="stylesheet" href="forecast.css">
 </head>
 <body>
 <div id="lightbox" role="dialog" aria-label="photo"><div><img alt=""><p></p></div></div>
@@ -283,10 +284,10 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
   <aside class="rail" aria-label="sections">
     <a class="logo" href="./" id="navHome" aria-label="Golden Hour home"></a>
     <nav>
-      <a class="ic on" href="#top" data-nav="top" aria-label="Forecast" title="Forecast"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.6c.6.6.2 1.6-.7 1.6H19v7.5a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.5H4c-.9 0-1.3-1-.7-1.6z"/></svg><span aria-hidden="true">Forecast</span></a>
-      <a class="ic" href="#spotsCard" data-nav="spotsCard" aria-label="Nearby spots" title="Nearby spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span aria-hidden="true">Spots</span></a>
-      <a class="ic" href="#accuracy" data-nav="accuracy" aria-label="Accuracy" title="Accuracy"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="9" width="4" height="11" rx="1.2"/><rect x="16" y="4" width="4" height="16" rx="1.2"/></svg><span aria-hidden="true">Accuracy</span></a>
-      <a class="ic" href="#how" data-nav="how" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span aria-hidden="true">How</span></a>
+      <a class="ic on" href="./" data-nav="top" aria-label="Forecast" title="Forecast"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.6c.6.6.2 1.6-.7 1.6H19v7.5a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.5H4c-.9 0-1.3-1-.7-1.6z"/></svg><span aria-hidden="true">Forecast</span></a>
+      <a class="ic" href="?screen=spotsCard" data-nav="spotsCard" aria-label="Nearby spots" title="Nearby spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span aria-hidden="true">Spots</span></a>
+      <a class="ic" href="?screen=accuracy" data-nav="accuracy" aria-label="Accuracy" title="Accuracy"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="9" width="4" height="11" rx="1.2"/><rect x="16" y="4" width="4" height="16" rx="1.2"/></svg><span aria-hidden="true">Accuracy</span></a>
+      <a class="ic" href="?screen=how" data-nav="how" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span aria-hidden="true">How</span></a>
     </nav>
     <div class="upd" id="railUpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg><span></span></div>
   </aside>
@@ -314,7 +315,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
       <section class="card hero home" aria-labelledby="homeT">
         <div class="ph"><img id="heroImg" alt=""></div>
         <div class="hero-in">
-          <h2 id="homeT">Will tonight's sunset<br>be worth it?</h2>
+          <h2 id="homeT">Will the sky<br>light up tonight?</h2>
           <p class="sub">Search any town, neighbourhood or street address in Ontario.</p>
           <div class="search">
             <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -323,6 +324,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
             <ul class="sug" id="sug" role="listbox" aria-label="Matching places"></ul>
           </div>
           <p class="err" id="err" role="status"></p>
+          <button class="featured" id="featured" type="button" hidden></button>
           <p class="privacy">Your GPS location never leaves your browser. Typed searches are looked up by Open-Meteo and Photon (OpenStreetMap); Golden Hour stores nothing.</p>
         </div>
         <p class="credit" id="credit"></p>
@@ -358,19 +360,20 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
         <p class="credit" id="credit"></p>
       </section>
       <section class="card sat" id="sat" aria-label="Satellite update" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 9.5 5 5M7 12l5-5 5 5-5 5zM3.5 8.5l5-5 2.5 2.5-5 5zM13 18l5-5 2.5 2.5-5 5zM4 16a4 4 0 0 0 4 4"/></svg><p id="satTxt"></p></section>
-      <details class="card conf" id="confBox"><summary><span class="lvl" id="conf"></span><span class="cs" id="confShort"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="in"><div class="range" id="range" aria-hidden="true"></div><p class="cwhy" id="confWhy"></p><div class="why3" id="why3"></div></div></details>
       <section class="card" id="diagram"><h3>Clouds toward the sunset <small id="xsSub"></small></h3>
         <p class="caption" id="dcap"></p>
-        <div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud from your spot to 700 km toward the sunset, summarised above" aria-describedby="dcap"></div></div>
-        <div class="legend"><span class="lv"><i style="background:rgba(169,155,224,.05)"></i>Clear <i style="background:rgba(169,155,224,.3)"></i>Some <i style="background:rgba(169,155,224,.6)"></i>Lots <i style="background:rgba(169,155,224,.92)"></i>Overcast</span></div></section>
+        <div class="horizon" id="horizon" aria-hidden="true" hidden></div>
+        <details class="cloud-detail" id="cloudDetail" open><summary>Cloud layers and distance</summary><div class="xs-wrap"><div class="xs" id="xs" role="img" aria-label="Grid of high, mid and low cloud from your spot to 700 km toward the sunset, summarised above" aria-describedby="dcap"></div></div>
+        <div class="legend"><span class="lv"><i style="background:rgba(169,155,224,.05)"></i>Clear <i style="background:rgba(169,155,224,.3)"></i>Some <i style="background:rgba(169,155,224,.6)"></i>Lots <i style="background:rgba(169,155,224,.92)"></i>Overcast</span></div></details></section>
       </div>
 
       <aside class="side">
         <section class="card" id="spotsCard"><h3>Nearby sunset spots <span class="spotctl"><label for="radius" class="sr">Within</label><select id="radius"><option value="50">50 km</option><option value="100" selected>100 km</option><option value="250">250 km</option></select></span></h3>
           <ul class="list" id="spots"></ul><button type="button" class="more" id="moreSpots" hidden></button><p class="note" id="spotNote"></p></section>
         <section class="card" id="recentCard" hidden><h3>Recently searched <button type="button" class="linkbtn" id="clearRecent" hidden>Clear</button></h3><ul class="list" id="recent"></ul></section>
-        <p class="card metaRow" id="meta"></p>
+      <details class="card conf" id="confBox"><summary><span class="lvl" id="conf"></span><span class="cs" id="confShort"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="in"><div class="range" id="range" aria-hidden="true"></div><p class="cwhy" id="confWhy"></p><div class="why3" id="why3"></div></div></details>
+        <details class="card source"><summary>Forecast data and coverage</summary><p class="metaRow" id="meta"></p></details>
       </aside>
     </div>
 
@@ -536,12 +539,26 @@ function profileAt(n, la, lo) {
 function drawDiagram(prof, dir) {
   const box = $("xs");
   if (!box) return;
-  if (!prof) { box.style.setProperty("--n", 1); box.innerHTML = `<p class="skel" style="grid-column:1/-1">${extrasLoaded ? "The cloud profile isn't available right now." : "Loading the cloud profile…"}</p>`; $("dcap").textContent = ""; return; }
+  $("horizon").hidden = !prof;
+  if (!prof) { box.style.setProperty("--n", 1); box.innerHTML = `<p class="skel" style="grid-column:1/-1">${extrasLoaded ? "The cloud profile isn't available right now." : "Loading the cloud profile…"}</p>`; $("dcap").textContent = extrasLoaded ? "Cloud detail is unavailable for this forecast." : "Loading the cloud profile…"; return; }
   const D = prof.dist, n = D.length;
   // the farthest point (from you) where low cloud is thick enough to stop the low sun's light
   let block = null;
   D.forEach((d, i) => { if (d >= 50 && prof.L[i] >= 60 && (block === null || d > block)) block = d; });
   const lit = block === null;
+  const x = (distance) => 34 + 584 * distance / 700;
+  const clouds = ["H", "M", "L"].flatMap((layer, row) => D.map((d, i) => {
+    const amount = prof[layer][i];
+    if (!Number.isFinite(amount) || amount < 10) return "";
+    return `<ellipse cx="${x(d)}" cy="${37 + row * 31}" rx="${10 + amount / 4}" ry="${5 + amount / 15}" fill="${["#c9c8ef", "#9caace", "#8094ae"][row]}" opacity="${amount / 125}"/>`;
+  })).join("");
+  $("horizon").innerHTML = `<svg viewBox="0 0 660 155" preserveAspectRatio="xMidYMid meet">
+    <path d="M0 136 Q85 113 154 132 T311 133 T464 131 T660 136 V155 H0Z" fill="#282f38"/>
+    <circle cx="630" cy="113" r="12" fill="#ddc49e"/>
+    <path class="sunbeam" pathLength="1" d="M620 113 L${lit ? 35 : x(block)} ${lit ? 45 : 99}" stroke="#ddc49e" stroke-width="3" stroke-linecap="round"/>
+    ${clouds}
+    <circle cx="34" cy="132" r="4" fill="#e5eefc"/>
+    </svg><div><span>Your spot</span><span>Toward sunset &rarr;</span></div>`;
   const COL = { H: [207, 195, 255], M: [169, 155, 224], L: [124, 133, 151] };
   // four levels, not exact numbers: past ~150 km this comes from a 25 km model, so 94% vs 100% means nothing
   const LEVEL = [[10, "clear", 0.05], [35, "some", 0.3], [70, "lots", 0.6], [101, "overcast", 0.92]];
@@ -647,6 +664,7 @@ function mount(tpl, after) {
   document.querySelectorAll(".typTxt").forEach((e) => { e.textContent = Math.round(DATA.typical * 100) + "%"; });
   scrollTo({ top: 0 });
   after();
+  syncScreen();
 }
 function setHeader(name, sub) { $("shareBtn").hidden = !place; $("pname").textContent = name; $("psub").textContent = sub; document.title = name === "Golden Hour" ? "Golden Hour" : `${name} · Golden Hour`; }
 
@@ -661,12 +679,18 @@ function home() {
     $("bestN").textContent = `${nights[0].spots.length} spots`;
     $("best").innerHTML = best.map((s, i) => `<li><button type="button" class="row" data-i="${i}">${ICON[verdict(s.p)[2]]}<span class="t"><b>${esc(s.name)}</b><span>${esc(verdict(s.p)[0])} · ${hm(sunTimes(s.lat, s.lon, nights[0].date).set)}</span></span><span class="p">${Math.round(s.p * 100)}%</span></button></li>`).join("");
     $("best").onclick = (e) => { const b = e.target.closest(".row"); if (b) { const s = best[+b.dataset.i]; select({ name: s.name, sub: "sunset spot", kind: "spot", lat: s.lat, lon: s.lon }); } };
-    if (finePointer) $("q").focus();
+    if (best.length) {
+      const spot = best[0], day = nights[0].date;
+      const button = $("featured");
+      button.innerHTML = `<span><small>${esc(dayName(day))} in Ontario</small><strong>${esc(spot.name)}</strong><small>Sunset ${esc(hm(sunTimes(spot.lat, spot.lon, day).set))}</small></span><b>${Math.round(spot.p * 100)}% <span aria-hidden="true">&rarr;</span></b>`;
+      button.hidden = false;
+      button.onclick = () => select({ name: spot.name, kind: "spot", lat: spot.lat, lon: spot.lon });
+    }
   });
 }
 function select(p, push = true) {
   if (!lookup(nights[0], p.lat, p.lon)) { if (!view.querySelector(".fade")) home(); const e = $("err"); if (e) e.textContent = "That spot is outside the forecast area (Ontario, out to Thunder Bay)."; return; }
-  try { const h = hashOf(p); push ? history.pushState({ p, i: ++idx }, "", h) : history.replaceState({ p, i: idx }, "", h); } catch (e) {}
+  try { const h = location.pathname + hashOf(p); push ? history.pushState({ p, i: ++idx }, "", h) : history.replaceState({ p, i: idx }, "", h); } catch (e) {}
   show(p);
 }
 const DIRWORD = { SW: "southwest", WSW: "west-southwest", W: "west", WNW: "west-northwest", NW: "northwest", NNW: "north-northwest", SSW: "south-southwest" };
@@ -716,16 +740,28 @@ function show(p) {
     $("spots").onclick = (e) => { const b = e.target.closest(".row"); if (b) select({ name: b.dataset.n, sub: "sunset spot", kind: "spot", lat: +b.dataset.la, lon: +b.dataset.lo }); };
     $("radius").onchange = () => renderSpots(nights[nightIdx], lookup(nights[nightIdx], place.lat, place.lon));
     $("pinDone").onclick = () => { $("pinBox").hidden = true; };
+    $("cloudDetail").open = !matchMedia("(max-width: 760px)").matches;
     render();
     renderRecent();
   });
 }
 
 let spotsOpen = false;
+function springIn(element, distance = 9) {
+  if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  element.getAnimations().filter((animation) => animation.id === "screen-spring").forEach((animation) => animation.cancel());
+  const animation = element.animate([
+    { opacity: .82, transform: `translateY(${distance}px) scale(.992)` },
+    { opacity: 1, transform: "translateY(-.6px) scale(1)", offset: .82 },
+    { opacity: 1, transform: "none" },
+  ], { duration: 410, easing: "cubic-bezier(.22,.75,.24,1)" });
+  animation.id = "screen-spring";
+}
 function pickNight(i) {
   nightIdx = i; place = { ...place, date: nights[i].date };
   try { history.replaceState({ p: place, i: idx }, "", hashOf(place)); } catch (e) {}
   render();
+  springIn(document.querySelector(".fc .hero-in"), 6);
 }
 function render() {
   const n = nights[nightIdx], f = lookup(n, place.lat, place.lon), st = sunTimes(place.lat, place.lon, n.date), typ = DATA.typical;
@@ -915,18 +951,48 @@ function bindSearch() {
 }
 
 /* ================= navigation ================= */
-function goHome(e) { if (e) e.preventDefault(); if (place) { try { history.pushState({ i: ++idx }, "", location.pathname); } catch (er) {} } home(); }
+const navLinks = [...document.querySelectorAll(".rail a.ic")];
+function syncScreen(focus = false) {
+  const requested = new URLSearchParams(location.search).get("screen");
+  const screen = navLinks.some((a) => a.dataset.nav === requested) ? requested : "top";
+  view.dataset.screen = screen;
+  for (const a of navLinks) {
+    const current = a.dataset.nav === screen;
+    a.classList.toggle("on", current);
+    if (current) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+    const url = new URL(location.href);
+    if (a.dataset.nav === "top") url.searchParams.delete("screen");
+    else url.searchParams.set("screen", a.dataset.nav);
+    a.href = url.href;
+  }
+  if (focus) {
+    springIn(screen === "top" ? view.querySelector(".hero") : $(screen));
+    const target = screen === "top" ? $("pname") : $(screen)?.querySelector("h3");
+    if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
+  }
+}
+function goHome(e) {
+  e?.preventDefault();
+  if (!nights.length) return;
+  if (location.hash || location.search) history.pushState({ i: ++idx }, "", location.pathname);
+  home();
+}
 $("navHome").onclick = goHome;
-$("searchBtn").onclick = (e) => { goHome(e); setTimeout(() => $("q") && $("q").focus(), 50); };
-document.querySelectorAll(".rail a.ic").forEach((a) => a.addEventListener("click", (e) => {
+$("searchBtn").onclick = (e) => { goHome(e); $("q")?.focus(); };
+navLinks.forEach((a) => a.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const t = a.dataset.nav === "top" ? $("top") : $(a.dataset.nav);
-  if (t) t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  document.querySelectorAll(".rail a.ic").forEach((x) => x.classList.toggle("on", x === a));
+  if (!nights.length || view.dataset.screen === a.dataset.nav) return;
+  history.pushState({ p: place, i: ++idx }, "", a.href);
+  syncScreen(true);
+  scrollTo(0, 0);
 }));
 addEventListener("popstate", (e) => {
+  if (!nights.length) return;
   const s = e.state || {}; idx = s.i || 0;
   const p = s.p || fromHash(); p ? show(p) : home();
+  syncScreen(true);
 });
 function fromHash() {
   let h; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return null; }
@@ -947,7 +1013,7 @@ function fromHash() {
   nights = DATA.nights.filter((n) => n.grid && (n.date > t || (n.date === t && Date.now() < +sunTimes(43.7, -79.4, n.date).set + 30 * 6e4)));
   if (!nights.length) { view.innerHTML = `<p class="err" role="alert">The forecast is out of date (last updated ${esc(whenText())}). It will return after the next successful update.</p>`; return; }
   applyNow();
-  const p = fromHash(); p ? select(p, false) : home();
+  const p = fromHash(); p && lookup(nights[0], p.lat, p.lon) ? show(p) : home();
   // coming back to an open tab in the evening: pick up the satellite update without a reload
   let checked = Date.now();
   document.addEventListener("visibilitychange", async () => {

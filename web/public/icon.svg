@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a3d"/><stop offset=".34" stop-color="#7d3a48"/><stop offset=".64" stop-color="#ff9a4d"/></linearGradient>
-    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#ffd596"/></linearGradient>
-    <clipPath id="tile"><rect width="64" height="64" rx="15"/></clipPath>
-  </defs>
-  <g clip-path="url(#tile)">
-    <rect width="64" height="64" fill="url(#sky)"/>
-    <path d="M14 41a18 18 0 0 1 36 0z" fill="url(#sun)"/>
-    <rect y="41" width="64" height="23" fill="#1a0f14"/>
-    <path d="M18 47.5h28M23 53.5h18M28 59.3h8" stroke="#ffc27e" stroke-width="3.4" stroke-linecap="round"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98f"/><stop offset="0.55" stop-color="#ff9445"/><stop offset="1" stop-color="#f0523d"/></linearGradient><clipPath id="clip1"><path d="M8 8h48v23.5H8zM8 34h48v5.6H8zM8 42.4h48v4.2H8zM8 49.8h48v4H8z"/></clipPath></defs><rect width="64" height="64" rx="15" fill="#120d14"/><circle cx="32" cy="32" r="21" fill="url(#grad1)" clip-path="url(#clip1)"/></svg>

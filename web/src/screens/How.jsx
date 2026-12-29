@@ -22,6 +22,7 @@ export default function How({ data }) {
     ["Your location", "Your GPS spot is used in your browser to read the forecast. I never get it. The maps do load the area around it, so the map services can tell roughly where you're looking."],
     ["Your searches", "What you type goes to Esri and Open-Meteo to find the place. Photon (OpenStreetMap) is the backup. Address search is powered by Esri."],
     ["What gets saved", "Your recent towns, and only in your own browser. You can clear them any time. There are no accounts."],
+    ["Visit counts", "Vercel counts visits for me, with things like country, device and which site sent you here. It doesn't use cookies, and the place you looked up is removed first."],
   ];
   return (
     <div className="page how">

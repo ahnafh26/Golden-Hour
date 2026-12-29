@@ -5,13 +5,13 @@ cameras saw (same labels as the rest of the evaluation). ROC-AUC: 0.5 = coin fli
 95% bootstrap over evenings for (our AUC - Sunsethue AUC); if it includes 0 there is no clear winner.
 Sunsethue's score is a 0-1 quality index, not a probability, so only ranking (AUC) is compared.
 
-Updated 2026-12-27. Comparison started 2026-12-26.
+Updated 2026-12-28. Comparison started 2026-12-26.
 
 | Forecast for | Camera-evenings (good) | Golden Hour | Sunsethue | Difference, 95% interval |
 |---|---|---|---|---|
-| tonight | 13 (3) | 0.52 | 0.52 | - |
-| tomorrow | 0 (0) | - | - | - |
-| in 2 days | 0 (0) | - | - | - |
+| tonight | 12 (1) | 0.50 | 0.59 | - |
+| tomorrow | 19 (4) | 0.72 | 0.66 | - |
+| in 2 days | 9 (2) | 0.64 | 0.29 | - |
 
 Limits: only our 16 camera spots, mostly over open water and all in the Great Lakes region; the
 labels are our own (webcam frames graded by Claude Haiku or colour), not Sunsethue's definition of

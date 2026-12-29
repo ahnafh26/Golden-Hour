@@ -1,28 +1,28 @@
 {
- "generated": "2026-12-27T19:41",
+ "generated": "2026-12-28T19:42",
  "by_lead_day": {
   "0": {
-   "n": 13,
-   "good": 3,
+   "n": 12,
+   "good": 1,
    "dates": 1,
-   "ours": 0.5166666666666666,
-   "sunsethue": 0.5166666666666666,
+   "ours": 0.5,
+   "sunsethue": 0.5909090909090909,
    "diff_ci": null
   },
   "1": {
-   "n": 0,
-   "good": 0,
-   "dates": 0,
-   "ours": null,
-   "sunsethue": null,
+   "n": 19,
+   "good": 4,
+   "dates": 2,
+   "ours": 0.725,
+   "sunsethue": 0.6583333333333333,
    "diff_ci": null
   },
   "2": {
-   "n": 0,
-   "good": 0,
-   "dates": 0,
-   "ours": null,
-   "sunsethue": null,
+   "n": 9,
+   "good": 2,
+   "dates": 1,
+   "ours": 0.6428571428571428,
+   "sunsethue": 0.2857142857142857,
    "diff_ci": null
   }
  },

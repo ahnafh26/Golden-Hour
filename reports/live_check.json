@@ -1,31 +1,31 @@
 {
- "generated": "2026-12-28T19:27",
+ "generated": "2026-12-29T13:03",
  "by_lead": {
   "0-24h": {
-   "n": 77,
-   "observed_good_rate": 0.16883116883116883,
-   "mean_forecast": 0.1934545454545454,
-   "brier": 0.12437724675324675,
-   "roc_auc": 0.78125,
-   "rule_auc": 0.7403846153846154,
+   "n": 78,
+   "observed_good_rate": 0.20512820512820512,
+   "mean_forecast": 0.2163717948717949,
+   "brier": 0.11920332051282052,
+   "roc_auc": 0.858366935483871,
+   "rule_auc": 0.7560483870967742,
    "note": "too few evenings to say much yet"
   },
   "24-48h": {
-   "n": 65,
-   "observed_good_rate": 0.12307692307692308,
-   "mean_forecast": 0.1957846153846154,
-   "brier": 0.09690584615384616,
-   "roc_auc": 0.8223684210526315,
-   "rule_auc": 0.6392543859649122,
+   "n": 66,
+   "observed_good_rate": 0.16666666666666666,
+   "mean_forecast": 0.20924242424242423,
+   "brier": 0.12588918181818182,
+   "roc_auc": 0.7735537190082644,
+   "rule_auc": 0.631404958677686,
    "note": "too few evenings to say much yet"
   },
   "48-72h": {
-   "n": 55,
-   "observed_good_rate": 0.14545454545454545,
-   "mean_forecast": 0.19218181818181815,
-   "brier": 0.11298396363636365,
-   "roc_auc": 0.7486702127659574,
-   "rule_auc": 0.7340425531914894,
+   "n": 56,
+   "observed_good_rate": 0.19642857142857142,
+   "mean_forecast": 0.20632142857142857,
+   "brier": 0.14054482142857144,
+   "roc_auc": 0.7575757575757576,
+   "rule_auc": 0.7212121212121212,
    "note": "too few evenings to say much yet"
   }
  },
@@ -34,31 +34,13 @@
    "cam": "blue_village",
    "date": "2026-12-28",
    "p": 0.51,
-   "good": 0
+   "good": 1
   },
   {
    "cam": "alpine_top",
    "date": "2026-12-28",
    "p": 0.504,
-   "good": 0
-  },
-  {
-   "cam": "rigaud_summit",
-   "date": "2026-12-28",
-   "p": 0.045,
    "good": 1
-  },
-  {
-   "cam": "rigaud_base",
-   "date": "2026-12-28",
-   "p": 0.044,
-   "good": 0
-  },
-  {
-   "cam": "st_bruno",
-   "date": "2026-12-28",
-   "p": 0.011,
-   "good": 0
   },
   {
    "cam": "tremblant_sud",
@@ -67,27 +49,45 @@
    "good": 0
   },
   {
+   "cam": "spectacle_reef_w",
+   "date": "2026-12-28",
+   "p": 0.334,
+   "good": 0
+  },
+  {
+   "cam": "white_shoal_wsw",
+   "date": "2026-12-28",
+   "p": 0.385,
+   "good": 0
+  },
+  {
+   "cam": "stannard_nnw",
+   "date": "2026-12-28",
+   "p": 0.505,
+   "good": 0
+  },
+  {
+   "cam": "toledo_nw",
+   "date": "2026-12-28",
+   "p": 0.298,
+   "good": 0
+  },
+  {
+   "cam": "toledo_channel",
+   "date": "2026-12-28",
+   "p": 0.298,
+   "good": 1
+  },
+  {
    "cam": "wasaga_sunset",
    "date": "2026-12-28",
    "p": 0.584,
-   "good": 0
+   "good": 1
   },
   {
    "cam": "keweenaw_allsky",
    "date": "2026-12-28",
    "p": 0.312,
-   "good": 1
-  },
-  {
-   "cam": "sarnia_402_front",
-   "date": "2026-12-28",
-   "p": 0.249,
-   "good": 0
-  },
-  {
-   "cam": "blue_village",
-   "date": "2026-12-27",
-   "p": 0.069,
    "good": 0
   },
   {
@@ -130,6 +130,12 @@
    "cam": "white_shoal_wsw",
    "date": "2026-12-27",
    "p": 0.486,
+   "good": 1
+  },
+  {
+   "cam": "stannard_nnw",
+   "date": "2026-12-27",
+   "p": 0.579,
    "good": 1
   },
   {
@@ -203,21 +209,15 @@
    "date": "2026-12-26",
    "p": 0.226,
    "good": 0
-  },
-  {
-   "cam": "toledo_channel",
-   "date": "2026-12-26",
-   "p": 0.226,
-   "good": 1
   }
  ],
  "rule": "earliest forecast per camera-evening and lead bucket; evenings on/before the model's training day excluded",
  "nowcast": {
-  "n": 9,
-  "brier_forecast": 0.22398722222222223,
-  "brier_nowcast": 0.24750866666666665,
-  "roc_auc_forecast": 0.35714285714285715,
-  "roc_auc_nowcast": 0.4285714285714286,
+  "n": 10,
+  "brier_forecast": 0.22798510000000002,
+  "brier_nowcast": 0.21343840000000003,
+  "roc_auc_forecast": 0.7291666666666667,
+  "roc_auc_nowcast": 0.6875,
   "note": "too few evenings to say much yet"
  }
 }

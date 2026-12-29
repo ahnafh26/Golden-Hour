@@ -6,12 +6,14 @@
 
 <p align="center">
   <a href="https://golden-hour-self.vercel.app/"><strong>Try it live</strong></a>
+  · <a href="https://golden-hour-self.vercel.app/golden-hour.mp4">Watch the video</a>
+  · <a href="reports/Golden-Hour-Technical-Report.pdf">Read the report</a>
   · <a href="#how-it-works">How it works</a>
   · <a href="#does-it-actually-work">Does it actually work?</a>
   · <a href="#run-it-yourself">Run it</a>
 </p>
 
-<p align="center"><a href="https://golden-hour-self.vercel.app/"><img src="notes/screenshots/v4-home.png" width="860" alt="Golden Hour home page: Will the sky light up tonight? with a search box over a sunset scene with the CN Tower, Parliament Hill, a lighthouse, pines and a canoe"></a></p>
+<p align="center"><a href="https://golden-hour-self.vercel.app/golden-hour.mp4"><img src="notes/screenshots/video.webp" width="860" alt="Golden Hour in 30 seconds: searching for the CN Tower, a 56% forecast, dragging the sun through sunset, and flying over the map from Toronto to Algonquin"></a><br><sub>Click to watch the full 30 seconds with sound</sub></p>
 
 <table align="center">
   <tr>
@@ -98,7 +100,7 @@ is how often the good one got better odds (ROC-AUC), so 0.50 is a coin flip.
 |---|---|---|
 | Same day | **0.75** (0.74–0.76) | 0.61 |
 | 1 day ahead | **0.73** (0.71–0.74) | 0.60 |
-| 2 days ahead | **0.70** (0.68–0.71) | 0.59 |
+| 2 days ahead | **0.69** (0.68–0.71) | 0.59 |
 
 **It holds up in a new city.** I left Montreal out of training completely, then predicted 974 evenings behind its
 downtown skyline. It scored **0.76** (0.73–0.79), against 0.62 for the cloud rule. [City test](reports/city_test.json)
@@ -109,8 +111,8 @@ downtown skyline. It scored **0.76** (0.73–0.79), against 0.62 for the cloud r
 
 - **"Good" is my taste.** I set the standard with my own ratings and AI applied it to the rest. Against only my
   held-back ratings the forecast scored 0.81, on a small sample of 83 evenings.
-- **The live check just started.** After 59 same-day results the forecast is at 0.77 and the cloud rule at 0.79, too few
-  to separate them. The scores above come from past evenings. [Live check](reports/live_check.json)
+- **The live check just started.** After 77 same-day results the forecast is at 0.78 and the cloud rule at 0.74, too few
+  to say much yet. The scores above come from past evenings. [Live check](reports/live_check.json)
 - **Summer is the hardest season:** 0.69, against 0.75–0.78 the rest of the year.
 - **Mid-range odds run a little high.** Between about 8% and 21%, they're 3 to 4 points above what happened.
 - **Montreal beat its odds.** The ranking held up there, but the percentages ran low: its top fifth was given about 37% and
@@ -118,8 +120,6 @@ downtown skyline. It scored **0.76** (0.73–0.79), against 0.62 for the cloud r
 - **It reads the sky, not your street.** Trees, buildings and hills aren't included, and the Montreal camera sits above
   the rooftops.
 - **It covers Ontario up to about 50.5°N and west to about 91°W,** just past Thunder Bay. Kenora and the far north aren't in yet.
-
-Every number, including the ones that didn't go my way, is in the [full evaluation](reports/evaluation.md).
 
 <details>
 <summary><strong>What I tried and what it was worth</strong></summary>
@@ -141,6 +141,11 @@ Reports: [satellite](reports/nowcast_test.json), [HRDPS](reports/hrdps_test.json
 [geometry](reports/geometry_test_lead0.json).
 
 </details>
+
+## The report
+
+I wrote the whole thing up as a [5-page technical report](reports/Golden-Hour-Technical-Report.pdf): the data, the maths behind following
+the light, the model, how I tested it and what didn't work. The raw numbers are in the [full evaluation](reports/evaluation.md).
 
 ## What it's built with
 
@@ -230,7 +235,7 @@ current model's, and it can make a full forecast. Otherwise the current model st
 | `golden_hour/verify.py` | Scores published forecasts against what the cameras saw |
 | `web/` | The site: React, a WebGL sky and the maps, with its own tests |
 | `docs/` | Forecast files and photos the site reads, plus the previous version of the page |
-| `reports/` | Evaluation report, metrics and the version manifest |
+| `reports/` | Technical report (PDF), full evaluation, metrics and the version manifest |
 | `notes/` | Plan, findings, research notes and before/after screenshots |
 | `tests/` | Pytest suite for the forecast code |
 
